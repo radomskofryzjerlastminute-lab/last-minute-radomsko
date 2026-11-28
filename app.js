@@ -2185,7 +2185,7 @@
     refreshPush();
   }
   async function testPush(){
-    try{var reg=await navigator.serviceWorker.getRegistration();await reg.showNotification("Last Minute Radomsko",{body:tr("Tak będą wyglądać powiadomienia."),icon:"lm-icon-192.png",data:{url:"./"}})}
+    try{var reg=await navigator.serviceWorker.getRegistration();await reg.showNotification("Last Minute Radomsko",{body:tr("Tak będą wyglądać powiadomienia."),icon:"ikona-192.png",data:{url:"./"}})}
     catch(e){toast(tr("Nie udało się pokazać powiadomienia."))}
   }
   /* --- przypomnienia dla salonu: powiadomienie po 3 dniach bez zmian w terminach --- */
@@ -2235,7 +2235,7 @@
     }catch(e){}
   }
   async function testRem(){
-    try{var reg=await navigator.serviceWorker.getRegistration();await reg.showNotification("Last Minute Radomsko",{body:tr("Tak będzie wyglądać przypomnienie."),icon:"lm-icon-192.png",data:{url:"./#mine"}})}
+    try{var reg=await navigator.serviceWorker.getRegistration();await reg.showNotification("Last Minute Radomsko",{body:tr("Tak będzie wyglądać przypomnienie."),icon:"ikona-192.png",data:{url:"./#mine"}})}
     catch(e){toast(tr("Nie udało się pokazać powiadomienia."))}
   }
   function remCardHtml(){

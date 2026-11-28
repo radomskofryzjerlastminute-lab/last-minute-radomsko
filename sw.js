@@ -1,5 +1,5 @@
 /* Prosty service worker: najpierw sieć, a gdy jej brak, kopia z pamięci. Dzięki temu aplikacja otwiera się też offline. */
-var CACHE = "flm-v108";
+var CACHE = "flm-v109";
 var SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "supabase-db.js", "supabase.js?v=2.45.4", "manifest.webmanifest?v=4", "ikona-192.png", "ikona.svg", "kod-qr.svg", "foto-wnetrze.jpg", "foto-wnetrze-m.jpg"];
 
 self.addEventListener("install", function (e) {
@@ -34,8 +34,8 @@ self.addEventListener("push", function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (x) {}
   e.waitUntil(self.registration.showNotification(d.title || "Last Minute Radomsko", {
     body: d.body || "",
-    icon: "lm-icon-192.png",
-    badge: "lm-icon-192.png",
+    icon: "ikona-192.png",
+    badge: "ikona-192.png",
     data: { url: d.url || "./" }
   }));
 });
