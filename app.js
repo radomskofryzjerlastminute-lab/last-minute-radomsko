@@ -65,6 +65,8 @@
  }
 };
   var EN={
+    "Zatrzymaj film":"Pause video",
+    "Odtwórz film":"Play video",
     "Pytanie, problem z aplikacją albo pomysł? Napisz do nas – wystarczy być zalogowanym. Odpowiedź pojawi się w tym samym miejscu.":"A question, a problem with the app or an idea? Write to us – you just need to be logged in. The reply will appear in the same place.",
     "Witaj w Last Minute Radomsko":"Welcome to Last Minute Radomsko",
     "Zanim zaczniesz, zapoznaj się z informacją o prywatności i zasadami korzystania z aplikacji. Aplikacja jest bezpłatna, nie używa reklam ani śledzących ciasteczek, a Twoje dane zbiera dopiero wtedy, gdy założysz konto, włączysz powiadomienia albo wyślesz zgłoszenie.":"Before you start, please read the privacy information and the terms of use. The app is free, uses no ads or tracking cookies, and collects your data only when you create an account, turn on notifications or send a report.",
@@ -837,6 +839,7 @@
 };
   /* tr(): tekst po polsku jest kluczem; po angielsku bierzemy tłumaczenie z EN. {0}, {1} to miejsca na wartości. */
   function tr(k,a){var s=(LANG==="en"&&EN[k]!=null)?EN[k]:k;if(a)for(var i=0;i<a.length;i++)s=s.split("{"+i+"}").join(a[i]);return s}
+  window.FLM_TR=tr;
   function lc(){return LANG==="en"?"en-GB":"pl-PL"}
   var DEFAULT_SVC_NAME="Usługi fryzjerskie"; /* wartość zapisana w bazie w starych terminach: NIE zmieniać */
   /* rodzaje usług salonu (kolumna salons.category, wiele wartości po przecinku) */
@@ -3435,15 +3438,29 @@ document.addEventListener("click",function(e){
     var W=sv.clientWidth,Hh=sv.clientHeight;if(!W||!Hh)return;
     var sc=Math.min(W/330,Hh/250),ox=(W-330*sc)/2,oy=Hh-250*sc;
     v.style.left=(ox+VID.bx*sc)+"px";v.style.top=(oy+VID.by*sc)+"px";v.style.width=(VID.bw*sc)+"px";v.style.height=(VID.bh*sc)+"px";
+    var b=el.querySelector(".vidbtn");if(b){b.style.left=(ox+(VID.bx+VID.bw)*sc-46)+"px";b.style.top=(oy+(VID.by+VID.bh)*sc-46)+"px"}
   }
+  /* przycisk odtwórz / zatrzymaj film w nagłówku; wybór zapamiętany ("flm_vid": play | pause) */
+  var VIDPAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+      VIDPLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>';
+  function vidPref(){try{return localStorage.getItem("flm_vid")||""}catch(e){return ""}}
+  function vidBtnPaint(v,b){var T=window.FLM_TR||function(x){return x};var on=!v.paused;b.innerHTML=on?VIDPAUSE:VIDPLAY;b.setAttribute("aria-label",on?T("Zatrzymaj film"):T("Odtwórz film"));b.title=b.getAttribute("aria-label");b.setAttribute("aria-pressed",on?"true":"false")}
   function addVid(){
-    var el=document.getElementById("heroArt");if(!el||!VID||noMotion())return;
+    var el=document.getElementById("heroArt");if(!el||!VID)return;
+    var pref=vidPref(),auto=pref==="play"||(pref!=="pause"&&!noMotion());
     var m='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+VID.bx+' '+VID.by+' '+VID.bw+' '+VID.bh+'" preserveAspectRatio="none"><path d="'+VID.d+'"/></svg>')+'")';
-    var v=document.createElement("video");v.className="herovid";v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;
-    v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.setAttribute("preload","auto");v.poster=VID.poster;
+    var v=document.createElement("video");v.className="herovid";v.muted=true;v.loop=true;v.autoplay=auto;v.playsInline=true;
+    v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.setAttribute("preload",auto?"auto":"metadata");v.poster=VID.poster;
     v.style.webkitMaskImage=m;v.style.maskImage=m;v.style.webkitMaskSize="100% 100%";v.style.maskSize="100% 100%";
-    v.src=VID.src;el.appendChild(v);placeVid();
-    var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    v.src=VID.src;el.appendChild(v);
+    var b=document.createElement("button");b.type="button";b.className="vidbtn";el.appendChild(b);vidBtnPaint(v,b);
+    v.addEventListener("play",function(){vidBtnPaint(v,b)});v.addEventListener("pause",function(){vidBtnPaint(v,b)});
+    b.addEventListener("click",function(){
+      if(v.paused){try{localStorage.setItem("flm_vid","play")}catch(e){}var p2=v.play();if(p2&&p2.catch)p2.catch(function(){vidBtnPaint(v,b)})}
+      else{try{localStorage.setItem("flm_vid","pause")}catch(e){}v.pause()}
+    });
+    placeVid();
+    if(auto){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){vidBtnPaint(v,b)})}
   }
   window.addEventListener("resize",placeVid);
   function curPhoto(style){var k=photoKey();if(k==="auto")k=window.FLM_HERO==="barber"?"broda":(AUTO[style]||"wnetrze");for(var i=0;i<PHOTOS.length;i++)if(PHOTOS[i].k===k)return PHOTOS[i];return PHOTOS[0]}
