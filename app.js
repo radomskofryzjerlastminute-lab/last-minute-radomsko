@@ -3438,7 +3438,7 @@ document.addEventListener("click",function(e){
     var W=sv.clientWidth,Hh=sv.clientHeight;if(!W||!Hh)return;
     var sc=Math.min(W/330,Hh/250),ox=(W-330*sc)/2,oy=Hh-250*sc;
     v.style.left=(ox+VID.bx*sc)+"px";v.style.top=(oy+VID.by*sc)+"px";v.style.width=(VID.bw*sc)+"px";v.style.height=(VID.bh*sc)+"px";
-    var b=el.querySelector(".vidbtn");if(b){b.style.left=(ox+(VID.bx+VID.bw)*sc-46)+"px";b.style.top=(oy+(VID.by+VID.bh)*sc-46)+"px"}
+    var b=el.querySelector(".vidbtn");if(b){var x0=ox+VID.bx*sc,y0=oy+VID.by*sc,w=VID.bw*sc,h=VID.bh*sc,bs=b.offsetWidth||32,gap=6,L,T;if(W-(x0+w)>=bs+gap){L=x0+w+gap;T=y0+h-bs}else if(y0>=bs+gap){L=x0+w-2*bs-gap;T=y0-bs-gap}else{L=x0+w-bs;T=y0+h+gap}b.style.left=Math.round(L)+"px";b.style.top=Math.round(T)+"px"}
   }
   /* przycisk odtwórz / zatrzymaj film w nagłówku; wybór zapamiętany ("flm_vid": play | pause) */
   var VIDPAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
