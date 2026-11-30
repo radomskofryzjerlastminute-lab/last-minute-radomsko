@@ -276,7 +276,7 @@
  "Profil salonu": "Salon profile",
  "W „Profil” uzupełnij nazwę, adres, telefon, godziny otwarcia, dni wolne, cennik, logo i zdjęcia – to widzą klienci.": "In “Profile” fill in the name, address, phone, opening hours, days off, prices, logo and photos – this is what customers see.",
  "Twój link i kod QR": "Your link and QR code",
- "W „Profil” znajdziesz swój link i kod QR („Pobierz kod QR do druku” daje gotowy plakat). Klient, który z nich wejdzie, przy pierwszym wejściu zobaczy krótki film Twojej branży, a potem tylko Twój salon – telefon to zapamiętuje.": "Your link and QR code are in “Profile” (“Download QR code to print” gives a ready poster). Customers who use them see a short video of your type of service on their first visit, and then only your salon – their phone remembers it.",
+ "W „Profil” znajdziesz swój link, kod QR i etykietę do druku (białą albo fioletową, PDF 4 na A4 lub obrazek PNG). Klient, który z nich wejdzie, przy pierwszym wejściu zobaczy krótki film Twojej branży, a potem tylko Twój salon – telefon to zapamiętuje.": "Your link, QR code and a printable label (white or purple, PDF with 4 on A4 or a PNG image) are in “Profile”. Customers who use them see a short video of your type of service on their first visit, and then only your salon – their phone remembers it.",
  "Tylko dla moich klientów": "Only for my customers",
  "Na Twoją prośbę administrator może włączyć opcję ukrycia salonu ze wspólnej listy. Wtedy widzą go tylko osoby z Twoim linkiem lub kodem QR.": "At your request the administrator can enable hiding your salon from the shared list. Then only people with your link or QR code can see it.",
  "Powiadomienia dla klientów": "Notifications for customers",
@@ -473,7 +473,16 @@
  "Klient, który wejdzie przez ten link albo zeskanuje kod, zobaczy tylko Twój salon i Twoje wolne terminy.": "Customers who open this link or scan the code will see only your salon and your free appointments.",
  "Kopiuj link": "Copy link",
  "Udostępnij": "Share",
- "Pobierz kod QR do druku": "Download QR code to print",
+ "Etykieta z kodem QR do druku": "Printable QR code label",
+ "Naklej ją przy wejściu albo przy kasie. Klient zeskanuje kod telefonem i od razu zobaczy Twoje wolne terminy.": "Stick it by the entrance or the till. Clients scan the code with their phone and see your free slots straight away.",
+ "Podgląd etykiety": "Label preview",
+ "Tło etykiety:": "Label background:",
+ "Białe": "White",
+ "Fioletowe": "Purple",
+ "Pobierz PDF – 4 na A4": "Download PDF – 4 labels on A4",
+ "Pobierz obrazek PNG": "Download PNG image",
+ "Drukuj w skali 100% (rzeczywisty rozmiar) i tnij po znacznikach. Etykieta ma 9,2 × 13,2 cm.": "Print at 100% scale (actual size) and cut along the marks. The label is 9.2 × 13.2 cm.",
+ "Przygotowuję etykietę…": "Preparing the label…",
  "Link skopiowany.": "Link copied.",
  "Link zacznie działać po zatwierdzeniu salonu.": "The link will work once your salon is approved.",
  "Widoczność salonu": "Salon visibility",
@@ -1240,7 +1249,7 @@
   }
   /* --- pomoc: rozwijane pytania, bez zagracania głównych widoków --- */
   var HELP_C=[["Jak znaleźć wolny termin?","Na liście są salony z wolnymi terminami na najbliższe 7 dni, od najbliższych. Pasek z dniami zawęża listę do jednego dnia. „Pokaż odległość do salonów” dopisuje odległość od Ciebie (lokalizacja nie jest nigdzie zapisywana)."],["Jak się umówić?","Przy wybranym terminie dotknij „Zadzwoń” albo „SMS” i umów się bezpośrednio z salonem – do tego nie potrzebujesz konta. Jeśli salon ma włączone rezerwacje, możesz też dotknąć „Zarezerwuj” (zobacz „Rezerwacja w aplikacji”). Aplikacja nic nie kosztuje, a za wizytę płacisz w salonie."],["Rezerwacja w aplikacji","Jeśli salon ma włączone rezerwacje, przy terminie jest przycisk „Zarezerwuj”. Przy „Wolnych godzinach” wybierasz usługę z cennika salonu i godzinę rozpoczęcia. Zakładasz konto z pseudonimem i hasłem (bez telefonu i e-maila) i wysyłasz prośbę. Salon odpowiada zwykle w 30 minut (prośby z wieczoru – rano); status widzisz w „Moje rezerwacje”, a po włączeniu powiadomień dostajesz informację na telefon. Naraz możesz mieć najwyżej 2 rezerwacje i w każdej chwili je odwołać."],["Wiadomości do salonu","Przy każdej rezerwacji w „Moje rezerwacje” jest przycisk „Wiadomości” – możesz zapytać salon np. o usługę albo uprzedzić o spóźnieniu. Piszesz tylko tekst (do 500 znaków), salon widzi Twój pseudonim. Rozmowa działa do 24 godzin po wizycie, a potem znika razem z rezerwacją (30 dni po wizycie)."],["Strony usług","Na stronie głównej wybierz kafelek, np. „Masaż” – zobaczysz tylko gabinety masażu i ich wolne terminy. Każda usługa ma swój adres, np. radomskolastminute.pl/#masaz. „← Wszystkie usługi” wraca do strony głównej."],["Wszystkie salony","Zakładka „Wszystkie salony” pokazuje wszystkie salony z adresem, godzinami otwarcia, cennikiem i telefonem – także te, które akurat nie mają wolnych terminów."],["Kod QR salonu","Po zeskanowaniu kodu salonu widzisz tylko ten salon, a telefon to zapamiętuje. Żeby wrócić do wszystkich salonów, zeskanuj ogólny kod aplikacji albo otwórz radomskolastminute.pl/#wszystkie."],["Powiadomienia o wolnych terminach","Przycisk z dzwonkiem nad listą włącza powiadomienia. W widoku jednego salonu dostajesz powiadomienia o jego nowych terminach, na stronie usługi (np. Masaż) – o nowych terminach tej usługi, a na stronie głównej wybierasz rodzaje usług. Kilka nowych terminów łączymy w jedno powiadomienie, z jednego salonu wysyłamy najwyżej jedno na godzinę, przy wszystkich salonach najwyżej trzy dziennie, a między 21:00 a 8:00 nie wysyłamy nic. Wyłączysz je tym samym przyciskiem."],["Powiadomienia na iPhonie","Na iPhonie powiadomienia działają tylko w aplikacji dodanej do ekranu głównego: w Safari dotknij „Udostępnij”, potem „Do ekranu początkowego”, otwórz aplikację z nowej ikony i włącz powiadomienia."],["Powiadomienia są zablokowane","Jeśli przeglądarka zablokowała powiadomienia, dotknij ikony obok adresu strony, wybierz „Uprawnienia” albo „Ustawienia witryny”, potem „Powiadomienia” → „Zezwalaj” i odśwież stronę."],["Aplikacja na ekranie głównym","Android: w Chrome dotknij menu ⋮ i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”. iPhone: Safari → „Udostępnij” → „Do ekranu początkowego”."],["Wygląd, zdjęcia i filmy","Przycisk „Wygląd” u góry zmienia tryb jasny lub ciemny, kolor, styl oraz zdjęcie albo film w nagłówku – osobno dla strony głównej i każdej usługi. Przy pierwszym wejściu na stronę usługi (np. z kodu QR) pokazuje się krótki film powitalny; możesz go pominąć przyciskiem „Pomiń” albo dotykając ekranu. Każdy film wyświetla się na telefonie tylko raz. Gdy w telefonie włączone jest oszczędzanie danych lub ograniczenie ruchu, zamiast filmu widać zdjęcie."],["Brakuje salonu?","Na dole listy wolnych terminów kliknij „Zgłoś nam salon” i podaj jego nazwę – nie podajesz swoich danych."]];
-  var HELP_S=[["Logowanie i konto","Logujesz się loginem i hasłem podanymi przy rejestracji. Nowy salon pojawia się u klientów dopiero po zatwierdzeniu przez administratora. Jeśli zapomnisz hasła, skontaktuj się z administratorem – ustawi nowe."],["Dodawanie wolnego terminu","Zakładka „Dodaj termin”: wybierz dzień, godzinę i czas trwania, wpisz usługę i cenę (dokładną, „od” albo do ustalenia w salonie), opcjonalnie promocję. Termin od razu widzą klienci."],["Gdy termin zostanie zajęty","W „Moje terminy” oznacz go od razu jako „Zajęty”. To najważniejsza zasada: klienci ufają aplikacji, gdy wolne terminy są aktualne. Minione terminy usuwają się same."],["Profil salonu","W „Profil” uzupełnij nazwę, adres, telefon, godziny otwarcia, dni wolne, cennik, logo i zdjęcia – to widzą klienci."],["Rezerwacje w aplikacji","W zakładce „Rezerwacje” włączasz przyjmowanie rezerwacji przez aplikację. Klient wysyła prośbę (widzisz tylko jego pseudonim), a termin od razu znika z listy. Przy „Wolnych godzinach” klient wybiera usługę z Twojego cennika i godzinę – zajęty jest tylko ten kawałek, reszta zostaje wolna, a po odrzuceniu lub odwołaniu czas wraca do okienka. Potwierdź albo odrzuć ją w ciągu 30 minut – inaczej wygaśnie i termin wróci na listę (prośby z wieczoru i nocy czekają do rana). Powiadomienia o nowych prośbach przychodzą na telefony z włączonymi przypomnieniami. Gdy odwołasz wizytę albo zwolnisz lub usuniesz zarezerwowany termin, klient dostanie powiadomienie."],["Wiadomości i blokowanie","Przy każdej rezerwacji w zakładce „Rezerwacje” jest przycisk „Wiadomości” – rozmawiasz z klientem bez wymiany numerów telefonu. Nowe wiadomości przychodzą jako powiadomienia (na telefony z włączonymi przypomnieniami). W oknie rozmowy możesz zablokować klienta: nie zarezerwuje już u Ciebie terminu ani nie napisze, a jego oczekujące prośby zostaną odrzucone. Odblokować możesz w tym samym miejscu."],["Dyktowanie odpowiedzi","W oknie wiadomości z klientem jest ikonka mikrofonu. Dotknij jej i mów – tekst wpisze się sam. Dotknij jeszcze raz, żeby skończyć, popraw tekst, jeśli trzeba, i dotknij „Wyślij”. Za pierwszym razem przeglądarka zapyta o dostęp do mikrofonu. Dyktowanie działa w Chrome, Edge i Safari; w Firefoksie ikonki nie ma."],["Strona Twojej branży","Każda usługa ma w aplikacji swoją stronę, np. radomskolastminute.pl/#masaz – klienci widzą tam tylko salony tej branży. Twój salon pojawia się na stronach usług zaznaczonych w „Profil” → „Rodzaj usług”."],["Twój link i kod QR","W „Profil” znajdziesz swój link i kod QR („Pobierz kod QR do druku” daje gotowy plakat). Klient, który z nich wejdzie, przy pierwszym wejściu zobaczy krótki film Twojej branży, a potem tylko Twój salon – telefon to zapamiętuje."],["Tylko dla moich klientów","Na Twoją prośbę administrator może włączyć opcję ukrycia salonu ze wspólnej listy. Wtedy widzą go tylko osoby z Twoim linkiem lub kodem QR."],["Powiadomienia dla klientów","Klienci mogą włączyć powiadomienia o Twoich nowych terminach. Gdy dodasz wolny termin, dostaną powiadomienie w ciągu około minuty (między 8:00 a 21:00). Dlatego dodawaj terminy od razu, gdy się zwolnią."],["Przypomnienia dla Ciebie","W „Moje terminy” włącz przypomnienia: jeśli przez 3 dni nie zmienisz terminów, przypomnimy Ci o tym na telefonie (najwyżej raz na 3 dni)."],["Statystyki","W „Moje terminy” widzisz, ile razy klienci kliknęli przy Twoim salonie „Zadzwoń” albo „SMS” – dziś, w 7 i w 30 dni."]];
+  var HELP_S=[["Logowanie i konto","Logujesz się loginem i hasłem podanymi przy rejestracji. Nowy salon pojawia się u klientów dopiero po zatwierdzeniu przez administratora. Jeśli zapomnisz hasła, skontaktuj się z administratorem – ustawi nowe."],["Dodawanie wolnego terminu","Zakładka „Dodaj termin”: wybierz dzień, godzinę i czas trwania, wpisz usługę i cenę (dokładną, „od” albo do ustalenia w salonie), opcjonalnie promocję. Termin od razu widzą klienci."],["Gdy termin zostanie zajęty","W „Moje terminy” oznacz go od razu jako „Zajęty”. To najważniejsza zasada: klienci ufają aplikacji, gdy wolne terminy są aktualne. Minione terminy usuwają się same."],["Profil salonu","W „Profil” uzupełnij nazwę, adres, telefon, godziny otwarcia, dni wolne, cennik, logo i zdjęcia – to widzą klienci."],["Rezerwacje w aplikacji","W zakładce „Rezerwacje” włączasz przyjmowanie rezerwacji przez aplikację. Klient wysyła prośbę (widzisz tylko jego pseudonim), a termin od razu znika z listy. Przy „Wolnych godzinach” klient wybiera usługę z Twojego cennika i godzinę – zajęty jest tylko ten kawałek, reszta zostaje wolna, a po odrzuceniu lub odwołaniu czas wraca do okienka. Potwierdź albo odrzuć ją w ciągu 30 minut – inaczej wygaśnie i termin wróci na listę (prośby z wieczoru i nocy czekają do rana). Powiadomienia o nowych prośbach przychodzą na telefony z włączonymi przypomnieniami. Gdy odwołasz wizytę albo zwolnisz lub usuniesz zarezerwowany termin, klient dostanie powiadomienie."],["Wiadomości i blokowanie","Przy każdej rezerwacji w zakładce „Rezerwacje” jest przycisk „Wiadomości” – rozmawiasz z klientem bez wymiany numerów telefonu. Nowe wiadomości przychodzą jako powiadomienia (na telefony z włączonymi przypomnieniami). W oknie rozmowy możesz zablokować klienta: nie zarezerwuje już u Ciebie terminu ani nie napisze, a jego oczekujące prośby zostaną odrzucone. Odblokować możesz w tym samym miejscu."],["Dyktowanie odpowiedzi","W oknie wiadomości z klientem jest ikonka mikrofonu. Dotknij jej i mów – tekst wpisze się sam. Dotknij jeszcze raz, żeby skończyć, popraw tekst, jeśli trzeba, i dotknij „Wyślij”. Za pierwszym razem przeglądarka zapyta o dostęp do mikrofonu. Dyktowanie działa w Chrome, Edge i Safari; w Firefoksie ikonki nie ma."],["Strona Twojej branży","Każda usługa ma w aplikacji swoją stronę, np. radomskolastminute.pl/#masaz – klienci widzą tam tylko salony tej branży. Twój salon pojawia się na stronach usług zaznaczonych w „Profil” → „Rodzaj usług”."],["Twój link i kod QR","W „Profil” znajdziesz swój link, kod QR i etykietę do druku (białą albo fioletową, PDF 4 na A4 lub obrazek PNG). Klient, który z nich wejdzie, przy pierwszym wejściu zobaczy krótki film Twojej branży, a potem tylko Twój salon – telefon to zapamiętuje."],["Tylko dla moich klientów","Na Twoją prośbę administrator może włączyć opcję ukrycia salonu ze wspólnej listy. Wtedy widzą go tylko osoby z Twoim linkiem lub kodem QR."],["Powiadomienia dla klientów","Klienci mogą włączyć powiadomienia o Twoich nowych terminach. Gdy dodasz wolny termin, dostaną powiadomienie w ciągu około minuty (między 8:00 a 21:00). Dlatego dodawaj terminy od razu, gdy się zwolnią."],["Przypomnienia dla Ciebie","W „Moje terminy” włącz przypomnienia: jeśli przez 3 dni nie zmienisz terminów, przypomnimy Ci o tym na telefonie (najwyżej raz na 3 dni)."],["Statystyki","W „Moje terminy” widzisz, ile razy klienci kliknęli przy Twoim salonie „Zadzwoń” albo „SMS” – dziś, w 7 i w 30 dni."]];
   function helpHtml(list,title,extra){
     return '<section class="help"><h2>'+esc(title)+'</h2>'+list.map(function(x){return '<details><summary>'+esc(tr(x[0]))+'</summary><p>'+esc(tr(x[1]))+'</p></details>'}).join("")+(extra||'')+'</section>';
   }
@@ -2320,7 +2329,12 @@
       '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><div id="qrPrev" style="flex:none;width:132px;height:132px;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box"></div>'+
       '<div style="flex:1 1 220px;min-width:0"><p style="margin:0 0 8px">'+tr("Otwórz stronę salonu:")+' <a href="'+esc(url)+'" target="_blank" rel="noopener" title="'+esc(url)+'"><b>'+esc(s.name||"")+'</b></a></p>'+
       (s.approved===false?'<p class="hint" style="margin:0 0 8px">'+tr("Link zacznie działać po zatwierdzeniu salonu.")+'</p>':'')+
-      '<div class="btn-row"><button class="btn sm" type="button" id="lnkCopy">'+tr("Kopiuj link")+'</button>'+(navigator.share?'<button class="btn ghost sm" type="button" id="lnkShare">'+tr("Udostępnij")+'</button>':'')+'<button class="btn ghost sm" type="button" id="lnkQr">'+tr("Pobierz kod QR do druku")+'</button></div></div></div>'+
+      '<div class="btn-row"><button class="btn sm" type="button" id="lnkCopy">'+tr("Kopiuj link")+'</button>'+(navigator.share?'<button class="btn ghost sm" type="button" id="lnkShare">'+tr("Udostępnij")+'</button>':'')+'</div></div></div>'+
+      '<h3 style="margin:18px 0 4px">'+tr("Etykieta z kodem QR do druku")+'</h3><p class="meta" style="margin:0 0 10px">'+tr("Naklej ją przy wejściu albo przy kasie. Klient zeskanuje kod telefonem i od razu zobaczy Twoje wolne terminy.")+'</p>'+
+      '<div class="lblbox"><img id="lblPrev" class="lblprev" alt="'+tr("Podgląd etykiety")+'" width="92" height="132">'+
+      '<div style="flex:1 1 200px;min-width:0"><p class="meta" style="margin:0 0 6px">'+tr("Tło etykiety:")+'</p><div class="btn-row" role="group" aria-label="'+tr("Tło etykiety:")+'"><button class="btn ghost sm lblsw" type="button" data-lbl="biale"><span class="lbldot" style="background:#fff"></span>'+tr("Białe")+'</button><button class="btn ghost sm lblsw" type="button" data-lbl="fiolet"><span class="lbldot" style="background:linear-gradient(135deg,#2A0D4C,#5A1A96)"></span>'+tr("Fioletowe")+'</button></div>'+
+      '<div class="btn-row" style="margin-top:10px"><button class="btn sm" type="button" id="lblPdf">'+tr("Pobierz PDF – 4 na A4")+'</button><button class="btn ghost sm" type="button" id="lblPng">'+tr("Pobierz obrazek PNG")+'</button></div>'+
+      '<p class="hint" style="margin:8px 0 0">'+tr("Drukuj w skali 100% (rzeczywisty rozmiar) i tnij po znacznikach. Etykieta ma 9,2 × 13,2 cm.")+'</p></div></div>'+
       (s.hideAllowed?'<h3 style="margin:16px 0 4px">'+tr("Widoczność salonu")+'</h3><div role="radiogroup" aria-label="'+tr("Widoczność salonu")+'">'+
       opt("0",tr("Publiczny"),tr("Salon jest na wspólnej liście w aplikacji i pod Twoim linkiem."))+
       opt("1",tr("Tylko dla moich klientów"),tr("Salonu nie ma na wspólnej liście. Widzą go tylko osoby z Twoim linkiem lub kodem QR."))+
@@ -2337,24 +2351,134 @@
   function qrMake(q,url){var c=q(0,"M");c.addData(url);c.make();return c}
   function paintQrPrev(s){
     var box=$("qrPrev");if(!box||!s||!s.slug)return;
-    loadQr().then(function(q){var c=qrMake(q,salonLink(s));box.innerHTML=c.createSvgTag({cellSize:4,margin:0,scalable:true});var sv=box.querySelector("svg");if(sv){sv.style.width="100%";sv.style.height="100%";sv.setAttribute("role","img");sv.setAttribute("aria-label","QR")}}).catch(function(){box.hidden=true});
+    loadQr().then(function(q){var c=qrMake(q,salonLink(s));box.innerHTML=c.createSvgTag({cellSize:4,margin:0,scalable:true});paintLblPrev(s);var sv=box.querySelector("svg");if(sv){sv.style.width="100%";sv.style.height="100%";sv.setAttribute("role","img");sv.setAttribute("aria-label","QR")}}).catch(function(){box.hidden=true});
   }
-  /* plakat do druku: nazwa salonu, duży kod QR i link (PNG) */
-  function downloadQr(s){
-    loadQr().then(function(q){
-      var url=salonLink(s),c=qrMake(q,url),n=c.getModuleCount(),W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;
-      var g=cv.getContext("2d"),acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#8f1d2c";
-      g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textAlign="center";g.fillStyle="#1a1a1a";
-      g.font="600 56px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";g.fillText(tr("Wolne terminy"),W/2,200);
-      var nm=s.name||"",fs=96;g.font="800 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
-      while(g.measureText(nm).width>W-160&&fs>40){fs-=4;g.font="800 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"}
-      g.fillStyle=acc;g.fillText(nm,W/2,320);
-      var size=900,cell=Math.floor(size/n),qs=cell*n,x0=Math.round((W-qs)/2),y0=440;
-      g.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(c.isDark(r,k))g.fillRect(x0+k*cell,y0+r*cell,cell,cell);
-      g.fillStyle="#1a1a1a";g.font="600 52px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";g.fillText(tr("Zeskanuj telefonem"),W/2,y0+qs+130);
-      g.fillStyle=acc;g.font="700 34px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";g.fillText(brandName(catsOf(s)[0]),W/2,H-90);
-      cv.toBlob(function(b){if(!b){toast(tr("Nie udało się przygotować kodu QR."));return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kod-qr-"+s.slug+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)},"image/png");
+  /* etykieta do druku (naklejka 92×132 mm): wersja biała albo fioletowa; PDF 4 na A4 albo PNG */
+  var LBL_W=92,LBL_H=132,lblFonts=null;
+  function lblStyle(){var v;try{v=localStorage.getItem("flm_lbl")}catch(e){}return v==="fiolet"?"fiolet":"biale"}
+  function loadLblFonts(){
+    if(lblFonts)return lblFonts;
+    if(!window.FontFace||!document.fonts){lblFonts=Promise.resolve();return lblFonts}
+    var LAT="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",EXT="U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
+    var L=[["LblSans","font-poppins-latin-500.woff2","font-poppins-latin-ext-500.woff2",{weight:"500"}],["LblSans","font-poppins-latin-700.woff2","font-poppins-latin-ext-700.woff2",{weight:"700"}],
+      ["LblSerif","font-playfair-latin-700-normal.woff2","font-playfair-latin-ext-700-normal.woff2",{weight:"700"}],["LblSerif","font-playfair-latin-700-italic.woff2","font-playfair-latin-ext-700-italic.woff2",{weight:"700",style:"italic"}]];
+    var ps=[];L.forEach(function(f){[[f[1],LAT],[f[2],EXT]].forEach(function(u){var ff=new FontFace(f[0],"url("+u[0]+")",Object.assign({unicodeRange:u[1]},f[3]));ps.push(ff.load().then(function(x){document.fonts.add(x)}).catch(function(){}))})});
+    lblFonts=Promise.all(ps);return lblFonts;
+  }
+  var LBL_IC={
+    cal:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 12.5v5M9.5 15h5"/>',
+    calok:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 15l2 2 4-4"/>',
+    bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    chat:'<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    card:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>',
+    gift:'<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9C10 4.5 6 5 7 7.5 7.8 9 12 9 12 9ZM12 9c2-4.5 6-4 5-1.5C16.2 9 12 9 12 9Z"/>',
+    arrow:'<path d="M4 12h15M14 7l5 5-5 5"/>'
+  };
+  function lblIcon(inner,color,sw){
+    return new Promise(function(ok){
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="'+color+'" stroke-width="'+(sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+      var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    });
+  }
+  function lblRR(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  /* rysuje jedną etykietę w (ox,oy); k = pikseli na mm */
+  function drawLabel(g,ox,oy,k,s,sty,q,ic){
+    var cats=catsOf(s).slice(0,4),gab=/^(masaz|stomatolog)$/.test(cats[0]),PL=gab?"gabinecie":"salonie",P=sty==="fiolet",DEEP="#2E0F52",GLOW="#5A1A96",GOLD="#FFC33D",LAV="#E4D8F2",TOPH=63,W=LBL_W,H=LBL_H;
+    function X(v){return ox+v*k}function Y(v){return oy+v*k}
+    function font(w,st,sz,fam){g.font=(st?st+" ":"")+w+" "+(sz*k)+"px "+(fam==="serif"?'LblSerif,Georgia,"Times New Roman",serif':'LblSans,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif')}
+    function fit(t,max,w,st,sz,fam,min){font(w,st,sz,fam);while(g.measureText(t).width>max*k&&sz>min){sz-=.1;font(w,st,sz,fam)}if(g.measureText(t).width>max*k){while(t.length>1&&g.measureText(t+"…").width>max*k)t=t.slice(0,-1);t+="…"}return t}
+    function img(im,x,y,sz){if(im)g.drawImage(im,X(x),Y(y),sz*k,sz*k)}
+    g.save();g.beginPath();g.rect(X(0),Y(0),W*k,H*k);g.clip();
+    /* tło */
+    if(P){var gr=g.createLinearGradient(X(0),Y(0),X(W),Y(TOPH));gr.addColorStop(0,"#2A0D4C");gr.addColorStop(1,GLOW);g.fillStyle=gr;g.fillRect(X(0),Y(0),W*k,TOPH*k);g.fillStyle="#FAF6EF";g.fillRect(X(0),Y(TOPH),W*k,(H-TOPH)*k)}
+    else{g.fillStyle="#fff";g.fillRect(X(0),Y(0),W*k,H*k);g.fillStyle="#F6F1FB";g.fillRect(X(0),Y(TOPH),W*k,(H-TOPH)*k)}
+    var T1=P?"#fff":DEEP,T2=P?LAV:"#6B5B85",ACC=P?GOLD:GLOW;
+    /* marka */
+    var bn=brandName(cats[0]);
+    font(700,"",4.3);var bw=g.measureText(bn).width/k;font(500,"",2.5);var sub="wolne terminy w Radomsku i okolicach",sw_=g.measureText(sub).width/k;
+    var gw=9+3+Math.max(bw,sw_),gx=(W-gw)/2;
+    g.fillStyle=GOLD;lblRR(g,X(gx),Y(5),9*k,9*k,2*k);g.fill();img(ic.brand,gx+1.6,6.6,5.8);
+    g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle=T1;font(700,"",4.3);g.fillText(bn,X(gx+12),Y(9.6));g.fillStyle=T2;font(500,"",2.5);g.fillText(sub,X(gx+12),Y(13.2));
+    /* tytuł i nazwa salonu */
+    g.textAlign="center";g.fillStyle=T1;font(700,"",5.4,"serif");g.fillText("Wolne terminy w "+PL,X(W/2),Y(23.5));
+    var nm=String(s.name||"").trim()||"Salon",lines=[nm],fs=9.5;font(700,"italic",fs,"serif");
+    while(g.measureText(nm).width>80*k&&fs>6.6){fs-=.1;font(700,"italic",fs,"serif")}
+    if(g.measureText(nm).width>80*k){var wd=nm.split(/\s+/);if(wd.length>1){var best=null;for(var i=1;i<wd.length;i++){var a=wd.slice(0,i).join(" "),b=wd.slice(i).join(" "),m=Math.max(a.length,b.length);if(!best||m<best[0])best=[m,a,b]}lines=[best[1],best[2]];fs=7;font(700,"italic",fs,"serif");while(Math.max(g.measureText(lines[0]).width,g.measureText(lines[1]).width)>80*k&&fs>4.6){fs-=.1;font(700,"italic",fs,"serif")}}}
+    g.fillStyle=ACC;var y=lines.length>1?31:33;
+    lines.forEach(function(l,i){var t=fit(l,80,700,"italic",fs,"serif",4.5);g.fillText(t,X(W/2),Y(y+i*fs*1.05))});
+    y+=(lines.length-1)*fs*1.05;
+    g.fillStyle=GOLD;lblRR(g,X(W/2-7),Y(y+2.4),14*k,.8*k,.4*k);g.fill();
+    var ad=withCity(s.address||"");g.fillStyle=T2;g.fillText(fit(ad,78,500,"",2.8,"",2.2),X(W/2),Y(y+7.6));
+    /* branże salonu */
+    var n=cats.length,step=n>1?Math.min(20,76/n):0,cx0=W/2-step*(n-1)/2,cy=y+16.5;
+    cats.forEach(function(c,i){var cx=cx0+i*step;g.beginPath();g.arc(X(cx),Y(cy),4.2*k,0,Math.PI*2);g.lineWidth=.45*k;g.strokeStyle=GOLD;g.stroke();if(!P){g.fillStyle="#FFF8E6";g.fill()}img(ic.cats[i],cx-2.6,cy-2.6,5.2);g.fillStyle=T1;g.fillText(fit(catName(c),19,700,"",2.4,"",1.8),X(cx),Y(cy+8))});
+    /* 3 kroki */
+    var st=[[gab?"Gabinet dodaje":"Salon dodaje","wolny termin"],["Dostajesz","powiadomienie"],["Rezerwujesz","lub dzwonisz"]],sx=[16,46,76];
+    st.forEach(function(t,i){g.beginPath();g.arc(X(sx[i]),Y(TOPH+6.2),3.4*k,0,Math.PI*2);g.fillStyle=P?"#EDE4F8":"#fff";g.fill();if(!P){g.lineWidth=.3*k;g.strokeStyle="#DCCDEE";g.stroke()}img(ic.steps[i],sx[i]-2.1,TOPH+4.1,4.2);
+      g.fillStyle=DEEP;font(700,"",2.3);g.fillText(t[0],X(sx[i]),Y(TOPH+12.9));g.fillText(t[1],X(sx[i]),Y(TOPH+15.6))});
+    img(ic.arrow,29.6,TOPH+4.8,2.8);img(ic.arrow,59.6,TOPH+4.8,2.8);
+    /* kod QR */
+    var bx=5.5,by=TOPH+18.8,bw2=36,bh=36;g.fillStyle="#fff";lblRR(g,X(bx),Y(by),bw2*k,bh*k,3*k);g.fill();g.lineWidth=.55*k;g.strokeStyle=GOLD;g.stroke();
+    var nq=q.getModuleCount(),qs=27.6,cell=qs/nq,qx=bx+(bw2-qs)/2,qy=by+2.4;g.fillStyle="#000";
+    for(var r=0;r<nq;r++)for(var c2=0;c2<nq;c2++)if(q.isDark(r,c2))g.fillRect(X(qx+c2*cell),Y(qy+r*cell),Math.ceil(cell*k),Math.ceil(cell*k));
+    g.fillStyle=GLOW;font(700,"",2.6);g.fillText("SPRAWDŹ TERMINY",X(bx+bw2/2),Y(by+bh-2.3));
+    /* opis obok kodu */
+    var rx=45.5;g.textAlign="left";g.fillStyle=DEEP;g.fillText(fit("Zeskanuj telefonem",41,700,"",4.4,"serif",3.4),X(rx),Y(by+8));
+    g.fillStyle="#3B2A55";font(500,"",2.7);g.fillText("albo wejdź na",X(rx),Y(by+13.5));
+    g.fillStyle=DEEP;g.fillText(fit("radomskolastminute.pl",41,700,"",3.3,"",2.4),X(rx),Y(by+18.2));
+    [[ic.chat,"Czat, telefon lub SMS"],[ic.card,"Płacisz na miejscu w "+PL]].forEach(function(b,i){img(b[0],rx,by+22.6+i*5.2,3.3);g.fillStyle="#3B2A55";g.fillText(fit(b[1],36.5,500,"",2.45,"",1.9),X(rx+4.6),Y(by+25.3+i*5.2))});
+    /* pasek na dole */
+    var py=H-11.8;g.fillStyle=GOLD;lblRR(g,X(5.5),Y(py),(W-11)*k,7.6*k,3.8*k);g.fill();
+    g.textAlign="center";font(700,"",2.9);var pt="Za darmo – płacisz tylko za wizytę",pw=g.measureText(pt).width/k;img(ic.gift,W/2-(pw+4.4)/2,py+2.05,3.5);g.fillStyle=DEEP;g.fillText(pt,X(W/2+2.2),Y(py+4.9));
+    g.restore();
+    if(!P){g.lineWidth=Math.max(1,.25*k);g.strokeStyle="#D9CFE6";g.strokeRect(X(0)+g.lineWidth/2,Y(0)+g.lineWidth/2,W*k-g.lineWidth,H*k-g.lineWidth)}
+  }
+  function lblPrep(s,sty){
+    return Promise.all([loadQr(),loadLblFonts()]).then(function(r){
+      var P=sty==="fiolet",cats=catsOf(s).slice(0,4),DEEP="#2E0F52",GLOW="#5A1A96",GOLD="#FFC33D",ci=P?GOLD:GLOW;
+      return Promise.all([lblIcon(catIc(cats[0]),DEEP,2.1),Promise.all(cats.map(function(c){return lblIcon(catIc(c),ci,1.8)})),
+        Promise.all([LBL_IC.cal,LBL_IC.bell,LBL_IC.calok].map(function(x){return lblIcon(x,GLOW,1.9)})),lblIcon(LBL_IC.arrow,GOLD,2.2),lblIcon(LBL_IC.chat,GLOW,1.8),lblIcon(LBL_IC.card,GLOW,1.8),lblIcon(LBL_IC.gift,DEEP,2)])
+      .then(function(a){return{q:qrMakeH(r[0],salonLink(s)),ic:{brand:a[0],cats:a[1],steps:a[2],arrow:a[3],chat:a[4],card:a[5],gift:a[6]}}});
+    });
+  }
+  function qrMakeH(q,url){var c=q(0,"Q");c.addData(url);c.make();return c}
+  function labelCanvas(s,sty,k){return lblPrep(s,sty).then(function(p){var cv=document.createElement("canvas");cv.width=Math.round(LBL_W*k);cv.height=Math.round(LBL_H*k);drawLabel(cv.getContext("2d"),0,0,k,s,sty,p.q,p.ic);return cv})}
+  /* arkusz A4 z 4 etykietami (szerokie odstępy + znaczniki cięcia) */
+  function sheetCanvas(s,sty){
+    var k=300/25.4;
+    return lblPrep(s,sty).then(function(p){
+      var cv=document.createElement("canvas");cv.width=Math.round(210*k);cv.height=Math.round(297*k);var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+      var gx=(210-2*LBL_W)/3,gy=(297-2*LBL_H)/3;
+      for(var i=0;i<4;i++){var x=gx+(i%2)*(LBL_W+gx),y=gy+Math.floor(i/2)*(LBL_H+gy);drawLabel(g,x*k,y*k,k,s,sty,p.q,p.ic);
+        g.strokeStyle="#9a9a9a";g.lineWidth=.2*k;[[x,y],[x+LBL_W,y],[x,y+LBL_H],[x+LBL_W,y+LBL_H]].forEach(function(c){var dx=c[0]===x?-1:1,dy=c[1]===y?-1:1;g.beginPath();g.moveTo((c[0]+dx*1.5)*k,c[1]*k);g.lineTo((c[0]+dx*5)*k,c[1]*k);g.moveTo(c[0]*k,(c[1]+dy*1.5)*k);g.lineTo(c[0]*k,(c[1]+dy*5)*k);g.stroke()})}
+      g.fillStyle="#9a9a9a";g.textAlign="center";g.font=(2.2*k)+"px LblSans,system-ui,sans-serif";g.fillText("Etykiety "+(s.name||"")+" · drukuj w skali 100% · tnij po znacznikach",105*k,293.5*k);
+      return cv;
+    });
+  }
+  /* prosty PDF z jednym obrazem JPEG na stronie A4 */
+  function jpegPdf(b64,wpx,hpx){
+    var bin=atob(b64),img=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+    var cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q",enc=new TextEncoder(),parts=[],off=[],len=0;
+    function add(x){var u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length}
+    add("%PDF-1.4\n%âã\n");
+    var objs=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>","<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",null,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream"];
+    for(var n=0;n<objs.length;n++){off.push(len);if(objs[n]===null){add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+wpx+" /Height "+hpx+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length+" >>\nstream\n");add(img);add("\nendstream\nendobj\n")}else add((n+1)+" 0 obj\n"+objs[n]+"\nendobj\n")}
+    var xref=len,x="xref\n0 6\n0000000000 65535 f \n";off.forEach(function(o){x+=("0000000000"+o).slice(-10)+" 00000 n \n"});add(x+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+    return new Blob(parts,{type:"application/pdf"});
+  }
+  function saveBlob(b,name){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+  function downloadLabel(s,kind){
+    if(!s||!s.slug)return;var sty=lblStyle(),nm="etykieta-qr-"+s.slug+"-"+(sty==="fiolet"?"fioletowa":"biala");
+    toast(tr("Przygotowuję etykietę…"));
+    (kind==="pdf"?sheetCanvas(s,sty):labelCanvas(s,sty,300/25.4)).then(function(cv){
+      if(kind==="pdf"){var d=cv.toDataURL("image/jpeg",.92);saveBlob(jpegPdf(d.split(",")[1],cv.width,cv.height),nm+"-4-na-A4.pdf")}
+      else cv.toBlob(function(b){if(!b){toast(tr("Nie udało się przygotować kodu QR."));return}saveBlob(b,nm+".png")},"image/png");
     }).catch(function(){toast(tr("Nie udało się przygotować kodu QR."))});
+  }
+  function paintLblPrev(s){
+    var im=$("lblPrev");if(!im||!s||!s.slug)return;var sty=lblStyle();
+    document.querySelectorAll("[data-lbl]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-lbl")===sty?"true":"false")});
+    labelCanvas(s,sty,4).then(function(cv){if(lblStyle()===sty)im.src=cv.toDataURL("image/png")}).catch(function(){im.hidden=true});
   }
   async function setVisibility(hidden){
     var s=salons[curId];if(!s)return;
@@ -3150,7 +3274,9 @@
     if(t.closest("#mySalonClear")){setMySlug("");try{history.replaceState(null,"",appUrl())}catch(e){}render();return}
     if(t.closest("#lnkCopy")){var su=salonLink(salons[curId]);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(su).then(function(){toast(tr("Link skopiowany."))},function(){toast(su)});else toast(su);return}
     if(t.closest("#lnkShare")){var sh=salons[curId];navigator.share({title:sh.name,text:tr("Wolne terminy")+" – "+sh.name,url:salonLink(sh)}).catch(function(){});return}
-    if(t.closest("#lnkQr")){downloadQr(salons[curId]);return}
+    if(t.closest("#lblPdf")){downloadLabel(salons[curId],"pdf");return}
+    if(t.closest("#lblPng")){downloadLabel(salons[curId],"png");return}
+    var lbs=t.closest("[data-lbl]");if(lbs){try{localStorage.setItem("flm_lbl",lbs.getAttribute("data-lbl"))}catch(e){}paintLblPrev(salons[curId]);return}
     if(t.closest("#cnOn")){cnStart();return}
     if(t.closest("#cnSave")){cnEnable();return}
     if(t.closest("#cnCancel")){cnOpen=false;paintCn();return}
