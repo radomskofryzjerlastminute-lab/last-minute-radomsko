@@ -8,7 +8,7 @@ Salony wpisują wolne okienka w grafiku, a klienci widzą je od razu na telefoni
 ## Co potrafi
 
 **Dla klientów**
-- lista wolnych terminów na 7 dni, od najbliższych, z filtrem dni i rodzaju usług;
+- lista wolnych terminów na 14 dni (dwa tygodnie), od najbliższych, z filtrem dni i rodzaju usług;
 - strony usług: Fryzjer (z barberem), Uroda (kosmetyka, paznokcie, brwi i rzęsy), Masaż, Stomatolog;
 - „Zadzwoń” i „SMS” jednym dotknięciem;
 - rezerwacja w aplikacji na pseudonim i hasło, bez telefonu i e-maila;

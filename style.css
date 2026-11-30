@@ -815,3 +815,11 @@ body.bk-open{overflow:hidden}
 .lblsw{display:inline-flex;align-items:center;gap:7px}
 .lblsw[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
 .lbldot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+/* panel administratora: wszystkie zakładki widoczne naraz (kafelki w 2 rzędach na telefonie) */
+nav.tabs.admtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-bottom:0;overflow:visible;flex-wrap:wrap}
+@media (min-width:760px){nav.tabs.admtabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+nav.tabs.admtabs button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-width:0;min-height:50px;margin:0;padding:8px 4px;border:1px solid var(--line-strong,var(--line));border-radius:12px;background:var(--surface);color:var(--fg);font:600 13px/1.2 var(--sans);text-align:center;white-space:normal;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+nav.tabs.admtabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+nav.tabs.admtabs button[aria-selected="true"]::after{display:none}
+nav.tabs.admtabs button[aria-selected="true"] .badge{background:#fff;color:var(--accent)}
+nav.tabs.admtabs .badge{margin:0}
