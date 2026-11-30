@@ -474,6 +474,7 @@
  "Kopiuj link": "Copy link",
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
+ "Zobacz też inne salony": "See other salons too",
  "Naklej ją przy wejściu albo przy kasie. Klient zeskanuje kod telefonem i od razu zobaczy Twoje wolne terminy.": "Stick it by the entrance or the till. Clients scan the code with their phone and see your free slots straight away.",
  "Podgląd etykiety": "Label preview",
  "Tło etykiety:": "Label background:",
@@ -1975,7 +1976,7 @@
       '<div class="filters">'+dayBar()+
       '</div></div>'+
       '<div class="sortrow" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><p class="count" style="margin:0">'+(mySlug?(res.length&&!res[0].v.length?tr("Brak wolnych terminów w najbliższych dniach. Zadzwoń do salonu, żeby zapytać o wizytę."):""):(res.length?res.length+" "+salonsWord(res.length)+" "+tr("z wolnymi terminami, od najbliższych terminów"):""))+'</p>'+cnHtml()+'</div>'+
-      '<div class="list">'+(res.length?res.map(cardHtml).join(""):emptyHtml())+'</div>'+(mySlug&&me.st==="client"?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="moje">'+tr("Moje rezerwacje")+'</button></p>':'')+(mySlug?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="help">'+tr("Pomoc – jak to działa")+'</button></p>':inviteHtml())+addHomeHtml();
+      '<div class="list">'+(res.length?res.map(cardHtml).join(""):emptyHtml())+'</div>'+(mySlug&&me.st==="client"?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="moje">'+tr("Moje rezerwacje")+'</button></p>':'')+(mySlug?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="help">'+tr("Pomoc – jak to działa")+'</button></p>'+((function(){var ms=mySalon();return ms&&!ms.hidden})()?'<p style="text-align:center;margin:26px 0 0;font-size:12px;opacity:.7"><button class="link" type="button" id="mySalonClear" style="font-size:12px;color:var(--muted)">'+tr("Zobacz też inne salony")+'</button></p>':''):inviteHtml())+addHomeHtml();
   }
   function cardHtml(r){
     var s=r.s,h=(s.hours||[])[todayIdx()],html="",last="";
