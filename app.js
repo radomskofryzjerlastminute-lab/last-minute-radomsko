@@ -3514,13 +3514,15 @@ document.addEventListener("click",function(e){
       '</svg>'}
   };
   var STY=[{k:"salon",n:"Salon"},{k:"elegant",n:"Elegancki"},{k:"barber",n:"Barber"},{k:"nature",n:"Natura"},{k:"plain",n:"Prosty"}];
-  function get(){var v;try{v=localStorage.getItem("flm_style")}catch(e){}return STY.some(function(x){return x.k===v})?v:"salon"}
+  /* styl „Barber” tylko na stronach fryzjera/barbera (i ich salonów); gdzie indziej zapisany „Barber” wyświetla się jako „Salon” */
+  function barberOk(){return pageGrp(window.FLM_HERO)==="fryzjer"}
+  function get(){var v;try{v=localStorage.getItem("flm_style")}catch(e){}if(v==="barber"&&!barberOk())return "salon";return STY.some(function(x){return x.k===v})?v:"salon"}
   function apply(){
     var k=get();root.setAttribute("data-style",k);
     VID=null;var el=document.getElementById("heroArt");if(el)el.innerHTML=ART[k]?ART[k]("h"):"";
     if(VID)addVid();
   }
-  window.FLM_STYLE={refresh:apply,list:STY,get:get,set:function(k){try{localStorage.setItem("flm_style",k)}catch(e){}apply()},
+  window.FLM_STYLE={refresh:apply,get list(){return STY.filter(function(x){return x.k!=="barber"||barberOk()})},get:get,set:function(k){try{localStorage.setItem("flm_style",k)}catch(e){}apply()},
     photos:PHOTOS,
     /* lista zdjęć w panelu „Wygląd” zależna od strony: grupa (Uroda, Masaż, Stomatolog) / ogólna / fryzjer */
     photoList:function(){var g=brGroup();if(g)return brList(g).concat([{k:"film",n:"Film",img:FILMS[g].k}]);var H=window.FLM_HERO;if(H==="ogolne")return [FILM,{k:"ikony",n:"Ikony usług",ill:true}];return [{k:"auto",n:"Dopasuj do stylu"}].concat(PHOTOS,[{k:"film",n:"Film",img:FILMS.fryzjer.k}])},
