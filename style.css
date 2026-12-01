@@ -883,3 +883,11 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .srow.svcrow .svmv{min-width:38px;padding-left:8px;padding-right:8px;font-size:16px;line-height:1}
 .srow.svcrow.editing{background:var(--soft);border-radius:var(--r);padding-left:8px;padding-right:8px}
 .svhead{margin:0 0 8px;font-weight:700}
+/* terminy wybranego dnia pod formularzem „Dodaj termin” */
+.pubday{margin-top:14px}.pubday h3{margin:0 0 10px}
+.pubok{margin:0 0 10px;padding:10px 12px;border-radius:var(--r);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.pubrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 10px;border-top:1px solid var(--line)}
+.pubrow:first-of-type{border-top:0}.pubrow b{min-width:96px}.pubrow .publ{flex:1;min-width:0;color:var(--muted)}
+.pubrow.new{background:var(--ok-bg);border-radius:var(--r);border-top-color:transparent;animation:pubin .6s ease}
+@keyframes pubin{from{transform:scale(.98);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pubrow.new{animation:none}}

@@ -475,6 +475,11 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Opublikowany": "Published",
+ "Twoje terminy – {0}": "Your slots – {0}",
+ "Termin {0}–{1} został opublikowany. Klienci już go widzą.": "Slot {0}–{1} has been published. Clients can see it now.",
+ "Na ten dzień nie masz jeszcze terminów.": "You have no slots on this day yet.",
+ "Wszystkie moje terminy": "All my slots",
  "Możesz też napisać e-mail (bez logowania):": "You can also send an e-mail (no login needed):",
  "liczba w kółku = wolne terminy tego dnia": "number in the circle = free slots that day",
  "Liczba w kółku w rogu dnia to Twoje wolne terminy. Dni zamknięte klienci widzą jako nieczynne.": "The number in the circle in the corner of a day is your free slots. Clients see closed days as closed.",
@@ -3075,9 +3080,17 @@
         '<p class="note'+(closed?' warn':'')+'">'+(wkOnly?tr("W profilu salonu ten dzień tygodnia jest zamknięty. Jeśli wyjątkowo pracujesz, otwórz salon tego dnia."):closed?tr("Salon jest tego dnia zamknięty. Klienci nie zobaczą terminów z tego dnia."):tr("Terminy last minute dodajesz na najbliższe 14 dni. Ten dzień możesz już teraz oznaczyć jako zamknięty."))+'</p><div class="btn-row">'+closeBtn+'</div></div>';
       return;
     }
-    var dayOwn=ownSlots().filter(function(x){return x.date===selDate&&!isTaken(x)&&!isPast(x)}).sort(sortSlots);
-    var dayExtra=(hol?'<p class="hint">'+tr("Święto: {0}. Jeśli salon nie pracuje, oznacz dzień jako zamknięty.",[esc(hol)])+'</p>':'')+
-      (dayOwn.length?'<p class="hint">'+tr("Już dodane:")+' '+dayOwn.map(function(x){return '<span class="tag">'+esc(x.time)+'–'+endOf(x)+'</span>'}).join(" ")+'</p>':'');
+    var dayAll=ownSlots().filter(function(x){return x.date===selDate&&!isPast(x)}).sort(sortSlots);
+    var dayExtra=(hol?'<p class="hint">'+tr("Święto: {0}. Jeśli salon nie pracuje, oznacz dzień jako zamknięty.",[esc(hol)])+'</p>':'');
+    /* lista terminów wybranego dnia pod formularzem – świeżo opublikowany termin wyróżniony */
+    var last=addState.last&&addState.last.date===selDate&&Date.now()-addState.last.ts<180000?addState.last:null;
+    var rows=dayAll.map(function(x){var nw=last&&x.time===last.time&&x.dur===last.dur;
+      return '<div class="pubrow'+(nw?' new':'')+'"><b>'+esc(x.time)+'–'+endOf(x)+'</b><span class="publ">'+esc(slotLabel(x))+'</span>'+(nw?'<span class="pill free">✓ '+tr("Opublikowany")+'</span>':pill(stateOf(x)))+'</div>'});
+    if(last&&!dayAll.some(function(x){return x.time===last.time&&x.dur===last.dur}))rows.push('<div class="pubrow new"><b>'+esc(last.time)+'–'+esc(last.end)+'</b><span class="publ">'+esc(last.label)+'</span><span class="pill free">✓ '+tr("Opublikowany")+'</span></div>');
+    var pubHtml='<div class="card pad pubday" id="pubday"><h3>'+tr("Twoje terminy – {0}",[esc(dayDate(addState.day))])+'</h3>'+
+      (last?'<p class="pubok">✓ '+tr("Termin {0}–{1} został opublikowany. Klienci już go widzą.",[esc(last.time),esc(last.end)])+'</p>':'')+
+      (rows.length?rows.join(""):'<p class="meta" style="margin:0">'+tr("Na ten dzień nie masz jeszcze terminów.")+'</p>')+
+      '<p style="margin:10px 0 0"><button class="link" type="button" data-snav="mine">'+tr("Wszystkie moje terminy")+' →</button></p></div>';
     if(!addState.time)addState.time=fromMin(Math.min(Math.ceil((nowMin()+60)/15)*15,23*60+45));
     if(!addState.to||toMin(addState.to)<=toMin(addState.time))addState.to=fromMin(Math.min(toMin(addState.time)+120,23*60+45));
     var range=addState.kind==="range",lab='<span style="display:block;font-weight:500;font-size:14px;margin-bottom:4px">';
@@ -3099,9 +3112,10 @@
         (addAsk&&!noPrice(s)?'<p class="hint" style="margin:-4px 0 12px">'+tr("Bez ceny możesz podać zniżkę w %, np. 30.")+'</p>':'');
     }
     html+='<p class="err" id="aerr" hidden></p><p class="hint" id="aprev" style="margin:0 0 12px"></p><div class="btn-row spread"><button class="btn" type="submit">'+tr("Opublikuj termin")+'</button>'+closeBtn+'</div></form>'+
-      (hasSvc?'':'<p class="hint">'+tr("Terminy z usługą i ceną dodasz po uzupełnieniu cennika w „Profil”.")+'</p>');
+      (hasSvc?'':'<p class="hint">'+tr("Terminy z usługą i ceną dodasz po uzupełnieniu cennika w „Profil”.")+'</p>')+pubHtml;
     v.innerHTML=html;
     addPrev(s);
+    if(last&&!last.shown){last.shown=true;setTimeout(function(){var e=$("pubday");if(e)e.scrollIntoView({behavior:"smooth",block:"center"})},60)}
   }
   function addPrev(s){
     var el=$("aprev"); if(!el)return;
@@ -3149,6 +3163,7 @@
         if(noPrice(s)){rec.price=null;rec.promo=null;rec.priceMode="ask";delete rec.promoPct}
       }
       await db.collection("slots").doc().set(rec);
+      addState.last={date:date,time:t,dur:rec.dur,end:fromMin(a+rec.dur),label:range?tr("Wolne godziny"):svcName(sv.name),ts:Date.now()};
       toast(tr("Termin opublikowany: {0} {1}.",[DAYS[addState.day].toLowerCase(),t+(range?"–"+addState.to:"")]));
       addState.time="";addState.to="";addState.promo="";renderSalon();
     }catch(e){toast(errMsg(e))}
