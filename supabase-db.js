@@ -42,6 +42,7 @@
   sb.auth.onAuthStateChange(function (ev) {
     if (ev === "INITIAL_SESSION" || ev === "TOKEN_REFRESHED") return;
     reloaders.slice().forEach(function (f) { f(); });
+    if (window.FLM_ON_AUTH) { try { window.FLM_ON_AUTH(ev); } catch (e) {} }
   });
 
   /* dzisiejsza data (RRRR-MM-DD) według zegara urządzenia, tak samo jak liczy ją aplikacja */
@@ -296,6 +297,12 @@
     contactGet: async function () { var r = await rpc("contact_admin_get"); return (r || []).slice().reverse(); },
     contactUnread: async function () { return (await rpc("contact_admin_unread")) || 0; },
     adminList: async function () { return (await rpc("admin_threads_list")) || []; },
+    /* komunikaty administratora */
+    annGet: async function (key) { return (await rpc("ann_get", { p_key: key })) || []; },
+    annSeen: function (id, key) { return rpc("ann_seen", { p_id: id, p_key: key }); },
+    annCreate: async function (o) { var st = await rpc("ann_create", { p_title: o.title, p_body: o.body, p_to_salons: !!o.toSalons, p_to_clients: !!o.toClients, p_cats: o.cats || [], p_salon: o.salon || null, p_nick: o.nick || null, p_expires: o.expires || null }); if (st !== "ok") throw codeErr(st); return true; },
+    annList: async function () { return (await rpc("ann_list")) || []; },
+    annDelete: function (id) { return rpc("ann_delete", { p_id: id }); },
     adminGet: async function (uid) { var r = await rpc("admin_thread_get", { p_user: uid }); return (r || []).slice().reverse(); },
     adminReply: async function (uid, body) { var st = await rpc("admin_reply", { p_user: uid, p_body: body }); if (st !== "ok") throw codeErr(st); return true; },
     messages: function (id, after) { return rpc("get_messages", { p_booking: id, p_after: after || 0 }); },

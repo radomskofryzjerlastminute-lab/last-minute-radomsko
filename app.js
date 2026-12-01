@@ -475,6 +475,47 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Komunikaty": "Announcements",
+ "Komunikat od Last Minute Radomsko": "Message from Last Minute Radomsko",
+ "Zamknij komunikat": "Close message",
+ "Salon:": "Salon:",
+ "Klient:": "Client:",
+ "Wszyscy – salony i klienci": "Everyone – salons and clients",
+ "wszystkie": "all",
+ "Klienci (także bez konta)": "Clients (including without an account)",
+ "Tytuł": "Title",
+ "np. Przerwa techniczna w niedzielę": "e.g. Maintenance break on Sunday",
+ "Treść": "Message",
+ "Do kogo?": "Who to?",
+ "Wszyscy – salony i klienci (także bez konta)": "Everyone – salons and clients (including without an account)",
+ "Salony – możesz wybrać branże": "Salons – you can choose branches",
+ "Jeden salon": "One salon",
+ "Jeden klient": "One client",
+ "Branże (nic nie zaznaczone = wszystkie salony):": "Branches (none ticked = all salons):",
+ "— wybierz salon —": "— choose a salon —",
+ "Pseudonim klienta": "Client nickname",
+ "Ważny do (opcjonalnie)": "Valid until (optional)",
+ "Komunikat pokaże się jako ramka na górze aplikacji przy najbliższym otwarciu, a osoby z włączonymi powiadomieniami dostaną go na telefon (między 8:00 a 21:00). Wysyłaj rzadko i tylko w sprawach aplikacji – bez reklam, inaczej ludzie wyłączą powiadomienia.": "The message appears as a box at the top of the app next time it is opened, and people with notifications on get it on their phone (8:00–21:00). Send rarely and only about the app – no ads, or people will turn notifications off.",
+ "Wyślij komunikat": "Send message",
+ "Wysłane komunikaty": "Sent messages",
+ "Nie wysłano jeszcze żadnego komunikatu.": "No messages sent yet.",
+ "Zamknęło (przeczytało): {0}": "Closed (read): {0}",
+ "powiadomienia wysłane": "notifications sent",
+ "powiadomienia czekają (wysyłka 8:00–21:00)": "notifications waiting (sent 8:00–21:00)",
+ "wygasł": "expired",
+ "ważny do {0}": "valid until {0}",
+ "Wpisz tytuł i treść komunikatu.": "Enter a title and message.",
+ "Wybierz salon.": "Choose a salon.",
+ "Wpisz pseudonim klienta.": "Enter the client's nickname.",
+ "Wysłać komunikat „{0}”? Odbiorcy: {1}.": "Send the message “{0}”? Recipients: {1}.",
+ "Komunikat wysłany.": "Message sent.",
+ "Nie ma klienta o takim pseudonimie.": "There is no client with this nickname.",
+ "Nie znaleziono tego salonu.": "Salon not found.",
+ "Tytuł do 80 znaków, treść do 600 znaków.": "Title up to 80 characters, message up to 600.",
+ "Wybierz odbiorców.": "Choose recipients.",
+ "Usunąć ten komunikat? Zniknie też u osób, które go jeszcze nie zamknęły.": "Delete this message? It will also disappear for people who have not closed it yet.",
+ "Komunikat usunięty.": "Message deleted.",
+ "Wiadomość do wszystkich, do salonów wybranych branż, do klientów (także bez konta) albo do jednego salonu lub klienta.": "A message to everyone, to salons of chosen branches, to clients (including without an account) or to one salon or client.",
  "Przyjmuje od ręki": "Walk-ins welcome",
  "Zadzwoń lub napisz SMS, żeby mieć pewność, że jest wolne miejsce.": "Call or text to make sure there is a free spot.",
  "zadzwoń, żeby mieć pewność, że jest wolne miejsce.": "call to make sure there is a free spot.",
@@ -1171,6 +1212,7 @@
     function onErr(e){loadErr=true;renderBanner()}
     if(window.FLM_AUTH){window.FLM_AUTH.current().then(function(u){if(u){restoreId=u.id;pruneOld(u.id);if(salons[u.id]&&!curId){curId=u.id;render()}}}).catch(function(){})}
     refreshMe();
+    setTimeout(function(){annLoad(true)},2500);
     db.collection("salons").onSnapshot(onSalons,onErr);
     db.collection("slots").onSnapshot(onSlots,onErr);
     render();
@@ -1832,6 +1874,115 @@
       '<p><button class="btn ghost sm" type="button" '+(salon?'data-snav="kontakt"':'data-ctopen="1"')+'>'+ic(IC_SEND)+tr("Wyślij wiadomość do Administratora")+'</button></p></details>';
   }
   /* administrator: zakładka Wiadomości */
+  /* ===== komunikaty administratora (ramka na górze aplikacji + zakładka „Komunikaty” w panelu) ===== */
+  var IC_MEGA='<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>';
+  var ann={list:null,busy:false,sending:false,f:{to:"all",cats:[],salon:"",nick:"",exp:"",title:"",body:""}},annShown=[],annT=0;
+  function annKey(){var k="";try{k=localStorage.getItem("flm_dev")||"";if(!/^[A-Za-z0-9_-]{8,64}$/.test(k)){k=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^A-Za-z0-9]/g,"").slice(0,32);localStorage.setItem("flm_dev",k)}}catch(e){k=""}return k}
+  async function annLoad(force){
+    if(!window.FLM_BOOK||!window.FLM_BOOK.annGet)return;
+    if(!force&&Date.now()-annT<300000)return;annT=Date.now();
+    try{annShown=await window.FLM_BOOK.annGet(annKey()||null)}catch(e){return}
+    annPaint();
+  }
+  function annPaint(){
+    var box=$("annBox");
+    if(!box){var b=$("banner");if(!b)return;box=document.createElement("div");box.id="annBox";b.parentNode.insertBefore(box,b.nextSibling)}
+    box.innerHTML=(annShown||[]).map(function(x){
+      return '<div class="annc" role="status"><span class="annic" aria-hidden="true">'+ic(IC_MEGA)+'</span><div class="annx"><div class="annlab">'+tr("Komunikat od Last Minute Radomsko")+'</div><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></div>'+
+        '<button class="annclose" type="button" data-annx="'+esc(x.id)+'" aria-label="'+tr("Zamknij komunikat")+'">'+tr("Zamknij")+'</button></div>';
+    }).join("");
+  }
+  function annDismiss(id){
+    annShown=(annShown||[]).filter(function(x){return String(x.id)!==String(id)});annPaint();
+    try{window.FLM_BOOK.annSeen(+id,annKey()||null).catch(function(){})}catch(e){}
+  }
+  window.FLM_ON_AUTH=function(){setTimeout(function(){annLoad(true)},800)};
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)annLoad(false)});
+  /* panel administratora */
+  async function annAdmLoad(){
+    if(!isAdmin||ann.busy||!window.FLM_BOOK)return;ann.busy=true;
+    try{ann.list=await window.FLM_BOOK.annList()}catch(e){if(!ann.list)ann.list=[]}
+    ann.busy=false;if(mode==="salon"&&sview==="adm-ann")keepFocus(render);
+  }
+  function annGrps(cats){return GROUPS.filter(function(g){return g.c.some(function(c){return (cats||[]).indexOf(c)>=0})}).map(function(g){return catName(g.k)})}
+  function annTarget(x){
+    if(x.salon_name)return tr("Salon:")+" "+x.salon_name;
+    if(x.client_nick)return tr("Klient:")+" "+x.client_nick;
+    if(x.to_salons&&x.to_clients)return tr("Wszyscy – salony i klienci");
+    if(x.to_salons){var g=annGrps(x.cats);return tr("Salony")+(g.length?": "+g.join(", "):" – "+tr("wszystkie"))}
+    if(x.to_clients)return tr("Klienci (także bez konta)");
+    return "—";
+  }
+  function annFormTarget(){
+    var f=ann.f;
+    if(f.to==="salon"){var s=salons[f.salon];return tr("Salon:")+" "+(s?s.name:"?")}
+    if(f.to==="client")return tr("Klient:")+" "+f.nick.trim();
+    var cats=[];f.cats.forEach(function(g){cats=cats.concat(grpCats(g))});
+    return annTarget({to_salons:f.to==="all"||f.to==="salons",to_clients:f.to==="all"||f.to==="clients",cats:f.to==="salons"?cats:[]});
+  }
+  function annAdmHtml(){
+    if(ann.list===null)annAdmLoad();
+    var f=ann.f;
+    function rb(v,l){return '<label class="annto"><input type="radio" name="annTo" value="'+v+'"'+(f.to===v?' checked':'')+'> <span>'+l+'</span></label>'}
+    var sl=Object.keys(salons).map(function(k){return salons[k]}).filter(function(s){return s&&s.id}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"pl")});
+    var h='<div class="card pad annform">'+
+      '<label class="f" for="annT">'+tr("Tytuł")+'</label><input id="annT" type="text" maxlength="80" value="'+esc(f.title)+'" placeholder="'+tr("np. Przerwa techniczna w niedzielę")+'">'+
+      '<label class="f" for="annB">'+tr("Treść")+'</label><textarea id="annB" maxlength="600" rows="4">'+esc(f.body)+'</textarea><div class="hint" id="annBn">'+f.body.length+' / 600</div>'+
+      '<fieldset class="annfs"><legend class="f">'+tr("Do kogo?")+'</legend>'+rb("all",tr("Wszyscy – salony i klienci (także bez konta)"))+rb("salons",tr("Salony – możesz wybrać branże"))+rb("clients",tr("Klienci (także bez konta)"))+rb("salon",tr("Jeden salon"))+rb("client",tr("Jeden klient"))+'</fieldset>'+
+      (f.to==="salons"?'<div class="anncats"><p class="meta" style="margin:0 0 6px">'+tr("Branże (nic nie zaznaczone = wszystkie salony):")+'</p>'+GROUPS.map(function(g){return '<label class="chk"><input type="checkbox" data-anncat="'+g.k+'"'+(f.cats.indexOf(g.k)>=0?' checked':'')+'> '+esc(catName(g.k))+'</label>'}).join("")+'</div>':'')+
+      (f.to==="salon"?'<label class="f" for="annS">'+tr("Salon")+'</label><select id="annS"><option value="">'+tr("— wybierz salon —")+'</option>'+sl.map(function(s){return '<option value="'+esc(s.id)+'"'+(f.salon===s.id?' selected':'')+'>'+esc(s.name||"?")+(s.approved===false?' ('+tr("niezatwierdzony")+')':'')+'</option>'}).join("")+'</select>':'')+
+      (f.to==="client"?'<label class="f" for="annN">'+tr("Pseudonim klienta")+'</label><input id="annN" type="text" maxlength="20" value="'+esc(f.nick)+'" autocomplete="off">':'')+
+      '<label class="f" for="annE">'+tr("Ważny do (opcjonalnie)")+'</label><input id="annE" type="date" value="'+esc(f.exp)+'" min="'+dateOf(0)+'">'+
+      '<p class="hint">'+tr("Komunikat pokaże się jako ramka na górze aplikacji przy najbliższym otwarciu, a osoby z włączonymi powiadomieniami dostaną go na telefon (między 8:00 a 21:00). Wysyłaj rzadko i tylko w sprawach aplikacji – bez reklam, inaczej ludzie wyłączą powiadomienia.")+'</p>'+
+      '<div class="btn-row"><button class="btn" type="button" id="annSend"'+(ann.sending?' disabled':'')+'>'+ic(IC_SEND)+tr("Wyślij komunikat")+'</button></div></div>';
+    h+='<h3 style="margin:22px 0 10px">'+tr("Wysłane komunikaty")+'</h3>';
+    if(ann.list===null)return h+loadingHtml();
+    if(!ann.list.length)return h+'<p class="empty">'+tr("Nie wysłano jeszcze żadnego komunikatu.")+'</p>';
+    return h+ann.list.map(function(x){
+      var exp=x.expires_at?new Date(x.expires_at):null,old=exp&&exp<new Date();
+      return '<div class="card pad annitem'+(old?' annold':'')+'"><div class="btn-row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">'+esc(x.title)+'</h3><button class="btn ghost sm" type="button" data-anndel="'+esc(x.id)+'">'+tr("Usuń")+'</button></div>'+
+        '<p class="annbody">'+esc(x.body)+'</p>'+
+        '<div class="meta">'+new Date(x.created_at).toLocaleString(lc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' · <b>'+esc(annTarget(x))+'</b></div>'+
+        '<div class="meta">'+tr("Zamknęło (przeczytało): {0}",[x.reads||0])+' · '+(x.push_sent?tr("powiadomienia wysłane"):tr("powiadomienia czekają (wysyłka 8:00–21:00)"))+(exp?' · '+(old?tr("wygasł"):tr("ważny do {0}",[new Date(exp.getTime()-1).toLocaleDateString(lc())])):'')+'</div></div>';
+    }).join("");
+  }
+  async function annSend(){
+    var f=ann.f,t=f.title.trim(),b=f.body.trim();
+    if(!t||!b){toast(tr("Wpisz tytuł i treść komunikatu."));return}
+    if(f.to==="salon"&&!f.salon){toast(tr("Wybierz salon."));return}
+    if(f.to==="client"&&!f.nick.trim()){toast(tr("Wpisz pseudonim klienta."));return}
+    if(!window.confirm(tr("Wysłać komunikat „{0}”? Odbiorcy: {1}.",[t,annFormTarget()])))return;
+    var cats=[];if(f.to==="salons")f.cats.forEach(function(g){cats=cats.concat(grpCats(g))});
+    ann.sending=true;keepFocus(render);
+    try{
+      await window.FLM_BOOK.annCreate({title:t,body:b,toSalons:f.to==="all"||f.to==="salons",toClients:f.to==="all"||f.to==="clients",cats:cats,salon:f.to==="salon"?f.salon:null,nick:f.to==="client"?f.nick.trim():null,expires:f.exp||null});
+      toast(tr("Komunikat wysłany."));
+      ann.f=Object.assign({},ann.f,{title:"",body:"",nick:"",exp:""});ann.list=null;annLoad(true);
+    }catch(e){
+      var c=e&&e.code;
+      toast(c==="no_client"?tr("Nie ma klienta o takim pseudonimie."):c==="no_salon"?tr("Nie znaleziono tego salonu."):c==="bad_text"?tr("Tytuł do 80 znaków, treść do 600 znaków."):c==="no_target"?tr("Wybierz odbiorców."):errMsg(e));
+    }
+    ann.sending=false;keepFocus(render);
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target:null;if(!t)return;
+    var x=t.closest("[data-annx]");if(x){annDismiss(x.getAttribute("data-annx"));return}
+    if(t.closest("#annSend")){annSend();return}
+    var d=t.closest("[data-anndel]");if(d){if(!window.confirm(tr("Usunąć ten komunikat? Zniknie też u osób, które go jeszcze nie zamknęły.")))return;
+      window.FLM_BOOK.annDelete(+d.getAttribute("data-anndel")).then(function(){ann.list=(ann.list||[]).filter(function(a){return String(a.id)!==d.getAttribute("data-anndel")});keepFocus(render);toast(tr("Komunikat usunięty."))}).catch(function(err){toast(errMsg(err))})}
+  });
+  document.addEventListener("input",function(e){
+    var t=e.target,f=ann.f;if(!t||!t.id)return;
+    if(t.id==="annT")f.title=t.value;else if(t.id==="annB"){f.body=t.value;var n=$("annBn");if(n)n.textContent=t.value.length+" / 600"}
+    else if(t.id==="annN")f.nick=t.value;else if(t.id==="annE")f.exp=t.value;
+  });
+  document.addEventListener("change",function(e){
+    var t=e.target,f=ann.f;if(!t)return;
+    if(t.name==="annTo"){f.to=t.value;keepFocus(render)}
+    else if(t.id==="annS")f.salon=t.value;
+    else if(t.id==="annE")f.exp=t.value;
+    else if(t.hasAttribute&&t.hasAttribute("data-anncat")){var k=t.getAttribute("data-anncat");f.cats=f.cats.filter(function(c){return c!==k});if(t.checked)f.cats.push(k)}
+  });
   async function admLoadList(force){
     if(!isAdmin||adm.busy||!window.FLM_BOOK)return;if(!force&&adm.list&&Date.now()-adm.lT<15000)return;
     adm.busy=true;try{var r=await window.FLM_BOOK.adminList();var ch=JSON.stringify(r)!==JSON.stringify(adm.list);adm.list=r;if(ch&&mode==="salon")keepFocus(render)}catch(e){if(!adm.list)adm.list=[]}
@@ -2169,7 +2320,7 @@
     if(isAdmin){
       var L=adminLists();
       function bd(n){return n?'<span class="badge">'+n+'</span>':''}
-      return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())]];
+      return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())],["adm-ann",tr("Komunikaty")]];
     }
     var np=salPending().length+unreadSum(salBk);
     return [["add",tr("Dodaj termin")],["mine",tr("Moje terminy")],["rez",tr("Rezerwacje")+(np?'<span class="badge">'+np+'</span>':'')],["profil",tr("Profil")],["help",tr("Pomoc")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')]];
@@ -2304,7 +2455,7 @@
       if(await window.FLM_ADMIN.isAdmin()){
         isAdmin=true;
         if(mode==="salon"){
-          sview=(["adm-pend","adm-req","adm-rep","adm-ok","adm-act"].indexOf(pendingAdm)>=0)?pendingAdm:"adm-pend";
+          sview=(["adm-pend","adm-req","adm-rep","adm-ok","adm-act","adm-msg","adm-ann"].indexOf(pendingAdm)>=0)?pendingAdm:"adm-pend";
           pendingAdm="";try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
           render();
         }
@@ -2548,11 +2699,14 @@
       "adm-msg":[tr("Wiadomości"),tr("Wiadomości od zalogowanych salonów i klientów. Przy każdej widać, czy pisze salon, czy klient.")],
       "adm-rep":[tr("Zgłoszenia nadużyć"),tr("Salony zgłoszone jako nieprawdziwe.")],
       "adm-ok":[tr("Zatwierdzone salony"),tr("Salony widoczne dla klientów.")],
+      "adm-ann":[tr("Komunikaty"),tr("Wiadomość do wszystkich, do salonów wybranych branż, do klientów (także bez konta) albo do jednego salonu lub klienta.")],
       "adm-act":[tr("Aktywność salonów"),tr("Kiedy salony ostatnio zmieniały terminy. Salonom bez przypomnień na telefonie możesz wysłać SMS.")]};
     var ttl=titles[sview]||titles["adm-pend"];
     var h='<div class="btn-row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">'+ttl[0]+'</h2><button class="btn ghost sm" type="button" id="aref">'+tr("Odśwież")+'</button></div><p class="sub">'+ttl[1]+'</p>'+pushCardHtml();
     if(pushState==="unknown")refreshPush();
-    if(sview==="adm-msg"){
+    if(sview==="adm-ann"){
+      h+=annAdmHtml();
+    }else if(sview==="adm-msg"){
       h+=admMsgHtml();
     }else if(sview==="adm-req"){
       h+=adminReq.length?adminReq.map(function(x){
@@ -3320,7 +3474,7 @@
     if(t.closest("#pushOn")){enablePush();return}
     if(t.closest("#pushOff")){disablePush();return}
     if(t.closest("#pushTest")){testPush();return}
-    if(t.closest("#aref")){adminRepT=0;loadReports();toast(tr("Odświeżam zgłoszenia…"));return}
+    if(t.closest("#aref")){if(sview==="adm-ann"){ann.list=null;annAdmLoad()}adminRepT=0;loadReports();toast(tr("Odświeżam zgłoszenia…"));return}
     if((b=t.closest("[data-areqok]"))){deleteReq(b.dataset.areqok,true);return}
     if((b=t.closest("[data-areqno]"))){if(window.confirm(tr("Odrzucić to zgłoszenie? Zostanie usunięte z listy.")))deleteReq(b.dataset.areqno,false);return}
     if((b=t.closest("[data-akind]"))){addState.kind=b.dataset.akind;renderSalon();return}

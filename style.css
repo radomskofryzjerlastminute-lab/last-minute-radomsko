@@ -834,3 +834,23 @@ nav.tabs.admtabs .badge{margin:0}
 .wkcat{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 10px;border-radius:var(--r);background:var(--ok-bg);color:var(--ok);font-size:14px}
 .wkcat b{font-weight:700}
 @media (max-width:480px){.walkin .go{width:100%;justify-content:flex-end}.walkin .go .btn{flex:1 1 0}}
+/* komunikaty administratora */
+#annBox{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px}
+#annBox:empty{display:none}
+.annc{display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 16px;border-radius:var(--r);background:linear-gradient(135deg,#2E0F52,#5A1A96);color:#fff;box-shadow:0 6px 20px rgba(46,15,82,.25)}
+.annic{flex:none;width:36px;height:36px;border-radius:50%;background:#FFC33D;color:#2E0F52;display:flex;align-items:center;justify-content:center}
+.annx{flex:1;min-width:0}.annlab{font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:#E4D8F2;font-weight:600}
+.annx b{display:block;font-size:16px;margin:2px 0 3px}.annx p{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.annclose{flex:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:10px;padding:6px 10px;font:600 13px var(--sans,inherit);cursor:pointer}
+.annclose:hover{background:rgba(255,255,255,.12)}
+.annform input[type=text],.annform input[type=date],.annform textarea,.annform select{width:100%;margin-bottom:12px}
+.annform textarea{margin-bottom:2px}.annform .hint{margin:0 0 12px}
+.annfs{border:0;padding:0;margin:4px 0 10px;display:flex;flex-direction:column;gap:6px}
+.annto{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}.annto input{width:18px;height:18px;margin:0;flex:none}
+.anncats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:10px 12px;border-radius:var(--r);background:var(--surface-2,rgba(127,127,127,.08))}.anncats .meta{flex-basis:100%}
+.annitem{margin-bottom:10px}.annitem .annbody{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}.annold{opacity:.6}
+/* 7 zakładek administratora: 4 + 3 na telefonie, 7 w rzędzie na szerokim ekranie */
+nav.tabs.admtabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
+@media (min-width:600px){nav.tabs.admtabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1000px){nav.tabs.admtabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
