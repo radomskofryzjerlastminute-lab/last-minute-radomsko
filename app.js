@@ -475,6 +475,14 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Przyjmuje od ręki": "Walk-ins welcome",
+ "Zadzwoń lub napisz SMS, żeby mieć pewność, że jest wolne miejsce.": "Call or text to make sure there is a free spot.",
+ "zadzwoń, żeby mieć pewność, że jest wolne miejsce.": "call to make sure there is a free spot.",
+ "Dzień dobry, czy znajdzie się dziś wolne miejsce? Piszę z aplikacji Last Minute Radomsko.": "Hello, do you have a free spot today? I'm writing from the Last Minute Radomsko app.",
+ "Dzień dobry, czy znajdzie się wolne miejsce w dniu {0}? Piszę z aplikacji Last Minute Radomsko.": "Hello, do you have a free spot on {0}? I'm writing from the Last Minute Radomsko app.",
+ "Klienci bez zapisów": "Walk-in clients",
+ "Przyjmuję klientów od ręki": "I accept walk-in clients",
+ "Zaznacz, jeśli zwykle masz wolne miejsca i nie chcesz dodawać terminów. W dni otwarcia pokażemy Twój salon na liście z godzinami otwarcia i dopiskiem „Przyjmuje od ręki – zadzwoń lub napisz SMS, żeby mieć pewność”. Terminy możesz dalej dodawać.": "Tick this if you usually have free spots and don't want to add slots. On opening days your salon will be listed with its opening hours and the note “Walk-ins welcome – call or text to make sure”. You can still add slots.",
  "Naklej ją przy wejściu albo przy kasie. Klient zeskanuje kod telefonem i od razu zobaczy Twoje wolne terminy.": "Stick it by the entrance or the till. Clients scan the code with their phone and see your free slots straight away.",
  "Podgląd etykiety": "Label preview",
  "Tło etykiety:": "Label background:",
@@ -936,6 +944,20 @@
     if(!s||!Array.isArray(s.hours)||s.hours.length!==7)return false;
     var p=String(ds).split("-"),d=new Date(+p[0],+p[1]-1,+p[2]),h=s.hours[(d.getDay()+6)%7];
     return !!(h&&h.closed);
+  }
+  /* salon „przyjmuje od ręki”: dzień (przesunięcie od dziś) i godziny otwarcia, gdy tego dnia jest otwarty */
+  function walkHours(s,o){
+    if(!s||!s.walkin||!Array.isArray(s.hours)||s.hours.length!==7)return null;
+    var ds=dateOf(o);if(closedOn(s,ds))return null;
+    var p=ds.split("-"),h=s.hours[(new Date(+p[0],+p[1]-1,+p[2]).getDay()+6)%7];
+    if(!h||h.closed||!h.from||!h.to)return null;
+    if(o===0&&nowMin()>=toMin(h.to)-15)return null;
+    return {o:o,h:h};
+  }
+  function walkFor(s){
+    if(dayF!=="all")return walkHours(s,parseInt(dayF,10));
+    for(var o=0;o<NDAYS;o++){var w=walkHours(s,o);if(w)return w}
+    return null;
   }
   function openedOn(s,ds){return closedList(s).indexOf("+"+ds)>=0}
   function closedOn(s,ds){return !!s&&(closedManual(s,ds)||(weeklyClosed(s,ds)&&!openedOn(s,ds)))}
@@ -1960,9 +1982,10 @@
   function findHtml(){
     var res=[];
     Object.keys(salons).forEach(function(k){
-      var s=salons[k];if(!pubOk(s))return;var v=visibleSlots(s); if(!v.length&&!mySlug)return;
+      var s=salons[k];if(!pubOk(s))return;var v=visibleSlots(s),wk=walkFor(s); if(!v.length&&!wk&&!mySlug)return;
       var d=(user&&s.lat!=null&&s.lng!=null)?dist(s.lat,s.lng):null;
-      res.push({s:s,v:v,d:d,first:v.length?slotOff(v[0])*1440+toMin(v[0].time):1e9});
+      var f1=v.length?slotOff(v[0])*1440+toMin(v[0].time):1e9,f2=wk?wk.o*1440+Math.max(toMin(wk.h.from),wk.o===0?nowMin():0):1e9;
+      res.push({s:s,v:v,wk:wk,d:d,first:Math.min(f1,f2)});
     });
     /* zawsze od najbliższych terminów; przy tym samym czasie bliżej wygrywa salon położony bliżej */
     res.sort(function(a,b){return (a.first-b.first)||(a.d!=null&&b.d!=null?a.d-b.d:0)});
@@ -1975,7 +1998,7 @@
     return '<div class="panel">'+loc+
       '<div class="filters">'+dayBar()+
       '</div></div>'+
-      '<div class="sortrow" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><p class="count" style="margin:0">'+(mySlug?(res.length&&!res[0].v.length?tr("Brak wolnych terminów w najbliższych dniach. Zadzwoń do salonu, żeby zapytać o wizytę."):""):(res.length?res.length+" "+salonsWord(res.length)+" "+tr("z wolnymi terminami, od najbliższych terminów"):""))+'</p>'+cnHtml()+'</div>'+
+      '<div class="sortrow" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><p class="count" style="margin:0">'+(mySlug?(res.length&&!res[0].v.length&&!res[0].wk?tr("Brak wolnych terminów w najbliższych dniach. Zadzwoń do salonu, żeby zapytać o wizytę."):""):(res.length?res.length+" "+salonsWord(res.length)+" "+tr("z wolnymi terminami, od najbliższych terminów"):""))+'</p>'+cnHtml()+'</div>'+
       '<div class="list">'+(res.length?res.map(cardHtml).join(""):emptyHtml())+'</div>'+(mySlug&&me.st==="client"?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="moje">'+tr("Moje rezerwacje")+'</button></p>':'')+(mySlug?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="help">'+tr("Pomoc – jak to działa")+'</button></p>'+((function(){var ms=mySalon();return ms&&!ms.hidden})()?'<p style="text-align:center;margin:26px 0 0;font-size:12px;opacity:.7"><button class="link" type="button" id="mySalonClear" style="font-size:12px;color:var(--muted)">'+tr("Zobacz też inne salony")+'</button></p>':''):inviteHtml())+addHomeHtml();
   }
   function cardHtml(r){
@@ -1994,6 +2017,10 @@
       var bkb=canBook(s,x)?'<button class="btn sm bkbtn" type="button" data-book="'+esc(x.id)+'">'+ic(IC_CAL)+tr("Zarezerwuj")+'</button>':'';
       html+='<div class="slot d'+o+(bkb?' hasbk':'')+'"><div class="t">'+esc(x.time)+'</div><div class="sv"><span class="si">'+ic(salonIc(s))+'</span><div class="sx">'+info+'</div></div><div class="go">'+bkb+sms+(bkb?call.replace('class="btn sm"','class="btn ghost sm"'):call)+'</div></div>';
     });
+    if(r.wk){
+      var wd=r.wk.o===0?tr("dziś"):DAYS[r.wk.o].toLowerCase(),wsms=canSms(s.phone)?'<a class="btn ghost sm" data-sms="'+esc(s.id)+'" href="'+esc(smsHref(s.phone,r.wk.o===0?tr("Dzień dobry, czy znajdzie się dziś wolne miejsce? Piszę z aplikacji Last Minute Radomsko."):tr("Dzień dobry, czy znajdzie się wolne miejsce w dniu {0}? Piszę z aplikacji Last Minute Radomsko.",[wd])))+'">'+ic(IC_MSG)+tr("SMS")+'</a>':'';
+      html='<div class="walkin"><div class="wkx"><div class="wkh"><span class="wkdot" aria-hidden="true"></span><b>'+tr("Przyjmuje od ręki")+'</b> <span class="meta">'+esc(wd)+' '+esc(r.wk.h.from)+'–'+esc(r.wk.h.to)+'</span></div><div class="meta">'+tr("Zadzwoń lub napisz SMS, żeby mieć pewność, że jest wolne miejsce.")+'</div></div><div class="go">'+wsms+call+'</div></div>'+html;
+    }
     var meta=[esc(withCity(s.address))];if(hrs)meta.push(esc(hrs));
     return '<article class="card scard'+(hasCover(s)?'':' nocov')+'" id="sal-'+esc(s.id)+'">'+coverHtml(s)+'<div class="cmain"><div class="shead">'+logoHtml(s)+'<div class="sname"><h3>'+esc(s.name)+'</h3>'+catTags(s)+'</div>'+(r.d!=null?'<span class="dist">'+km(r.d)+'</span>':'')+'</div>'+
       '<div class="body"><div class="meta addr">'+ic(IC_PIN)+'<span>'+meta.join(" · ")+'</span></div>'+(shut.length?'<div class="meta shut">'+tr("Nieczynne:")+' '+esc(shut.join(", "))+'</div>':'')+(s.desc?'<p class="desc">'+esc(s.desc)+'</p>':'')+(galleryOf(s).length>1?galHtml(s):'')+'</div>'+html+
@@ -2070,7 +2097,8 @@
     var meta=[esc(withCity(s.address))];if(hrs)meta.push(esc(hrs));
     var fr=freeOf(s),free;
     if(fr.length){var f0=fr[0];free='<div class="freebadge"><span>'+esc(tr("Wolne terminy: {0}, najbliższy {1}",[fr.length,DAYS[slotOff(f0)].toLowerCase()+" "+f0.time]))+'</span><button class="link" type="button" data-catgo="'+esc(s.id)+'">'+tr("Zobacz terminy")+'</button></div>'}
-    else free='<div class="meta nofree">'+tr("Brak wolnych terminów w najbliższych dniach.")+'</div>';
+    else free=s.walkin?'':'<div class="meta nofree">'+tr("Brak wolnych terminów w najbliższych dniach.")+'</div>';
+    if(s.walkin)free='<div class="wkcat"><span class="wkdot" aria-hidden="true"></span><span><b>'+tr("Przyjmuje od ręki")+'</b> – '+tr("zadzwoń, żeby mieć pewność, że jest wolne miejsce.")+'</span></div>'+free;
     var shut=[];for(var ci=0;ci<NDAYS;ci++)if(closedManual(s,dateOf(ci)))shut.push(DAYS[ci]);
     var hasPhone=!!String(s.phone||"").trim();
     var acts='<div class="btn-row cact">'+
@@ -2911,6 +2939,8 @@
       '<h3 style="margin:18px 0 10px">'+tr("Godziny otwarcia")+'</h3>'+
       hrs.map(function(h,i){return '<div class="hrs"><span>'+WD[i]+'</span><input type="time" id="hf'+i+'" aria-label="'+WD[i]+' '+tr("od")+'" value="'+esc(h.from)+'"'+(h.closed?' disabled':'')+'><input type="time" id="ht'+i+'" aria-label="'+WD[i]+' '+tr("do")+'" value="'+esc(h.to)+'"'+(h.closed?' disabled':'')+'>'+
         '<div class="hx"><label class="chk" for="hc'+i+'"><input type="checkbox" id="hc'+i+'" '+(h.closed?'checked':'')+'> '+tr("zamknięte")+'</label>'+(i>=5?'<button type="button" class="link" data-hcopy="'+i+'">'+tr("Jak w poniedziałek")+'</button>':'')+'</div></div>'+(i===0?'<p class="hint" style="margin:-2px 0 10px">'+tr("Wpisz godziny w poniedziałek: wtorek–piątek uzupełnią się same. Każdy dzień możesz potem zmienić.")+'</p>':'')}).join("")+
+      '<h3 style="margin:18px 0 6px">'+tr("Klienci bez zapisów")+'</h3><label class="chk" for="pwk"><input type="checkbox" id="pwk"'+(s.walkin?' checked':'')+'> '+tr("Przyjmuję klientów od ręki")+'</label>'+
+      '<p class="hint" style="margin:4px 0 0">'+tr("Zaznacz, jeśli zwykle masz wolne miejsca i nie chcesz dodawać terminów. W dni otwarcia pokażemy Twój salon na liście z godzinami otwarcia i dopiskiem „Przyjmuje od ręki – zadzwoń lub napisz SMS, żeby mieć pewność”. Terminy możesz dalej dodawać.")+'</p>'+
       '<div class="btn-row" style="margin-top:16px"><button class="btn" type="submit">'+tr("Zapisz profil")+'</button><span class="tag" id="dirtyTag" hidden>'+tr("Niezapisane zmiany")+'</span></div><p class="hint" style="margin:8px 0 0">'+tr("Zmiany zapisują się automatycznie, także po wyjściu z aplikacji.")+'</p></form>'+
     '<div class="card pad"><h3 style="margin-bottom:4px">'+(noPrice(s)?tr("Usługi"):tr("Cennik usług"))+'</h3><p class="hint" style="margin:0 0 12px">'+tr("Z tej listy wybierasz usługę przy dodawaniu terminu.")+'</p><div id="svcList"></div>'+
       '<form id="svcForm" novalidate style="margin-top:12px"><div class="field"><label class="f" for="sn">'+tr("Nazwa usługi")+'</label><input id="sn" placeholder="'+tr("np. Strzyżenie damskie, manicure hybrydowy")+'"></div>'+
@@ -3173,6 +3203,7 @@
     if(!cats.length){if(!opts.quiet)toast(tr("Wybierz co najmniej jeden rodzaj usług.")+(opts.auto?tr(" Profil nie został zapisany."):""));return false}
     var upd={name:n,nameKey:nameKey(n),category:cats.join(","),address:$("pa").value.trim(),phone:$("pt").value.trim(),desc:$("pd").value.trim(),mapUrl:$("pm").value.trim(),
       hours:WD.map(function(_,i){return {closed:$("hc"+i).checked,from:$("hf"+i).value||"09:00",to:$("ht"+i).value||"17:00"}})};
+    if($("pwk")&&$("pwk").checked!==!!s.walkin)upd.walkin=$("pwk").checked;
     if(upd.address!==(s.address||"").trim()&&upd.mapUrl===(s.mapUrl||"").trim()&&upd.address)upd.mapUrl=mapLink(upd.address);
     var btn=document.querySelector("#profForm button[type=submit]"),geoWarn="";
     if(btn)btn.disabled=true;
