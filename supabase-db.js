@@ -241,6 +241,43 @@
     removeFiles: removeUrls
   };
 
+  /* SZKICE SALONÓW (tylko administrator): dane i zdjęcia przygotowane przed wizytą w salonie,
+   * niewidoczne dla klientów; po rejestracji salonu przenoszone na jego konto */
+  async function myUid() { var r = await sb.auth.getSession(); return r && r.data && r.data.session ? r.data.session.user.id : null; }
+  function pathOf(url) { var m = /\/object\/public\/zdjecia\/(.+)$/.exec(String(url || "").split("?")[0]); return m ? decodeURIComponent(m[1]) : null; }
+  window.FLM_DRAFTS = {
+    list: async function () { var r = await sb.from("salon_drafts").select("*").order("updated_at", { ascending: false }); if (r.error) throw r.error; return r.data || []; },
+    save: async function (id, data) {
+      var r = id ? await sb.from("salon_drafts").update({ data: data, updated_at: new Date().toISOString() }).eq("id", id).select("id")
+                 : await sb.from("salon_drafts").insert({ data: data }).select("id");
+      if (r.error) throw r.error; return r.data && r.data[0] ? r.data[0].id : id;
+    },
+    remove: async function (id, photos) {
+      var urls = []; (photos || []).forEach(function (p) { urls.push(p.url, p.thumb); });
+      await removeUrls(urls);
+      var r = await sb.from("salon_drafts").delete().eq("id", id); if (r.error) throw r.error;
+    },
+    uploadPhoto: async function (draftId, full, thumb) {
+      var uid = await myUid(); if (!uid) throw new Error("forbidden");
+      var base = uid + "/szkic-" + draftId + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      var url = await upload("zdjecia", base + "." + extOf(full), full), th;
+      try { th = await upload("zdjecia", base + "-m." + extOf(thumb), thumb); } catch (e) { await removeUrls([url]); throw e; }
+      return { url: url, thumb: th };
+    },
+    removeFiles: removeUrls,
+    /* kopiuje zdjęcie szkicu do folderu salonu; zwraca nowe adresy */
+    copyPhoto: async function (p, salonId) {
+      var out = {};
+      for (var k of ["url", "thumb"]) {
+        var from = pathOf(p[k]); if (!from) throw new Error("bad_photo");
+        var to = salonId + "/" + from.split("/").pop();
+        var r = await sb.storage.from("zdjecia").copy(from, to); if (r.error) throw r.error;
+        out[k] = sb.storage.from("zdjecia").getPublicUrl(to).data.publicUrl;
+      }
+      return out;
+    }
+  };
+
   /* REZERWACJE: konta klientów (pseudonim + hasło, bez telefonu i e-maila) i rezerwacje z potwierdzeniem salonu.
    * Login klienta to <klucz pseudonimu>@k.<loginDomain>, więc nie myli się z loginami salonów. */
   function nickKey(n) {

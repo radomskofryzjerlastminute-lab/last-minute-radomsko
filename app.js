@@ -475,6 +475,38 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Szkice salonów": "Salon drafts",
+ "Przygotuj profil salonu przed wizytą: dane, opis, cennik, zdjęcia, podgląd i etykieta WZÓR.": "Prepare a salon profile before your visit: details, description, price list, photos, preview and a SAMPLE label.",
+ "Nowy szkic salonu": "New salon draft",
+ "Szkic widzisz tylko Ty. Po rejestracji salonu przenosisz go w zakładce „Do zatwierdzenia” przyciskiem „Przenieś szkic”. Zdjęcia i opisy z cudzej strony lub Facebooka przenoś dopiero za zgodą właściciela. Nieużyte szkice znikają po 60 dniach.": "Only you can see drafts. After the salon registers, move the draft in the “Pending” tab with “Move draft”. Move photos and texts from someone else's website or Facebook only with the owner's consent. Unused drafts disappear after 60 days.",
+ "Nie masz jeszcze szkiców.": "You have no drafts yet.",
+ "bez nazwy": "no name",
+ "zdjęć:": "photos:",
+ "zmieniono": "changed",
+ "Podgląd": "Preview",
+ "Etykieta WZÓR:": "SAMPLE label:",
+ "Edycja szkicu": "Edit draft",
+ "Branża": "Branch",
+ "Opis salonu": "Salon description",
+ "Cennik – każda usługa w osobnej linii, cena na końcu": "Price list – one service per line, price at the end",
+ "np. Strzyżenie damskie 80": "e.g. Women's haircut 80",
+ "Zdjęcia salonu (do 6)": "Salon photos (up to 6)",
+ "Wgrywam…": "Uploading…",
+ "Zapisz szkic": "Save draft",
+ "Wróć do listy": "Back to list",
+ "Tak klienci zobaczą ten salon na liście. Termin jest przykładowy.": "This is how clients will see the salon in the list. The slot is an example.",
+ "Nie udało się pokazać podglądu.": "Could not show the preview.",
+ "Cennik": "Price list",
+ "Szkic zapisany.": "Draft saved.",
+ "Przenieść szkic „{0}” do salonu „{1}”? Do profilu salonu trafią: opis, adres, telefon, branża, godziny, cennik i zdjęcia (nazwa salonu się nie zmieni).": "Move draft “{0}” to salon “{1}”? The salon profile will get the description, address, phone, branch, hours, price list and photos (the salon name stays).",
+ "Przenoszę szkic…": "Moving draft…",
+ "Szkic przeniesiony. Sprawdź profil i zatwierdź salon.": "Draft moved. Check the profile and approve the salon.",
+ "Nie udało się przenieść szkicu.": "Could not move the draft.",
+ "Szkic:": "Draft:",
+ "Przenieś szkic": "Move draft",
+ "Usunąć szkic „{0}” razem ze zdjęciami?": "Delete draft “{0}” with its photos?",
+ "Szkic usunięty.": "Draft deleted.",
+ "Strzyżenie": "Haircut",
  "Etykieta QR do druku:": "Printable QR label:",
  "PDF biała": "PDF white",
  "PDF fioletowa": "PDF purple",
@@ -1987,6 +2019,135 @@
     else if(t.id==="annE")f.exp=t.value;
     else if(t.hasAttribute&&t.hasAttribute("data-anncat")){var k=t.getAttribute("data-anncat");f.cats=f.cats.filter(function(c){return c!==k});if(t.checked)f.cats.push(k)}
   });
+  /* ===== szkice salonów (administrator): dane przygotowane przed wizytą, niewidoczne dla klientów ===== */
+  var dr={list:null,busy:false,cur:null,prev:null,saving:false,photoBusy:false};
+  function drEmpty(){return {name:"",address:"",phone:"",category:"fryzjer",desc:"",services:"",walkin:false,hours:[0,1,2,3,4,5,6].map(function(i){return {from:"09:00",to:i===5?"14:00":"17:00",closed:i===6}}),photos:[]}}
+  async function drLoad(){
+    if(!isAdmin||dr.busy||!window.FLM_DRAFTS)return;dr.busy=true;
+    try{
+      var l=await window.FLM_DRAFTS.list(),lim=Date.now()-60*864e5,keep=[];
+      for(var i=0;i<l.length;i++){if(new Date(l[i].updated_at).getTime()<lim){try{await window.FLM_DRAFTS.remove(l[i].id,(l[i].data||{}).photos)}catch(e){}}else keep.push(l[i])}
+      dr.list=keep;
+    }catch(e){if(!dr.list)dr.list=[]}
+    dr.busy=false;if(mode==="salon"&&(sview==="adm-draft"||sview==="adm-pend"))keepFocus(render);
+  }
+  function drSvc(txt){
+    return String(txt||"").split(/\n/).map(function(l){return l.trim()}).filter(Boolean).slice(0,40).map(function(l,i){
+      var m=/^(.*?)[\s–—:;-]+(\d+(?:[.,]\d+)?)\s*(zł|zl|pln)?\s*$/i.exec(l),nm=(m?m[1]:l).trim().slice(0,60),pr=m?Math.round(parseFloat(m[2].replace(",","."))):null;
+      return {id:"d"+i+Date.now().toString(36),name:nm||l.slice(0,60),dur:30,price:pr,pm:pr!=null?"exact":"ask"};
+    });
+  }
+  function drFake(d){
+    return {id:"szkic",slug:"wzor-"+slug(d.name||"salon"),name:d.name||tr("Nazwa salonu"),address:d.address,phone:d.phone||"",category:d.category||"fryzjer",desc:d.desc,hours:d.hours,services:drSvc(d.services),photos:d.photos||[],walkin:!!d.walkin,closedDays:[],approved:true,booking:false,_wzor:true,_qr:"https://radomskolastminute.pl/#mine"};
+  }
+  function drListHtml(){
+    if(dr.list===null){drLoad();return loadingHtml()}
+    var h='<div class="btn-row" style="margin-bottom:12px"><button class="btn" type="button" id="drNew">+ '+tr("Nowy szkic salonu")+'</button></div>'+
+      '<p class="hint" style="margin-top:0">'+tr("Szkic widzisz tylko Ty. Po rejestracji salonu przenosisz go w zakładce „Do zatwierdzenia” przyciskiem „Przenieś szkic”. Zdjęcia i opisy z cudzej strony lub Facebooka przenoś dopiero za zgodą właściciela. Nieużyte szkice znikają po 60 dniach.")+'</p>';
+    if(!dr.list.length)return h+'<p class="empty">'+tr("Nie masz jeszcze szkiców.")+'</p>';
+    return h+dr.list.map(function(x){var d=x.data||{};
+      return '<div class="card pad" style="margin-bottom:10px"><h3>'+esc(d.name||tr("bez nazwy"))+'</h3><div class="meta">'+esc(d.address?withCity(d.address):tr("brak adresu"))+' · '+esc(String(d.category||"").split(",").map(catName).join(", "))+' · '+tr("zdjęć:")+' '+(d.photos||[]).length+' · '+tr("zmieniono")+' '+new Date(x.updated_at).toLocaleDateString(lc())+'</div>'+
+        '<div class="btn-row" style="margin-top:8px"><button class="btn sm" type="button" data-drprev="'+esc(x.id)+'">'+tr("Podgląd")+'</button><button class="btn ghost sm" type="button" data-dredit="'+esc(x.id)+'">'+tr("Edytuj")+'</button><button class="btn ghost sm" type="button" data-drdel="'+esc(x.id)+'">'+tr("Usuń")+'</button></div>'+
+        '<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta WZÓR:")+'</span><button class="btn ghost sm" type="button" data-drlbl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-drlbl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div></div>';
+    }).join("");
+  }
+  function drEditHtml(){
+    var c=dr.cur,d=c.data,cats=String(d.category||"").split(",");
+    var hrs=d.hours.map(function(h,i){return '<div class="drh"><span>'+esc(WD[i])+'</span><input type="time" data-drh="'+i+'" data-k="from" value="'+esc(h.from)+'"'+(h.closed?' disabled':'')+'><input type="time" data-drh="'+i+'" data-k="to" value="'+esc(h.to)+'"'+(h.closed?' disabled':'')+'><label class="chk"><input type="checkbox" data-drh="'+i+'" data-k="closed"'+(h.closed?' checked':'')+'> '+tr("zamknięte")+'</label></div>'}).join("");
+    var ph=(d.photos||[]).map(function(p,i){return '<div class="drph"><img src="'+esc(p.thumb||p.url)+'" alt=""><button type="button" class="drphx" data-drphdel="'+i+'" aria-label="'+tr("Usuń zdjęcie")+'">×</button></div>'}).join("");
+    return '<div class="btn-row" style="margin-bottom:10px"><button class="btn ghost sm" type="button" id="drBack">← '+tr("Wróć do listy")+'</button></div><div class="card pad annform drform">'+
+      '<h3 style="margin-top:0">'+(c.id?tr("Edycja szkicu"):tr("Nowy szkic salonu"))+'</h3>'+
+      '<label class="f" for="drName">'+tr("Nazwa salonu")+'</label><input id="drName" type="text" maxlength="80" value="'+esc(d.name)+'">'+
+      '<p class="meta" style="margin:0 0 6px">'+tr("Branża")+'</p><div class="anncats">'+CATS.map(function(x){return '<label class="chk"><input type="checkbox" data-drcat="'+x.k+'"'+(cats.indexOf(x.k)>=0?' checked':'')+'> '+esc(catName(x.k))+'</label>'}).join("")+'</div>'+
+      '<label class="f" for="drAddr">'+tr("Adres")+'</label><input id="drAddr" type="text" maxlength="120" value="'+esc(d.address)+'">'+
+      '<label class="f" for="drPhone">'+tr("Telefon")+'</label><input id="drPhone" type="text" inputmode="tel" maxlength="20" value="'+esc(d.phone)+'">'+
+      '<label class="f" for="drDesc">'+tr("Opis salonu")+'</label><textarea id="drDesc" rows="4" maxlength="1000">'+esc(d.desc)+'</textarea><div class="hint"></div>'+
+      '<label class="f" for="drSvc">'+tr("Cennik – każda usługa w osobnej linii, cena na końcu")+'</label><textarea id="drSvc" rows="4" placeholder="'+tr("np. Strzyżenie damskie 80")+'">'+esc(d.services)+'</textarea><div class="hint"></div>'+
+      '<p class="meta" style="margin:0 0 6px">'+tr("Godziny otwarcia")+'</p><div class="drhours">'+hrs+'</div>'+
+      '<label class="chk" style="margin:10px 0 12px"><input type="checkbox" id="drWalk"'+(d.walkin?' checked':'')+'> '+tr("Przyjmuje klientów od ręki")+'</label>'+
+      '<p class="meta" style="margin:0 0 6px">'+tr("Zdjęcia salonu (do 6)")+'</p><div class="drphs">'+ph+((d.photos||[]).length<6?'<label class="drphadd"><input type="file" id="drPh" accept="image/*" multiple hidden>'+(dr.photoBusy?tr("Wgrywam…"):'+ '+tr("Dodaj zdjęcia"))+'</label>':'')+'</div>'+
+      '<div class="btn-row" style="margin-top:14px"><button class="btn" type="button" id="drSave"'+(dr.saving?' disabled':'')+'>'+tr("Zapisz szkic")+'</button>'+(c.id?'<button class="btn ghost" type="button" data-drprev="'+esc(c.id)+'">'+tr("Podgląd")+'</button>':'')+'</div></div>';
+  }
+  function drPrevHtml(){
+    if(dr.list===null){drLoad();return loadingHtml()}var x=dr.list.filter(function(a){return a.id===dr.prev})[0];if(!x){dr.prev=null;return drListHtml()}
+    var s=drFake(x.data||{}),wk=null;for(var o=0;o<NDAYS&&!wk;o++)wk=walkHours(s,o);
+    var sv=s.services[0],v=s.walkin?[]:[{id:"demo",salonId:s.id,date:dateOf(1),time:"10:00",dur:sv?sv.dur:60,service:sv?sv.name:tr("Strzyżenie"),price:sv?sv.price:null,priceMode:sv?sv.pm:"ask",taken:false}];
+    var card="";try{card=cardHtml({s:s,v:v,wk:wk,d:null})}catch(e){card='<p class="empty">'+tr("Nie udało się pokazać podglądu.")+'</p>'}
+    var ph=photosOf(s).map(function(p){return '<img src="'+esc(p.thumb||p.url)+'" alt="">'}).join("");
+    return '<div class="btn-row" style="margin-bottom:10px"><button class="btn ghost sm" type="button" id="drBack">← '+tr("Wróć do listy")+'</button><button class="btn ghost sm" type="button" data-dredit="'+esc(x.id)+'">'+tr("Edytuj")+'</button></div>'+
+      '<p class="hint" style="margin-top:0">'+tr("Tak klienci zobaczą ten salon na liście. Termin jest przykładowy.")+'</p><div class="list drprev">'+card+'</div>'+
+      (s.desc?'<div class="card pad" style="margin-top:10px"><h3 style="margin-top:0">'+tr("Opis")+'</h3><p class="annbody">'+esc(s.desc)+'</p></div>':'')+
+      (ph?'<div class="drgal">'+ph+'</div>':'')+
+      (s.services.length?'<div class="card pad" style="margin-top:10px"><h3 style="margin-top:0">'+tr("Cennik")+'</h3>'+s.services.map(function(q){return '<div class="drsv"><span>'+esc(q.name)+'</span><b>'+(q.price!=null?q.price+' zł':tr("cena w salonie"))+'</b></div>'}).join("")+'</div>':'');
+  }
+  function drAdmHtml(){return dr.cur?drEditHtml():dr.prev?drPrevHtml():drListHtml()}
+  async function drSave(silent){
+    var c=dr.cur;if(!c||dr.saving)return null;
+    if(!c.data.name.trim()){toast(tr("Wpisz nazwę salonu."));return null}
+    dr.saving=true;
+    try{c.id=await window.FLM_DRAFTS.save(c.id,c.data);if(!silent)toast(tr("Szkic zapisany."));var now=new Date().toISOString(),it={id:c.id,data:JSON.parse(JSON.stringify(c.data)),updated_at:now,created_at:now};dr.list=[it].concat((dr.list||[]).filter(function(a){return a.id!==c.id}))}
+    catch(e){toast(errMsg(e));dr.saving=false;return null}
+    dr.saving=false;keepFocus(render);return c.id;
+  }
+  async function drPhotos(files){
+    var c=dr.cur;if(!c||dr.photoBusy)return;
+    files=[].filter.call(files,function(f){return /^image\//.test(f.type||"")}).slice(0,6-(c.data.photos||[]).length);if(!files.length)return;
+    var id=c.id||await drSave(true);if(!id)return;
+    dr.photoBusy=true;keepFocus(render);
+    for(var i=0;i<files.length;i++){
+      try{toast(tr("Wgrywam zdjęcia {0}/{1}…",[i+1,files.length]));var img=await loadImg(files[i]);var full=await resizeImage(img,1400,"fit"),th=await resizeImage(img,360,"cover");try{URL.revokeObjectURL(img.src)}catch(e){}
+        var up=await window.FLM_DRAFTS.uploadPhoto(id,full,th);c.data.photos=(c.data.photos||[]).concat([{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:"salon",url:up.url,thumb:up.thumb}]);
+      }catch(e){toast(tr("Nie udało się wgrać zdjęcia. Spróbuj ponownie albo wybierz inne."))}
+    }
+    dr.photoBusy=false;await drSave(true);
+  }
+  /* przeniesienie szkicu na konto zarejestrowanego salonu */
+  async function drMove(salonId,draftId){
+    var s=salons[salonId],x=(dr.list||[]).filter(function(a){return a.id===draftId})[0];if(!s||!x)return;
+    var d=x.data||{};
+    if(!window.confirm(tr("Przenieść szkic „{0}” do salonu „{1}”? Do profilu salonu trafią: opis, adres, telefon, branża, godziny, cennik i zdjęcia (nazwa salonu się nie zmieni).",[d.name,s.name])))return;
+    toast(tr("Przenoszę szkic…"));
+    try{
+      var ph=[];for(var i=0;i<(d.photos||[]).length;i++){var p=d.photos[i],cp=await window.FLM_DRAFTS.copyPhoto(p,salonId);ph.push({id:p.id,kind:"salon",url:cp.url,thumb:cp.thumb})}
+      var upd={photos:photosOf(s).concat(ph)};
+      if(d.desc)upd.desc=d.desc;if(d.address)upd.address=d.address;if(d.phone)upd.phone=d.phone;if(d.category)upd.category=d.category;
+      if(Array.isArray(d.hours)&&d.hours.length===7)upd.hours=d.hours;var sv=drSvc(d.services);if(sv.length)upd.services=sv;if(d.walkin)upd.walkin=true;
+      await db.doc("salons/"+salonId).update(upd);
+      salons[salonId]=Object.assign({},s,upd);
+      try{await window.FLM_DRAFTS.remove(draftId,d.photos)}catch(e){}
+      dr.list=(dr.list||[]).filter(function(a){return a.id!==draftId});
+      toast(tr("Szkic przeniesiony. Sprawdź profil i zatwierdź salon."));keepFocus(render);
+    }catch(e){toast(tr("Nie udało się przenieść szkicu.")+" "+errMsg(e))}
+  }
+  function drMoveHtml(x){
+    if(!dr.list||!dr.list.length)return "";
+    return '<div class="btn-row admlbl"><span class="meta">'+tr("Szkic:")+'</span><select data-drsel="'+esc(x.id)+'" style="max-width:220px">'+dr.list.map(function(a){var d=a.data||{};return '<option value="'+esc(a.id)+'"'+(slug(d.name||"")===slug(x.name||"")?' selected':'')+'>'+esc(d.name||"?")+'</option>'}).join("")+'</select><button class="btn ghost sm" type="button" data-drmove="'+esc(x.id)+'">'+tr("Przenieś szkic")+'</button></div>';
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target;if(!t||!t.closest||!isAdmin)return;var b;
+    if(t.closest("#drNew")){dr.cur={id:null,data:drEmpty()};dr.prev=null;render();return}
+    if(t.closest("#drBack")){dr.cur=null;dr.prev=null;render();return}
+    if(t.closest("#drSave")){drSave(false);return}
+    if((b=t.closest("[data-dredit]"))){var x=(dr.list||[]).filter(function(a){return a.id===b.getAttribute("data-dredit")})[0];if(x){var d=Object.assign(drEmpty(),JSON.parse(JSON.stringify(x.data||{})));dr.cur={id:x.id,data:d};dr.prev=null;render()}return}
+    if((b=t.closest("[data-drprev]"))){if(dr.cur&&dr.cur.id){drSave(true)}dr.cur=null;dr.prev=b.getAttribute("data-drprev");render();window.scrollTo(0,0);return}
+    if((b=t.closest("[data-drdel]"))){var id=b.getAttribute("data-drdel"),y=(dr.list||[]).filter(function(a){return a.id===id})[0];if(!y||!window.confirm(tr("Usunąć szkic „{0}” razem ze zdjęciami?",[(y.data||{}).name||""])))return;
+      window.FLM_DRAFTS.remove(id,(y.data||{}).photos).then(function(){dr.list=dr.list.filter(function(a){return a.id!==id});keepFocus(render);toast(tr("Szkic usunięty."))}).catch(function(err){toast(errMsg(err))});return}
+    if((b=t.closest("[data-drlbl]"))){var z=(dr.list||[]).filter(function(a){return a.id===b.getAttribute("data-drlbl")})[0];if(z)downloadLabel(drFake(z.data||{}),"pdf",b.getAttribute("data-sty"));return}
+    if((b=t.closest("[data-drphdel]"))&&dr.cur){var i=+b.getAttribute("data-drphdel"),p=dr.cur.data.photos[i];if(!p)return;dr.cur.data.photos.splice(i,1);window.FLM_DRAFTS.removeFiles([p.url,p.thumb]);render();if(dr.cur.id)drSave(true);return}
+    if((b=t.closest("[data-drmove]"))){var sid=b.getAttribute("data-drmove"),sel=document.querySelector('[data-drsel="'+sid+'"]');if(sel)drMove(sid,sel.value);return}
+  });
+  document.addEventListener("input",function(e){
+    var t=e.target;if(!dr.cur||!t)return;var d=dr.cur.data;
+    if(t.id==="drName")d.name=t.value;else if(t.id==="drAddr")d.address=t.value;else if(t.id==="drPhone")d.phone=t.value;else if(t.id==="drDesc")d.desc=t.value;else if(t.id==="drSvc")d.services=t.value;
+    else if(t.hasAttribute&&t.hasAttribute("data-drh")&&t.type==="time")d.hours[+t.getAttribute("data-drh")][t.getAttribute("data-k")]=t.value;
+  });
+  document.addEventListener("change",function(e){
+    var t=e.target;if(!dr.cur||!t)return;var d=dr.cur.data;
+    if(t.id==="drWalk")d.walkin=t.checked;
+    else if(t.id==="drPh"){drPhotos(t.files);t.value=""}
+    else if(t.hasAttribute&&t.hasAttribute("data-drcat")){var l=String(d.category||"").split(",").filter(function(c){return c&&c!==t.getAttribute("data-drcat")});if(t.checked)l.push(t.getAttribute("data-drcat"));d.category=CATS.map(function(c){return c.k}).filter(function(k){return l.indexOf(k)>=0}).join(",")}
+    else if(t.hasAttribute&&t.hasAttribute("data-drh")&&t.type==="checkbox"){d.hours[+t.getAttribute("data-drh")].closed=t.checked;render()}
+  });
   async function admLoadList(force){
     if(!isAdmin||adm.busy||!window.FLM_BOOK)return;if(!force&&adm.list&&Date.now()-adm.lT<15000)return;
     adm.busy=true;try{var r=await window.FLM_BOOK.adminList();var ch=JSON.stringify(r)!==JSON.stringify(adm.list);adm.list=r;if(ch&&mode==="salon")keepFocus(render)}catch(e){if(!adm.list)adm.list=[]}
@@ -2324,7 +2485,7 @@
     if(isAdmin){
       var L=adminLists();
       function bd(n){return n?'<span class="badge">'+n+'</span>':''}
-      return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())],["adm-ann",tr("Komunikaty")]];
+      return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())],["adm-ann",tr("Komunikaty")],["adm-draft",tr("Szkice salonów")+bd((dr.list||[]).length)]];
     }
     var np=salPending().length+unreadSum(salBk);
     return [["add",tr("Dodaj termin")],["mine",tr("Moje terminy")],["rez",tr("Rezerwacje")+(np?'<span class="badge">'+np+'</span>':'')],["profil",tr("Profil")],["help",tr("Pomoc")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')]];
@@ -2459,7 +2620,7 @@
       if(await window.FLM_ADMIN.isAdmin()){
         isAdmin=true;
         if(mode==="salon"){
-          sview=(["adm-pend","adm-req","adm-rep","adm-ok","adm-act","adm-msg","adm-ann"].indexOf(pendingAdm)>=0)?pendingAdm:"adm-pend";
+          sview=(["adm-pend","adm-req","adm-rep","adm-ok","adm-act","adm-msg","adm-ann","adm-draft"].indexOf(pendingAdm)>=0)?pendingAdm:"adm-pend";
           pendingAdm="";try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
           render();
         }
@@ -2615,6 +2776,7 @@
     /* pasek na dole */
     var py=H-11.8;g.fillStyle=GOLD;lblRR(g,X(5.5),Y(py),(W-11)*k,7.6*k,3.8*k);g.fill();
     g.textAlign="center";font(700,"",2.9);var pt="Terminy sprawdzisz bez logowania",pw=g.measureText(pt).width/k;img(ic.gift,W/2-(pw+4.4)/2,py+2.05,3.5);g.fillStyle=DEEP;g.fillText(pt,X(W/2+2.2),Y(py+4.9));
+    if(s._wzor){g.save();g.translate(X(W/2),Y(H*0.42));g.rotate(-Math.PI/7);g.globalAlpha=.16;g.fillStyle="#D7263D";font(700,"",30);g.textAlign="center";g.fillText("WZÓR",0,10*k);g.restore()}
     g.restore();
     if(!P){g.lineWidth=Math.max(1,.25*k);g.strokeStyle="#D9CFE6";g.strokeRect(X(0)+g.lineWidth/2,Y(0)+g.lineWidth/2,W*k-g.lineWidth,H*k-g.lineWidth)}
   }
@@ -2623,7 +2785,7 @@
       var P=sty==="fiolet",cats=catsOf(s).slice(0,4),DEEP="#2E0F52",GLOW="#5A1A96",GOLD="#FFC33D",ci=P?GOLD:GLOW;
       return Promise.all([lblIcon(catIc(cats[0]),DEEP,2.1),Promise.all(cats.map(function(c){return lblIcon(catIc(c),ci,1.8)})),
         Promise.all([LBL_IC.cal,LBL_IC.bell,LBL_IC.calok].map(function(x){return lblIcon(x,GLOW,1.9)})),lblIcon(LBL_IC.arrow,GOLD,2.2),lblIcon(LBL_IC.chat,GLOW,1.8),lblIcon(LBL_IC.calok,GLOW,1.8),lblIcon(LBL_IC.eye,DEEP,2)])
-      .then(function(a){return{q:qrMakeH(r[0],salonLink(s)),ic:{brand:a[0],cats:a[1],steps:a[2],arrow:a[3],chat:a[4],card:a[5],gift:a[6]}}});
+      .then(function(a){return{q:qrMakeH(r[0],s._qr||salonLink(s)),ic:{brand:a[0],cats:a[1],steps:a[2],arrow:a[3],chat:a[4],card:a[5],gift:a[6]}}});
     });
   }
   function qrMakeH(q,url){var c=q(0,"Q");c.addData(url);c.make();return c}
@@ -2704,12 +2866,16 @@
       "adm-msg":[tr("Wiadomości"),tr("Wiadomości od zalogowanych salonów i klientów. Przy każdej widać, czy pisze salon, czy klient.")],
       "adm-rep":[tr("Zgłoszenia nadużyć"),tr("Salony zgłoszone jako nieprawdziwe.")],
       "adm-ok":[tr("Zatwierdzone salony"),tr("Salony widoczne dla klientów.")],
+      "adm-draft":[tr("Szkice salonów"),tr("Przygotuj profil salonu przed wizytą: dane, opis, cennik, zdjęcia, podgląd i etykieta WZÓR.")],
       "adm-ann":[tr("Komunikaty"),tr("Wiadomość do wszystkich, do salonów wybranych branż, do klientów (także bez konta) albo do jednego salonu lub klienta.")],
       "adm-act":[tr("Aktywność salonów"),tr("Kiedy salony ostatnio zmieniały terminy. Salonom bez przypomnień na telefonie możesz wysłać SMS.")]};
     var ttl=titles[sview]||titles["adm-pend"];
     var h='<div class="btn-row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">'+ttl[0]+'</h2><button class="btn ghost sm" type="button" id="aref">'+tr("Odśwież")+'</button></div><p class="sub">'+ttl[1]+'</p>'+pushCardHtml();
     if(pushState==="unknown")refreshPush();
-    if(sview==="adm-ann"){
+    if(dr.list===null&&window.FLM_DRAFTS)drLoad();
+    if(sview==="adm-draft"){
+      h+=drAdmHtml();
+    }else if(sview==="adm-ann"){
       h+=annAdmHtml();
     }else if(sview==="adm-msg"){
       h+=admMsgHtml();
@@ -2745,7 +2911,7 @@
         return '<div class="card pad" style="margin-bottom:10px"><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.address?withCity(x.address):tr("brak adresu"))+' · '+tr("założono")+' '+dt(x.createdAt)+' · '+tr("terminów:")+' '+slotCount(x.id)+'</div>'+
           '<p style="margin:8px 0">'+tr("Telefon:")+' '+phone(x)+'</p>'+adminPhotos(x)+
           '<div class="btn-row">'+(hasP?'<a class="btn ghost sm" href="'+esc(telHref(x.phone))+'">'+tr("Zadzwoń")+'</a>':'')+'<button class="btn sm" type="button" data-aok="'+esc(x.id)+'"'+(hasP?'':' disabled')+'>'+tr("Zatwierdź")+'</button><button class="btn danger sm" type="button" data-arej="'+esc(x.id)+'">'+tr("Odrzuć")+'</button></div>'+
-          '<p class="hint">'+(hasP?tr("Najpierw zadzwoń i potwierdź salon."):tr("Bez numeru nie da się zweryfikować."))+'</p>'+'<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+'</div>';
+          '<p class="hint">'+(hasP?tr("Najpierw zadzwoń i potwierdź salon."):tr("Bez numeru nie da się zweryfikować."))+'</p>'+drMoveHtml(x)+'<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+'</div>';
       }).join(""):'<p class="empty">'+tr("Brak salonów do zatwierdzenia.")+'</p>';
     }
     v.innerHTML=h;
