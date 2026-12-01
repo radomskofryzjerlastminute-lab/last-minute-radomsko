@@ -854,3 +854,4 @@ nav.tabs.admtabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 @media (min-width:600px){nav.tabs.admtabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1000px){nav.tabs.admtabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.admlbl{align-items:center;margin:2px 0 10px;gap:6px 8px}.admlbl .meta{margin-right:2px}

@@ -475,6 +475,10 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Etykieta QR do druku:": "Printable QR label:",
+ "PDF biała": "PDF white",
+ "PDF fioletowa": "PDF purple",
+ "Ten salon nie ma jeszcze adresu (linku). Poproś go o zapisanie profilu.": "This salon has no link yet. Ask it to save its profile.",
  "Komunikaty": "Announcements",
  "Komunikat od Last Minute Radomsko": "Message from Last Minute Radomsko",
  "Zamknij komunikat": "Close message",
@@ -2552,6 +2556,7 @@
     chat:'<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
     card:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>',
     gift:'<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9C10 4.5 6 5 7 7.5 7.8 9 12 9 12 9ZM12 9c2-4.5 6-4 5-1.5C16.2 9 12 9 12 9Z"/>',
+    eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     arrow:'<path d="M4 12h15M14 7l5 5-5 5"/>'
   };
   function lblIcon(inner,color,sw){
@@ -2606,10 +2611,10 @@
     var rx=45.5;g.textAlign="left";g.fillStyle=DEEP;g.fillText(fit("Zeskanuj telefonem",41,700,"",4.4,"serif",3.4),X(rx),Y(by+8));
     g.fillStyle="#3B2A55";font(500,"",2.7);g.fillText("albo wejdź na",X(rx),Y(by+13.5));
     g.fillStyle=DEEP;g.fillText(fit("radomskolastminute.pl",41,700,"",3.3,"",2.4),X(rx),Y(by+18.2));
-    [[ic.chat,"Czat, telefon lub SMS"],[ic.card,"Płacisz na miejscu w "+PL]].forEach(function(b,i){img(b[0],rx,by+22.6+i*5.2,3.3);g.fillStyle="#3B2A55";g.fillText(fit(b[1],36.5,500,"",2.45,"",1.9),X(rx+4.6),Y(by+25.3+i*5.2))});
+    [[ic.chat,"Czat, telefon lub SMS"],[ic.card,"Potwierdzenie wizyty"]].forEach(function(b,i){img(b[0],rx,by+22.6+i*5.2,3.3);g.fillStyle="#3B2A55";g.fillText(fit(b[1],36.5,500,"",2.45,"",1.9),X(rx+4.6),Y(by+25.3+i*5.2))});
     /* pasek na dole */
     var py=H-11.8;g.fillStyle=GOLD;lblRR(g,X(5.5),Y(py),(W-11)*k,7.6*k,3.8*k);g.fill();
-    g.textAlign="center";font(700,"",2.9);var pt="Za darmo – płacisz tylko za wizytę",pw=g.measureText(pt).width/k;img(ic.gift,W/2-(pw+4.4)/2,py+2.05,3.5);g.fillStyle=DEEP;g.fillText(pt,X(W/2+2.2),Y(py+4.9));
+    g.textAlign="center";font(700,"",2.9);var pt="Terminy sprawdzisz bez logowania",pw=g.measureText(pt).width/k;img(ic.gift,W/2-(pw+4.4)/2,py+2.05,3.5);g.fillStyle=DEEP;g.fillText(pt,X(W/2+2.2),Y(py+4.9));
     g.restore();
     if(!P){g.lineWidth=Math.max(1,.25*k);g.strokeStyle="#D9CFE6";g.strokeRect(X(0)+g.lineWidth/2,Y(0)+g.lineWidth/2,W*k-g.lineWidth,H*k-g.lineWidth)}
   }
@@ -2617,7 +2622,7 @@
     return Promise.all([loadQr(),loadLblFonts()]).then(function(r){
       var P=sty==="fiolet",cats=catsOf(s).slice(0,4),DEEP="#2E0F52",GLOW="#5A1A96",GOLD="#FFC33D",ci=P?GOLD:GLOW;
       return Promise.all([lblIcon(catIc(cats[0]),DEEP,2.1),Promise.all(cats.map(function(c){return lblIcon(catIc(c),ci,1.8)})),
-        Promise.all([LBL_IC.cal,LBL_IC.bell,LBL_IC.calok].map(function(x){return lblIcon(x,GLOW,1.9)})),lblIcon(LBL_IC.arrow,GOLD,2.2),lblIcon(LBL_IC.chat,GLOW,1.8),lblIcon(LBL_IC.card,GLOW,1.8),lblIcon(LBL_IC.gift,DEEP,2)])
+        Promise.all([LBL_IC.cal,LBL_IC.bell,LBL_IC.calok].map(function(x){return lblIcon(x,GLOW,1.9)})),lblIcon(LBL_IC.arrow,GOLD,2.2),lblIcon(LBL_IC.chat,GLOW,1.8),lblIcon(LBL_IC.calok,GLOW,1.8),lblIcon(LBL_IC.eye,DEEP,2)])
       .then(function(a){return{q:qrMakeH(r[0],salonLink(s)),ic:{brand:a[0],cats:a[1],steps:a[2],arrow:a[3],chat:a[4],card:a[5],gift:a[6]}}});
     });
   }
@@ -2647,8 +2652,8 @@
     return new Blob(parts,{type:"application/pdf"});
   }
   function saveBlob(b,name){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
-  function downloadLabel(s,kind){
-    if(!s||!s.slug)return;var sty=lblStyle(),nm="etykieta-qr-"+s.slug+"-"+(sty==="fiolet"?"fioletowa":"biala");
+  function downloadLabel(s,kind,forceSty){
+    if(!s||!s.slug){toast(tr("Ten salon nie ma jeszcze adresu (linku). Poproś go o zapisanie profilu."));return}var sty=forceSty||lblStyle(),nm="etykieta-qr-"+s.slug+"-"+(sty==="fiolet"?"fioletowa":"biala");
     toast(tr("Przygotowuję etykietę…"));
     (kind==="pdf"?sheetCanvas(s,sty):labelCanvas(s,sty,300/25.4)).then(function(cv){
       if(kind==="pdf"){var d=cv.toDataURL("image/jpeg",.92);saveBlob(jpegPdf(d.split(",")[1],cv.width,cv.height),nm+"-4-na-A4.pdf")}
@@ -2731,6 +2736,7 @@
           '<p style="margin:8px 0">'+tr("Telefon:")+' '+phone(x)+(n?' · <span class="pill booked">'+tr("Zgłoszenia:")+' '+n+'</span>':'')+'</p>'+adminPhotos(x)+
           '<table style="border-collapse:collapse;margin:2px 0 10px;font-size:14px"><tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Widoczność dla klientów:")+'</td><td style="padding:3px 0"><span class="pill '+(x.hidden?'booked':'free')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px">'+(x.hidden?tr("UKRYTY – tylko przez link / QR"):tr("PUBLICZNY – widzą go wszyscy"))+'</span></td></tr>'+
           '<tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Zgoda na ukrycie:")+'</td><td style="padding:3px 0"><span class="pill'+(x.hideAllowed?' booked':'')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px'+(x.hideAllowed?'':';background:rgba(127,127,127,.14);color:inherit')+'">'+(x.hideAllowed?tr("NADANA – salon może sam wybrać"):tr("BRAK – salon nie może się ukryć"))+'</span></td></tr></table>'+
+          '<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+
           '<div class="btn-row"><button class="btn ghost sm" type="button" data-ahide="'+esc(x.id)+'">'+(x.hideAllowed?tr("Odbierz zgodę na ukrycie"):tr("Nadaj zgodę na ukrycie"))+'</button><button class="btn danger sm" type="button" data-ahold="'+esc(x.id)+'">'+tr("Wstrzymaj")+'</button></div></div>';
       }).join(""):'<p class="empty">'+tr("Brak zatwierdzonych salonów.")+'</p>';
     }else{
@@ -2739,7 +2745,7 @@
         return '<div class="card pad" style="margin-bottom:10px"><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.address?withCity(x.address):tr("brak adresu"))+' · '+tr("założono")+' '+dt(x.createdAt)+' · '+tr("terminów:")+' '+slotCount(x.id)+'</div>'+
           '<p style="margin:8px 0">'+tr("Telefon:")+' '+phone(x)+'</p>'+adminPhotos(x)+
           '<div class="btn-row">'+(hasP?'<a class="btn ghost sm" href="'+esc(telHref(x.phone))+'">'+tr("Zadzwoń")+'</a>':'')+'<button class="btn sm" type="button" data-aok="'+esc(x.id)+'"'+(hasP?'':' disabled')+'>'+tr("Zatwierdź")+'</button><button class="btn danger sm" type="button" data-arej="'+esc(x.id)+'">'+tr("Odrzuć")+'</button></div>'+
-          '<p class="hint">'+(hasP?tr("Najpierw zadzwoń i potwierdź salon."):tr("Bez numeru nie da się zweryfikować."))+'</p></div>';
+          '<p class="hint">'+(hasP?tr("Najpierw zadzwoń i potwierdź salon."):tr("Bez numeru nie da się zweryfikować."))+'</p>'+'<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+'</div>';
       }).join(""):'<p class="empty">'+tr("Brak salonów do zatwierdzenia.")+'</p>';
     }
     v.innerHTML=h;
@@ -3474,6 +3480,7 @@
     if(t.closest("#pushOn")){enablePush();return}
     if(t.closest("#pushOff")){disablePush();return}
     if(t.closest("#pushTest")){testPush();return}
+    var albl=t.closest("[data-albl]");if(albl){downloadLabel(salons[albl.getAttribute("data-albl")],"pdf",albl.getAttribute("data-sty"));return}
     if(t.closest("#aref")){if(sview==="adm-ann"){ann.list=null;annAdmLoad()}adminRepT=0;loadReports();toast(tr("Odświeżam zgłoszenia…"));return}
     if((b=t.closest("[data-areqok]"))){deleteReq(b.dataset.areqok,true);return}
     if((b=t.closest("[data-areqno]"))){if(window.confirm(tr("Odrzucić to zgłoszenie? Zostanie usunięte z listy.")))deleteReq(b.dataset.areqno,false);return}
