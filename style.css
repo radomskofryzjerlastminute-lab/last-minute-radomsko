@@ -869,3 +869,17 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .drsv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.drsv:first-of-type{border-top:0}
 .drprev{pointer-events:none}
 @media (min-width:1000px){nav.tabs.admtabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* liczba wolnych terminów: kółko w prawym górnym rogu dnia (data na środku) */
+.weekgrid{row-gap:12px;padding-top:6px}
+.wday{position:relative;overflow:visible}
+.wday .wc{position:absolute;top:-8px;right:-4px;margin:0;min-width:22px;height:22px;padding:0 5px;border-radius:11px;line-height:22px;font-size:12px;font-weight:800;box-shadow:0 0 0 2px var(--bg);z-index:1}
+.wleg{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12px;color:var(--muted)}
+.wcdemo{display:inline-block;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--accent-fg);font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.cd{position:relative}
+.cd .dc{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font-size:11px;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--surface);z-index:1}
+/* cennik: kolejność i edycja */
+.srow.svcrow{grid-template-columns:minmax(0,1fr) auto}
+.srow.svcrow .svbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.srow.svcrow .svmv{min-width:38px;padding-left:8px;padding-right:8px;font-size:16px;line-height:1}
+.srow.svcrow.editing{background:var(--soft);border-radius:var(--r);padding-left:8px;padding-right:8px}
+.svhead{margin:0 0 8px;font-weight:700}

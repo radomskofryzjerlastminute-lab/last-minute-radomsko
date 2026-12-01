@@ -475,6 +475,13 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "liczba w kółku = wolne terminy tego dnia": "number in the circle = free slots that day",
+ "Liczba w kółku w rogu dnia to Twoje wolne terminy. Dni zamknięte klienci widzą jako nieczynne.": "The number in the circle in the corner of a day is your free slots. Clients see closed days as closed.",
+ "Przesuń wyżej": "Move up",
+ "Przesuń niżej": "Move down",
+ "Edycja usługi:": "Editing service:",
+ "Usługa zmieniona. Opublikowane terminy zostają bez zmian.": "Service changed. Published slots stay unchanged.",
+ "Kolejność zmieniona.": "Order changed.",
  "Szkice salonów": "Salon drafts",
  "Przygotuj profil salonu przed wizytą: dane, opis, cennik, zdjęcia, podgląd i etykieta WZÓR.": "Prepare a salon profile before your visit: details, description, price list, photos, preview and a SAMPLE label.",
  "Nowy szkic salonu": "New salon draft",
@@ -998,9 +1005,9 @@
       var full=dayDate(i)+(hol?", "+hol:"")+": "+n+" "+freeWord(n);
       h+='<button type="button" class="wday'+(n?'':' none')+(we||hol?' we':'')+(i===0?' today':'')+'" data-cday="'+i+'" aria-pressed="'+sel+'"'+(!n&&!sel?' disabled':'')+' aria-label="'+esc(full)+'" title="'+esc(full)+'">'+
         '<span class="wn"><span class="wl">'+esc(wd)+'</span><span class="ws">'+esc(ws)+'</span></span><span class="wdn">'+d.getDate()+'</span><span class="wmo">'+esc(d.toLocaleDateString(lc(),{month:"short"}).replace(".",""))+'</span>'+(hol?'<span class="whol">'+tr("święto")+'</span>':'')+
-        '<span class="wc">'+(n?n:'–')+'</span></button>';
+        (n?'<span class="wc" aria-hidden="true">'+n+'</span>':'')+'</button>';
     }
-    return h+'</div></div>';
+    return h+'</div><p class="wleg"><span class="wcdemo" aria-hidden="true">3</span> '+tr("liczba w kółku = wolne terminy tego dnia")+'</p></div>';
   }
   /* święta w Polsce (stałe i ruchome); podpowiedź w kalendarzach */
   function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
@@ -3051,7 +3058,7 @@
       h+='<button type="button" class="'+cls+'" data-cal="'+ds+'"'+(off<0?' disabled':'')+(hol?' title="'+esc(hol)+'"':'')+' aria-label="'+esc(dayDate(off)+(hol?", "+hol:""))+'" aria-pressed="'+(off===addState.day)+'"><span class="dn">'+num+'</span>'+
         (cl?'<span class="dt">'+tr("zamkn.")+'</span>':hol?'<span class="dt">'+tr("święto")+'</span>':mine[ds]?'<span class="dc">'+mine[ds]+'</span>':'')+'</button>';
     }
-    return h+'</div><p class="hint">'+tr("Liczba na dniu to Twoje wolne terminy. Dni zamknięte klienci widzą jako nieczynne.")+'</p></div>';
+    return h+'</div><p class="hint">'+tr("Liczba w kółku w rogu dnia to Twoje wolne terminy. Dni zamknięte klienci widzą jako nieczynne.")+'</p></div>';
   }
   function renderAdd(v,s){
     var hasSvc=true;
@@ -3269,7 +3276,7 @@
       '<p class="hint" style="margin:4px 0 0">'+tr("Zaznacz, jeśli zwykle masz wolne miejsca i nie chcesz dodawać terminów. W dni otwarcia pokażemy Twój salon na liście z godzinami otwarcia i dopiskiem „Przyjmuje od ręki – zadzwoń lub napisz SMS, żeby mieć pewność”. Terminy możesz dalej dodawać.")+'</p>'+
       '<div class="btn-row" style="margin-top:16px"><button class="btn" type="submit">'+tr("Zapisz profil")+'</button><span class="tag" id="dirtyTag" hidden>'+tr("Niezapisane zmiany")+'</span></div><p class="hint" style="margin:8px 0 0">'+tr("Zmiany zapisują się automatycznie, także po wyjściu z aplikacji.")+'</p></form>'+
     '<div class="card pad"><h3 style="margin-bottom:4px">'+(noPrice(s)?tr("Usługi"):tr("Cennik usług"))+'</h3><p class="hint" style="margin:0 0 12px">'+tr("Z tej listy wybierasz usługę przy dodawaniu terminu.")+'</p><div id="svcList"></div>'+
-      '<form id="svcForm" novalidate style="margin-top:12px"><div class="field"><label class="f" for="sn">'+tr("Nazwa usługi")+'</label><input id="sn" placeholder="'+tr("np. Strzyżenie damskie, manicure hybrydowy")+'"></div>'+
+      '<form id="svcForm" novalidate style="margin-top:12px"><p class="svhead" id="svHead" hidden></p><div class="field"><label class="f" for="sn">'+tr("Nazwa usługi")+'</label><input id="sn" placeholder="'+tr("np. Strzyżenie damskie, manicure hybrydowy")+'"></div>'+
       (noPrice(s)?'':'<div class="two"><div class="field"><label class="f" for="spm">'+tr("Cena")+'</label><select id="spm"><option value="exact">'+tr("Dokładna cena")+'</option><option value="from">'+tr("Od … zł")+'</option><option value="ask">'+tr("Ustalana w salonie")+'</option></select></div>'+
       '<div class="field" id="spw"><label class="f" for="sp">'+tr("Kwota (zł)")+'</label><input id="sp" inputmode="decimal" placeholder="90"></div></div>')+
       '<div class="btn-row"><button class="btn sm" type="submit">'+tr("Dodaj usługę")+'</button></div></form>'+
@@ -3413,11 +3420,29 @@
       renderSalon();
     }catch(e){toast(errMsg(e))}
   }
+  var svEdit=null;
+  function svFormMode(s){
+    var f=$("svcForm");if(!f)return;var x=svEdit&&(s.services||[]).filter(function(a){return String(a.id)===svEdit})[0];if(svEdit&&!x)svEdit=null;
+    var sub=f.querySelector("button[type=submit]"),can=$("svCancel");
+    if(sub)sub.textContent=x?tr("Zapisz zmiany"):tr("Dodaj usługę");
+    if(x){if(!can){can=document.createElement("button");can.type="button";can.id="svCancel";can.className="btn ghost sm";can.textContent=tr("Anuluj");sub.parentNode.appendChild(can)}}else if(can)can.remove();
+    var h=$("svHead");if(h)h.textContent=x?tr("Edycja usługi:")+" "+x.name:"";if(h)h.hidden=!x;
+  }
+  function svStartEdit(id){
+    var s=salons[curId],x=(s.services||[]).filter(function(a){return String(a.id)===id})[0];if(!x)return;
+    svEdit=String(x.id);renderSvc(s);
+    $("sn").value=x.name;var pm=$("spm");if(pm){pm.value=x.pm||(x.price!=null?"exact":"ask");$("sp").value=x.price!=null?String(x.price).replace(".",","):"";var w=$("spw");if(w)w.hidden=pm.value==="ask"}
+    var f=$("svcForm");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){try{$("sn").focus()}catch(e){}},300);
+  }
+  function svReset(){svEdit=null;var a=$("sn");if(a){a.value="";if($("sp"))$("sp").value="";if($("spm"))$("spm").value="exact";var w=$("spw");if(w)w.hidden=false}var er=$("serr");if(er)er.hidden=true;if(curId&&salons[curId])renderSvc(salons[curId])}
   function renderSvc(s){
     var el=$("svcList");if(!el)return;
     var l=s.services||[];
     var def='<div class="srow" style="grid-template-columns:minmax(0,1fr) auto"><div class="sv">'+esc(svcName(DEFAULT_SVC.name))+' <span class="tag">'+tr("Podstawowa")+'</span></div><div class="meta price">'+(noPrice(s)?'':'<b>'+tr("cena w salonie")+'</b>')+'</div></div>';
-    el.innerHTML=def+l.map(function(x){return '<div class="srow svcrow"><div class="sv">'+esc(x.name)+'</div><div class="meta price">'+(noPrice(s)?'':'<b>'+priceLabel(x)+'</b>')+'</div><button class="btn danger sm" data-svcdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button></div>'}).join("");
+    el.innerHTML=def+l.map(function(x,i){return '<div class="srow svcrow'+(svEdit===String(x.id)?' editing':'')+'"><div class="sv">'+esc(x.name)+'</div><div class="meta price">'+(noPrice(s)?'':'<b>'+priceLabel(x)+'</b>')+'</div>'+
+      '<div class="svbtns"><button class="btn ghost sm svmv" type="button" data-svmv="'+esc(x.id)+'" data-dir="-1"'+(i===0?' disabled':'')+' aria-label="'+tr("Przesuń wyżej")+'" title="'+tr("Przesuń wyżej")+'">↑</button><button class="btn ghost sm svmv" type="button" data-svmv="'+esc(x.id)+'" data-dir="1"'+(i===l.length-1?' disabled':'')+' aria-label="'+tr("Przesuń niżej")+'" title="'+tr("Przesuń niżej")+'">↓</button>'+
+      '<button class="btn ghost sm" type="button" data-svedit="'+esc(x.id)+'">'+tr("Edytuj")+'</button><button class="btn danger sm" data-svcdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button></div></div>'}).join("");
+    svFormMode(s);
   }
   /* --- anonimowe statystyki: odsłony i kliknięcia "Zadzwoń" (zliczane raz na wejście do aplikacji, nic nie zapisujemy na urządzeniu) --- */
   var viewTracked=false,callTracked={},smsTracked={},statsCache=null;
@@ -3687,7 +3712,14 @@
     }
     if((b=t.closest("[data-hcopy]"))){hrsCopy(0,parseInt(b.dataset.hcopy,10));setDirty(true);return}
     if(t.id==="mapGen"){var a=$("pa").value.trim();if(!a){toast(tr("Najpierw wpisz adres."));return}$("pm").value=mapLink(a);setDirty(true);toast(tr("Link do mapy utworzony."));return}
-    if((b=t.closest("[data-svcdel]"))){
+    if((b=t.closest("[data-svedit]"))){svStartEdit(b.dataset.svedit);return}
+    if(t.id==="svCancel"){svReset();return}
+    if((b=t.closest("[data-svmv]"))){
+      var s0=salons[curId],l0=(s0.services||[]).slice(),i0=-1;l0.forEach(function(x,i){if(String(x.id)===b.dataset.svmv)i0=i});var j0=i0+parseInt(b.dataset.dir,10);
+      if(i0<0||j0<0||j0>=l0.length)return;var tmp=l0[i0];l0[i0]=l0[j0];l0[j0]=tmp;
+      saveServices(l0,tr("Kolejność zmieniona.")).then(function(){var nb=document.querySelector('[data-svmv="'+tmp.id+'"][data-dir="'+b.dataset.dir+'"]');if(nb&&!nb.disabled)nb.focus()});return;
+    }
+    if((b=t.closest("[data-svcdel]"))){if(svEdit===b.dataset.svcdel)svEdit=null;
       var s=salons[curId];saveServices((s.services||[]).filter(function(x){return String(x.id)!==b.dataset.svcdel}),tr("Usługa usunięta z cennika. Opublikowane terminy zostają bez zmian."));return;
     }
   });
@@ -3756,7 +3788,11 @@
       if(!n)return bad(tr("Wpisz nazwę usługi."));
       if(pm!=="ask"&&(pr==null||pr<=0))return bad(tr("Podaj kwotę w złotych, np. 90, albo wybierz „Ustalana w salonie”."));
       er.hidden=true;
-      saveServices((s.services||[]).concat([{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,dur:d,price:pr,pm:pm}]),tr("Usługa dodana.")).then(function(){var a=$("sn");if(a){a.value="";$("sp").value="";$("spm").value="exact";var w=$("spw");if(w)w.hidden=false}});
+      if(svEdit){
+        var nl=(s.services||[]).map(function(x){return String(x.id)===svEdit?Object.assign({},x,{name:n,price:pr,pm:pm}):x});
+        saveServices(nl,tr("Usługa zmieniona. Opublikowane terminy zostają bez zmian.")).then(svReset);return;
+      }
+      saveServices((s.services||[]).concat([{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,dur:d,price:pr,pm:pm}]),tr("Usługa dodana.")).then(svReset);
       return;
     }
   });
