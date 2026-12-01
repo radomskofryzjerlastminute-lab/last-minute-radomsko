@@ -475,6 +475,7 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Możesz też napisać e-mail (bez logowania):": "You can also send an e-mail (no login needed):",
  "liczba w kółku = wolne terminy tego dnia": "number in the circle = free slots that day",
  "Liczba w kółku w rogu dnia to Twoje wolne terminy. Dni zamknięte klienci widzą jako nieczynne.": "The number in the circle in the corner of a day is your free slots. Clients see closed days as closed.",
  "Przesuń wyżej": "Move up",
@@ -1910,11 +1911,13 @@
     if(me.st==="client"){pendingCt=false;mode="client";render();ctOpen()}
   }
   /* schowane: ostatnie pytanie w „Pomoc” (rozwija się dopiero po kliknięciu) */
+  var CT_MAIL=String((window.FLM_CONFIG||{}).contactEmail||"").trim();
   function ctCardHtml(){
     var salon=mode==="salon"&&curId&&!isAdmin;if(isAdmin&&mode==="salon")return '';
     return '<details class="ctdet"'+(ct.unread?' open':'')+'><summary>'+tr("Kontakt z administratorem")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')+'</summary>'+
       '<p>'+tr("Pytanie, problem z aplikacją albo pomysł? Napisz do nas – wystarczy być zalogowanym. Odpowiedź pojawi się w tym samym miejscu.")+'</p>'+
-      '<p><button class="btn ghost sm" type="button" '+(salon?'data-snav="kontakt"':'data-ctopen="1"')+'>'+ic(IC_SEND)+tr("Wyślij wiadomość do Administratora")+'</button></p></details>';
+      '<p><button class="btn ghost sm" type="button" '+(salon?'data-snav="kontakt"':'data-ctopen="1"')+'>'+ic(IC_SEND)+tr("Wyślij wiadomość do Administratora")+'</button></p>'+
+      (CT_MAIL?'<p class="meta">'+tr("Możesz też napisać e-mail (bez logowania):")+' <a href="mailto:'+esc(CT_MAIL)+'">'+esc(CT_MAIL)+'</a></p>':'')+'</details>';
   }
   /* administrator: zakładka Wiadomości */
   /* ===== komunikaty administratora (ramka na górze aplikacji + zakładka „Komunikaty” w panelu) ===== */

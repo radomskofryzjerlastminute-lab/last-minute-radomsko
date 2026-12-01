@@ -11,7 +11,9 @@ window.FLM_CONFIG = {
   /* Administrator danych (pokazuje się w informacji o prywatności; puste = sekcja ukryta).
    * adminName: imię i nazwisko lub nazwa firmy; adminContact: e-mail lub telefon do spraw danych osobowych. */
   adminName: "",
-  adminContact: "",
+  adminContact: "kontakt@radomskolastminute.pl",
+  /* Adres e-mail do kontaktu z administratorem aplikacji (pokazuje się w Pomocy → Kontakt z administratorem). */
+  contactEmail: "kontakt@radomskolastminute.pl",
   /* Ochrona „nie jestem robotem” (Cloudflare Turnstile) przy logowaniu i zakładaniu kont.
    * Wklej tu SITE KEY (klucz witryny, jest publiczny). SECRET KEY wpisuje się tylko w Supabase.
    * Puste = ochrona wyłączona. Najpierw wgraj ten plik, dopiero potem włącz CAPTCHA w Supabase. */
