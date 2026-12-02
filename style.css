@@ -891,3 +891,9 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .pubrow.new{background:var(--ok-bg);border-radius:var(--r);border-top-color:transparent;animation:pubin .6s ease}
 @keyframes pubin{from{transform:scale(.98);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.pubrow.new{animation:none}}
+/* logowanie w toku: kółko na przycisku + licznik sekund */
+.btn.busy,.btn.busy[disabled]{cursor:progress;opacity:.92;background:var(--accent);color:var(--accent-fg);border:1px solid var(--accent)}
+.btn .spin{display:inline-block;width:16px;height:16px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;animation:flmspin .8s linear infinite}
+@keyframes flmspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.btn .spin{animation-duration:2.4s}}
+.busyline{margin:8px 0 0;font-size:13px;color:var(--muted);min-height:1em}

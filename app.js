@@ -475,6 +475,12 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Sprawdzam zabezpieczenie…": "Security check…",
+ "Zakładam konto…": "Creating account…",
+ "Loguję…": "Logging in…",
+ "Wczytuję salon…": "Loading salon…",
+ "Trwa: {0} s": "In progress: {0} s",
+ "to normalne przy słabszym internecie, nie zamykaj aplikacji.": "this is normal on a slower connection, don't close the app.",
  "Link do mapy musi zaczynać się od https://": "The map link must start with https://",
  "Masz już 300 przyszłych terminów – to maksimum. Usuń stare albo zajęte terminy.": "You already have 300 upcoming slots – that is the maximum. Delete old or booked slots.",
  "Któreś pole jest za długie albo ma zły format. Skróć tekst i spróbuj ponownie.": "One of the fields is too long or has a wrong format. Shorten the text and try again.",
@@ -1622,7 +1628,26 @@
     return h;
   }
   /* zwraca jednorazowy token (null = ochrona wyłączona w config.js) */
+  /* token „nie jestem robotem” pobierany z wyprzedzeniem – gdy ktoś zaczyna wpisywać login,
+     sprawdzenie dzieje się w tle i samo logowanie jest szybsze */
+  var capPre=null;
+  function capPrefetch(){if(!capKey()||capPre||CAP.pend)return;capPre={ts:Date.now(),p:capFetch().catch(function(){capPre=null;return null})}}
   async function capToken(){
+    if(!capKey())return null;
+    if(capPre){var pr=capPre;capPre=null;if(Date.now()-pr.ts<240000){var t=await pr.p;if(t)return t}}
+    return capFetch();
+  }
+  document.addEventListener("focusin",function(e){var id=e.target&&e.target.id;if(id==="le"||id==="lp"||id==="ln"||id==="bkNick"||id==="bkPass")capPrefetch()});
+  /* przycisk w trakcie logowania: kółko, opis etapu i licznik sekund */
+  function busyBtn(b,label){
+    if(!b)return {step:function(){},done:function(){}};
+    var orig=b.innerHTML,t0=Date.now(),cur=label,st=document.createElement("p");st.className="busyline";st.setAttribute("role","status");
+    b.disabled=true;b.classList.add("busy");b.parentNode.parentNode.insertBefore(st,b.parentNode.nextSibling);
+    function paint(){var sec=Math.floor((Date.now()-t0)/1000);b.innerHTML='<span class="spin" aria-hidden="true"></span>'+esc(cur);st.textContent=sec>=1?tr("Trwa: {0} s",[sec])+(sec>=8?" – "+tr("to normalne przy słabszym internecie, nie zamykaj aplikacji."):""):""}
+    paint();var iv=setInterval(paint,500);
+    return {step:function(l){cur=l;paint()},done:function(){clearInterval(iv);try{st.remove()}catch(e){}if(document.body.contains(b)){b.classList.remove("busy");b.innerHTML=orig;b.disabled=false}}};
+  }
+  async function capFetch(){
     if(!capKey())return null;
     await capLoad();
     var h=capHost();
@@ -1667,17 +1692,17 @@
     if(p.length<6)return bkShowErr(tr("Hasło musi mieć co najmniej 6 znaków."));
     if(reg&&p!==$("bkPass2").value)return bkShowErr(tr("Hasła nie są takie same."));
     if(reg&&!$("bkTerms").checked)return bkShowErr(tr("Zaznacz akceptację zasad korzystania."));
-    var b=$("bkAuthBtn");if(b)b.disabled=true;
+    var bz=busyBtn($("bkAuthBtn"),capKey()?tr("Sprawdzam zabezpieczenie…"):(reg?tr("Zakładam konto…"):tr("Loguję…")));
     try{
       if(reg&&devLimited()){var dl=new Error("dev_limit");dl.code="dev_limit";throw dl}
-      var tok=await capToken();
+      var tok=await capToken();bz.step(reg?tr("Zakładam konto…"):tr("Loguję…"));
       var u=reg?await window.FLM_BOOK.register(n,p,tok):await window.FLM_BOOK.login(n,p,tok);
       if(reg)devSignupAdd();
       me={st:"client",nick:u.nick};myBk=null;myBkT=0;acPush="unknown";refreshAcPush();
       toast(reg?tr("Konto założone. Witaj, {0}!",[u.nick]):tr("Zalogowano jako {0}.",[u.nick]));
       if(bk.slot){bk.step="confirm";bk.err="";paintBk()}else{bkClose();cview="moje"}
-      render();
-    }catch(e){bkShowErr(bkAuthMsg(e))}
+      bz.done();render();
+    }catch(e){bz.done();bkShowErr(bkAuthMsg(e))}
   }
   function bkErrMsg(e){
     var c=e&&e.code;
@@ -3024,12 +3049,13 @@
       if(p.length<6)return bad(tr("Hasło musi mieć co najmniej 6 znaków."));
       if(p!==$("lp2").value)return bad(tr("Hasła nie są takie same."));
     }
-    btn.disabled=true;
+    var bz=busyBtn(btn,capKey()?tr("Sprawdzam zabezpieczenie…"):(reg?tr("Zakładam konto…"):tr("Loguję…")));
     try{
       if(reg){
         var found=await db.collection("salons").where("nameKey","==",nameKey(n)).limit(1).get();
         if(!found.empty)return bad(tr("Salon o takiej nazwie już istnieje. Wybierz inną nazwę."));
-        var r=await window.FLM_AUTH.signUp(em,p,n,await capToken());
+        var ctk=await capToken();bz.step(tr("Zakładam konto…"));
+        var r=await window.FLM_AUTH.signUp(em,p,n,ctk);
         if(!r.hasSession){
           loginMode="login";loginInfo=tr("Konto zostało założone, ale wymaga potwierdzenia, a ta aplikacja nie wysyła e-maili. Administrator musi wyłączyć opcję Confirm email w Supabase.");
           render();return;
@@ -3038,14 +3064,16 @@
         curId=r.user.id;sview="profil";loginMode="login";me={st:"salon",nick:""};salBk=null;
         toast(tr("Konto założone. Uzupełnij profil z telefonem."));
       }else{
-        var u=await window.FLM_AUTH.signIn(em,p,await capToken());
+        var ltk=await capToken();bz.step(tr("Loguję…"));
+        var u=await window.FLM_AUTH.signIn(em,p,ltk);
+        bz.step(tr("Wczytuję salon…"));
         await ensureSalon(u);
         curId=u.id;sview=pendingS||"add";pendingS="";me={st:"salon",nick:""};salBk=null;
         pruneOld(u.id);
       }
       addState={day:0,calM:0,time:"",to:"",kind:"range",svc:"",promo:""};render();maybeGeo();checkAdmin();openInstallCard();
     }catch(e){bad(authMsg(e))}
-    finally{var b=$("lsub");if(b)b.disabled=false}
+    finally{bz.done();var b=$("lsub");if(b)b.disabled=false}
   }
   async function pruneOld(id){
     if(canWrite===false||!db)return;
