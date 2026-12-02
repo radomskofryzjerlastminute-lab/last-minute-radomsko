@@ -475,6 +475,9 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Link do mapy musi zaczynać się od https://": "The map link must start with https://",
+ "Masz już 300 przyszłych terminów – to maksimum. Usuń stare albo zajęte terminy.": "You already have 300 upcoming slots – that is the maximum. Delete old or booked slots.",
+ "Któreś pole jest za długie albo ma zły format. Skróć tekst i spróbuj ponownie.": "One of the fields is too long or has a wrong format. Shorten the text and try again.",
  "Opublikowany": "Published",
  "Twoje terminy – {0}": "Your slots – {0}",
  "Termin {0}–{1} został opublikowany. Klienci już go widzą.": "Slot {0}–{1} has been published. Clients can see it now.",
@@ -1198,6 +1201,9 @@
   function errMsg(e){
     var c=e&&e.code;
     if(c==="name_taken")return tr("Salon o takiej nazwie już istnieje.");
+    var em=String(e&&e.message||"");
+    if(em.indexOf("too_many_slots")>=0)return tr("Masz już 300 przyszłych terminów – to maksimum. Usuń stare albo zajęte terminy.");
+    if(em.indexOf("check constraint")>=0)return tr("Któreś pole jest za długie albo ma zły format. Skróć tekst i spróbuj ponownie.");
     if(c==="forbidden")return tr("Brak uprawnień. Zaloguj się ponownie jako ten salon.");
     if(c==="invalid_argument")return tr("Zapis odrzucony. Sprawdź, czy twoje konto ma prawo zapisu w tej aplikacji.");
     if(c==="quota_exceeded")return tr("Baza danych jest pełna. Usuń stare dane.");
@@ -1217,6 +1223,8 @@
     return s||"salon";
   }
   function withCity(a){a=String(a||"").trim();if(!a)return "Radomsko";return(a.indexOf(",")>=0||/radomsko/i.test(a))?a:a+", Radomsko"}
+  /* tylko linki http(s) – blokada „javascript:” i podobnych */
+  function safeHref(u){u=String(u||"").trim();return /^https?:\/\/[^\s"'<>]+$/i.test(u)?u:""}
   function mapLink(a){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(withCity(a))}
   function toEmail(v){return v.indexOf("@")>=0?v:v+"@"+((window.FLM_CONFIG&&window.FLM_CONFIG.loginDomain)||"salony.invalid")}
   var LOGIN_RE=/^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/;
@@ -2355,7 +2363,7 @@
     var meta=[esc(withCity(s.address))];if(hrs)meta.push(esc(hrs));
     return '<article class="card scard'+(hasCover(s)?'':' nocov')+'" id="sal-'+esc(s.id)+'">'+coverHtml(s)+'<div class="cmain"><div class="shead">'+logoHtml(s)+'<div class="sname"><h3>'+esc(s.name)+'</h3>'+catTags(s)+'</div>'+(r.d!=null?'<span class="dist">'+km(r.d)+'</span>':'')+'</div>'+
       '<div class="body"><div class="meta addr">'+ic(IC_PIN)+'<span>'+meta.join(" · ")+'</span></div>'+(shut.length?'<div class="meta shut">'+tr("Nieczynne:")+' '+esc(shut.join(", "))+'</div>':'')+(s.desc?'<p class="desc">'+esc(s.desc)+'</p>':'')+(galleryOf(s).length>1?galHtml(s):'')+'</div>'+html+
-      '<div class="foot"><span class="tel">'+tr("Tel.")+' <span class="phone">'+esc(s.phone)+'</span> <button class="link" type="button" data-copy="'+esc(s.phone)+'">'+tr("Kopiuj")+'</button>'+(s.mapUrl?' · <a href="'+esc(s.mapUrl)+'" target="_blank" rel="noopener">'+tr("Mapa")+'</a>':'')+'</span>'+
+      '<div class="foot"><span class="tel">'+tr("Tel.")+' <span class="phone">'+esc(s.phone)+'</span> <button class="link" type="button" data-copy="'+esc(s.phone)+'">'+tr("Kopiuj")+'</button>'+(safeHref(s.mapUrl)?' · <a href="'+esc(safeHref(s.mapUrl))+'" target="_blank" rel="noopener">'+tr("Mapa")+'</a>':'')+'</span>'+
       '<details class="more"><summary aria-label="'+tr("Więcej opcji")+'" title="'+tr("Więcej opcji")+'">⋯</summary><div class="menu"><button type="button" data-report="'+esc(s.id)+'">'+tr("Zgłoś nadużycie")+'</button></div></details></div></div></article>';
   }
   function galHtml(s){
@@ -2440,7 +2448,7 @@
     return '<article class="card ccard scard'+(hasCover(s)?'':' nocov')+'">'+coverHtml(s)+'<div class="cmain"><div class="shead">'+logoHtml(s)+'<div class="sname"><h3>'+esc(s.name)+'</h3>'+catTags(s)+'</div>'+(user&&r.d!=null?'<span class="dist">'+km(r.d)+'</span>':'')+'</div>'+
       '<div class="body"><div class="meta addr">'+ic(IC_PIN)+'<span>'+meta.join(" · ")+'</span></div>'+(shut.length?'<div class="meta shut">'+tr("Nieczynne:")+' '+esc(shut.join(", "))+'</div>':'')+
       (s.desc?'<p class="desc'+(open?'':' clamp')+'">'+esc(s.desc)+'</p>':'')+free+prof+acts+'</div>'+
-      '<div class="foot"><span class="tel">'+(hasPhone?tr("Tel.")+' <span class="phone">'+esc(s.phone)+'</span> <button class="link" type="button" data-copy="'+esc(s.phone)+'">'+tr("Kopiuj")+'</button>':'')+(s.mapUrl?(hasPhone?' · ':'')+'<a href="'+esc(s.mapUrl)+'" target="_blank" rel="noopener">'+tr("Mapa")+'</a>':'')+'</span>'+
+      '<div class="foot"><span class="tel">'+(hasPhone?tr("Tel.")+' <span class="phone">'+esc(s.phone)+'</span> <button class="link" type="button" data-copy="'+esc(s.phone)+'">'+tr("Kopiuj")+'</button>':'')+(safeHref(s.mapUrl)?(hasPhone?' · ':'')+'<a href="'+esc(safeHref(s.mapUrl))+'" target="_blank" rel="noopener">'+tr("Mapa")+'</a>':'')+'</span>'+
       '<details class="more"><summary aria-label="'+tr("Więcej opcji")+'" title="'+tr("Więcej opcji")+'">⋯</summary><div class="menu"><button type="button" data-report="'+esc(s.id)+'">'+tr("Zgłoś nadużycie")+'</button></div></details></div></div></article>';
   }
   /* powiększenie zdjęcia (strzałki, przesunięcie palcem, Esc) */
@@ -3282,11 +3290,11 @@
     v.innerHTML='<h2>'+tr("Profil salonu")+'</h2><p class="sub">'+tr("To widzą klienci.")+'</p><div class="list">'+'<div id="linkCard">'+linkCardHtml(s)+'</div>'+logoBoxHtml(s)+photoBoxHtml(s)+
     '<form id="profForm" class="card pad" novalidate><h3 style="margin-bottom:12px">'+tr("Dane salonu")+'</h3>'+
       '<div class="field"><label class="f" for="pn">'+tr("Nazwa salonu")+'</label><input id="pn" value="'+esc(s.name)+'"></div>'+catPick("pc_",catsOf(s))+
-      '<div class="two"><div class="field"><label class="f" for="pa">'+tr("Adres")+'</label><input id="pa" value="'+esc(s.address)+'" placeholder="'+tr("ul. Przykładowa 1, Miejscowość")+'"></div>'+
-      '<div class="field"><label class="f" for="pt">'+tr("Telefon")+'</label><input id="pt" inputmode="tel" value="'+esc(s.phone)+'" placeholder="500 100 200"></div></div>'+
+      '<div class="two"><div class="field"><label class="f" for="pa">'+tr("Adres")+'</label><input id="pa" maxlength="200" value="'+esc(s.address)+'" placeholder="'+tr("ul. Przykładowa 1, Miejscowość")+'"></div>'+
+      '<div class="field"><label class="f" for="pt">'+tr("Telefon")+'</label><input id="pt" inputmode="tel" maxlength="30" value="'+esc(s.phone)+'" placeholder="500 100 200"></div></div>'+
       '<p class="hint" style="margin:-4px 0 12px">'+tr("Wpisz ulicę, numer i miejscowość po przecinku, np. Główna 5, Gidle. Bez miejscowości przyjmujemy Radomsko.")+'</p>'+
       '<div class="field"><label class="f" for="pd">'+tr("Opis")+'</label><textarea id="pd" rows="4" maxlength="400">'+esc(s.desc)+'</textarea></div>'+
-      '<div class="field"><label class="f" for="pm">'+tr("Link do mapy")+'</label><input id="pm" value="'+esc(s.mapUrl)+'" placeholder="https://maps.google.com/..."><p class="hint"><button class="link" id="mapGen" type="button">'+tr("Utwórz link z adresu")+'</button></p></div>'+
+      '<div class="field"><label class="f" for="pm">'+tr("Link do mapy")+'</label><input id="pm" maxlength="600" value="'+esc(s.mapUrl)+'" placeholder="https://maps.google.com/..."><p class="hint"><button class="link" id="mapGen" type="button">'+tr("Utwórz link z adresu")+'</button></p></div>'+
       '<h3 style="margin:18px 0 10px">'+tr("Godziny otwarcia")+'</h3>'+
       hrs.map(function(h,i){return '<div class="hrs"><span>'+WD[i]+'</span><input type="time" id="hf'+i+'" aria-label="'+WD[i]+' '+tr("od")+'" value="'+esc(h.from)+'"'+(h.closed?' disabled':'')+'><input type="time" id="ht'+i+'" aria-label="'+WD[i]+' '+tr("do")+'" value="'+esc(h.to)+'"'+(h.closed?' disabled':'')+'>'+
         '<div class="hx"><label class="chk" for="hc'+i+'"><input type="checkbox" id="hc'+i+'" '+(h.closed?'checked':'')+'> '+tr("zamknięte")+'</label>'+(i>=5?'<button type="button" class="link" data-hcopy="'+i+'">'+tr("Jak w poniedziałek")+'</button>':'')+'</div></div>'+(i===0?'<p class="hint" style="margin:-2px 0 10px">'+tr("Wpisz godziny w poniedziałek: wtorek–piątek uzupełnią się same. Każdy dzień możesz potem zmienić.")+'</p>':'')}).join("")+
@@ -3294,7 +3302,7 @@
       '<p class="hint" style="margin:4px 0 0">'+tr("Zaznacz, jeśli zwykle masz wolne miejsca i nie chcesz dodawać terminów. W dni otwarcia pokażemy Twój salon na liście z godzinami otwarcia i dopiskiem „Przyjmuje od ręki – zadzwoń lub napisz SMS, żeby mieć pewność”. Terminy możesz dalej dodawać.")+'</p>'+
       '<div class="btn-row" style="margin-top:16px"><button class="btn" type="submit">'+tr("Zapisz profil")+'</button><span class="tag" id="dirtyTag" hidden>'+tr("Niezapisane zmiany")+'</span></div><p class="hint" style="margin:8px 0 0">'+tr("Zmiany zapisują się automatycznie, także po wyjściu z aplikacji.")+'</p></form>'+
     '<div class="card pad"><h3 style="margin-bottom:4px">'+(noPrice(s)?tr("Usługi"):tr("Cennik usług"))+'</h3><p class="hint" style="margin:0 0 12px">'+tr("Z tej listy wybierasz usługę przy dodawaniu terminu.")+'</p><div id="svcList"></div>'+
-      '<form id="svcForm" novalidate style="margin-top:12px"><p class="svhead" id="svHead" hidden></p><div class="field"><label class="f" for="sn">'+tr("Nazwa usługi")+'</label><input id="sn" placeholder="'+tr("np. Strzyżenie damskie, manicure hybrydowy")+'"></div>'+
+      '<form id="svcForm" novalidate style="margin-top:12px"><p class="svhead" id="svHead" hidden></p><div class="field"><label class="f" for="sn">'+tr("Nazwa usługi")+'</label><input id="sn" maxlength="80" placeholder="'+tr("np. Strzyżenie damskie, manicure hybrydowy")+'"></div>'+
       (noPrice(s)?'':'<div class="two"><div class="field"><label class="f" for="spm">'+tr("Cena")+'</label><select id="spm"><option value="exact">'+tr("Dokładna cena")+'</option><option value="from">'+tr("Od … zł")+'</option><option value="ask">'+tr("Ustalana w salonie")+'</option></select></div>'+
       '<div class="field" id="spw"><label class="f" for="sp">'+tr("Kwota (zł)")+'</label><input id="sp" inputmode="decimal" placeholder="90"></div></div>')+
       '<div class="btn-row"><button class="btn sm" type="submit">'+tr("Dodaj usługę")+'</button></div></form>'+
@@ -3574,6 +3582,7 @@
       hours:WD.map(function(_,i){return {closed:$("hc"+i).checked,from:$("hf"+i).value||"09:00",to:$("ht"+i).value||"17:00"}})};
     if($("pwk")&&$("pwk").checked!==!!s.walkin)upd.walkin=$("pwk").checked;
     if(upd.address!==(s.address||"").trim()&&upd.mapUrl===(s.mapUrl||"").trim()&&upd.address)upd.mapUrl=mapLink(upd.address);
+    if(upd.mapUrl&&!safeHref(upd.mapUrl)){toast(tr("Link do mapy musi zaczynać się od https://"));return}
     var btn=document.querySelector("#profForm button[type=submit]"),geoWarn="";
     if(btn)btn.disabled=true;
     try{

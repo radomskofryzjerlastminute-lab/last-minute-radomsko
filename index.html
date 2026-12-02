@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Last Minute Radomsko: wolne terminy – uroda i zdrowie</title>
 <meta name="theme-color" content="#FAF5F6" id="themeColor">
+<script>/* aplikacja nie może być osadzana w cudzej ramce (ochrona przed „clickjackingiem”) */if(window.top!==window.self){try{window.top.location.replace(window.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script>try{var d=document.documentElement,t=localStorage.getItem("flm_theme"),a=localStorage.getItem("flm_accent");if(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))d.setAttribute("data-theme","dark");if(a&&/^[a-z]+$/.test(a)&&a!=="terakota")d.setAttribute("data-accent",a);var y=localStorage.getItem("flm_style");d.setAttribute("data-style",y&&/^[a-z]+$/.test(y)?y:"salon")}catch(e){}</script>
 <meta name="description" content="Wolne terminy last minute: fryzjer, barber, kosmetyka, paznokcie, masaż, stomatolog w Radomsku i okolicach.">
 <link rel="manifest" href="manifest.webmanifest?v=4">
@@ -96,8 +97,8 @@
 <script src="config.js"></script>
 <script>(function(){var c=window.FLM_CONFIG||{},n=(c.adminName||"").trim(),k=(c.adminContact||"").trim();if(!n)return;function each(sel,f){var l=document.querySelectorAll(sel);for(var i=0;i<l.length;i++)f(l[i])}each(".privAdminName",function(e){e.textContent=n+"."});if(k){each(".privAdminContact",function(e){e.textContent=k})}else{each(".privAdminC",function(e){e.hidden=true})}each(".privAdmin",function(e){e.hidden=false})})()</script>
 <script src="supabase.js?v=2.45.4"></script>
-<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
-<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>')</script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>')</script>
 <script src="supabase-db.js"></script>
 <script src="app.js"></script>
 <script>
