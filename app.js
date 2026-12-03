@@ -475,6 +475,9 @@
  "Udostępnij": "Share",
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
+ "Zobacz, jak to działa": "See how it works",
+ "Odtwórz film o aplikacji dla salonów": "Play the video about the app for salons",
+ "Odwołana wizyta? Wpisz wolny termin w 30 sekund – klienci z okolicy od razu go zobaczą. Za darmo, bez prowizji.": "Cancelled appointment? Add a free slot in 30 seconds – local clients see it straight away. Free, no commission.",
  "Sprawdzam zabezpieczenie…": "Security check…",
  "Zakładam konto…": "Creating account…",
  "Loguję…": "Logging in…",
@@ -2997,9 +3000,20 @@
     try{await window.FLM_STATS.report(id);reported[id]=true;toast(tr("Dziękujemy. Zgłoszenie trafi do administratora."))}
     catch(e){toast(tr("Nie udało się wysłać zgłoszenia. Spróbuj później."))}
   }
+  /* krótki film dla salonów obok logowania: odtwarza się dopiero po dotknięciu (z dźwiękiem) */
+  function promoHtml(){
+    return '<aside class="promo card pad"><h3>'+tr("Zobacz, jak to działa")+' <span class="meta">(25 s)</span></h3>'+
+      '<button type="button" class="promobtn" id="promoPlay" aria-label="'+tr("Odtwórz film o aplikacji dla salonów")+'"><img src="film-dla-salonow.jpg" alt="" width="360" height="640" loading="lazy"><span class="promoplay" aria-hidden="true">▶</span></button>'+
+      '<p class="meta" style="margin:8px 0 0">'+tr("Odwołana wizyta? Wpisz wolny termin w 30 sekund – klienci z okolicy od razu go zobaczą. Za darmo, bez prowizji.")+'</p></aside>';
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("#promoPlay");if(!b)return;
+    var v=document.createElement("video");v.src="film-dla-salonow.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.poster="film-dla-salonow.jpg";v.className="promovid";
+    b.replaceWith(v);var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+  });
   function renderLogin(){
     var reg=loginMode==="register";
-    $("app").innerHTML='<div class="login card pad"><h2>'+(reg?tr("Załóż konto salonu"):tr("Zaloguj się"))+'</h2>'+
+    $("app").innerHTML='<div class="loginwrap"><div class="login card pad"><h2>'+(reg?tr("Załóż konto salonu"):tr("Zaloguj się"))+'</h2>'+
       '<p class="sub">'+(reg?tr("Aplikacja jest bezpłatna. Podaj nazwę salonu, login i hasło. Salon pojawi się po weryfikacji telefonicznej."):tr("Zaloguj się loginem i hasłem."))+'</p>'+
       '<form id="loginForm" novalidate>'+
       (reg?'<div class="field"><label class="f" for="ln">'+tr("Nazwa salonu")+'</label><input id="ln" autocomplete="organization"></div>'+catPick("rc_",[]):'')+
@@ -3009,7 +3023,7 @@
       '<p class="err" id="lerr" hidden></p>'+
       (loginInfo?'<p class="note">'+esc(loginInfo)+'</p>':'')+
       '<div class="btn-row"><button class="btn" type="submit" id="lsub">'+(reg?tr("Załóż konto"):tr("Zaloguj"))+'</button><button class="link" type="button" id="switchMode">'+(reg?tr("Mam już konto"):tr("Załóż konto"))+'</button>'+'</div></form>'+
-      (reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapisz.")+'</p>':'')+addHomeHtml()+'</div>';
+      (reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapisz.")+'</p>':'')+addHomeHtml()+'</div>'+promoHtml()+'</div>';
   }
   function authMsg(e){
     var m=String(e&&e.message||"").toLowerCase(),c=e&&e.code;
