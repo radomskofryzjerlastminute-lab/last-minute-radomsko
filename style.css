@@ -904,6 +904,6 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .promo h3{margin:0 0 10px}
 .promobtn{position:relative;display:block;width:100%;max-width:260px;margin:0 auto;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:pointer;background:#000;aspect-ratio:9/16}
 .promobtn img{display:block;width:100%;height:100%;object-fit:cover;opacity:.92}
-.promoplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,195,61,.95);color:#2E0F52;font-size:26px;line-height:64px;text-align:center;padding-left:4px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.promoplay{position:absolute;left:50%;top:86%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,195,61,.95);color:#2E0F52;font-size:26px;line-height:64px;text-align:center;padding-left:4px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .promobtn:hover .promoplay,.promobtn:focus-visible .promoplay{transform:translate(-50%,-50%) scale(1.07)}
 .promovid{display:block;width:100%;max-width:260px;margin:0 auto;border-radius:14px;background:#000;aspect-ratio:9/16}
