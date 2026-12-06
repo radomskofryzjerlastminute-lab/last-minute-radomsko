@@ -286,6 +286,7 @@ html[lang="en"] [data-l="pl"],html:not([lang="en"]) [data-l="en"]{display:none}
 .ph{position:relative;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;background:var(--soft)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .phdel{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(20,16,12,.72);color:#fff;font:600 18px/28px var(--sans);padding:0;cursor:pointer}
+.gal.adm .phdel{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(20,16,12,.72);color:#fff;font:600 16px/24px var(--sans);cursor:pointer;overflow:visible}
 .phadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px dashed var(--line-strong);background:var(--bg);color:var(--muted);font-size:13px;font-weight:600;text-align:center;cursor:pointer;padding:6px}
 .phadd span{font-size:26px;line-height:1;color:var(--accent)}
 .phadd:hover{border-color:var(--fg);color:var(--fg)}
