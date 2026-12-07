@@ -223,6 +223,33 @@
  "Nie udało się skopiować. Numer salonu: ": "Could not copy. Salon number: ",
  "Zalogowano:": "Logged in:",
  "Wyloguj": "Log out",
+ "Hasło zmienione.": "Password changed.",
+ "Od teraz loguj się nowym hasłem.": "From now on, sign in with the new password.",
+ "Zalogowano hasłem tymczasowym od administratora. Ustaw teraz własne hasło.": "You signed in with a temporary password from the administrator. Set your own password now.",
+ "Nowe hasło": "New password",
+ "Powtórz nowe hasło": "Repeat new password",
+ "Zapisz hasło": "Save password",
+ "Później": "Later",
+ "Co najmniej 6 znaków (lepiej 8 lub więcej). Zapamiętaj je albo zapisz w menedżerze haseł.": "At least 6 characters (8 or more is better). Remember it or save it in a password manager.",
+ "Ustaw własne hasło": "Set your own password",
+ "Zmień hasło": "Change password",
+ "Nowe hasło musi być inne niż obecne.": "The new password must differ from the current one.",
+ "Ze względów bezpieczeństwa wyloguj się, zaloguj ponownie i wtedy zmień hasło.": "For security, log out, sign in again and then change the password.",
+ "Hasło jest za słabe. Użyj dłuższego hasła.": "The password is too weak. Use a longer one.",
+ "Nie pamiętasz hasła? Napisz do nas – po rozmowie na numer telefonu salonu nadamy nowe hasło.": "Forgot your password? Write to us – after a call to the salon's phone number we'll set a new one.",
+ "Nie pamiętasz hasła? Napisz do nas – nadamy nowe hasło.": "Forgot your password? Write to us – we'll set a new one.",
+ "Nowe hasło dla": "New password for",
+ "Podaj je przez telefon. Pokazuje się tylko teraz – po odświeżeniu zniknie. Stare hasło już nie działa, a konto zostało wylogowane na wszystkich urządzeniach. Po zalogowaniu aplikacja poprosi o ustawienie własnego hasła.": "Give it by phone. It is shown only now – it disappears after a refresh. The old password no longer works and the account was logged out on all devices. After signing in, the app will ask for a new own password.",
+ "Nadaj nowe hasło": "Set a new password",
+ "Klient zapomniał hasła": "Client forgot their password",
+ "Wpisz pseudonim klienta. Najpierw upewnij się, że to ta osoba, np. zapytaj o salon i dzień ostatniej rezerwacji.": "Enter the client's nickname. First make sure it is really them, e.g. ask about the salon and day of their last booking.",
+ "pseudonim": "nickname",
+ "Nadać nowe hasło dla:": "Set a new password for:",
+ "Stare hasło przestanie działać, a konto zostanie wylogowane na wszystkich urządzeniach.": "The old password will stop working and the account will be logged out on all devices.",
+ "Zrób to dopiero po rozmowie na numer telefonu z profilu salonu.": "Do this only after a call to the phone number in the salon's profile.",
+ "Nie znaleziono takiego konta.": "No such account found.",
+ "To konto administratora – jego hasła nie zmienia się tutaj.": "This is an administrator account – its password is not changed here.",
+ "Skopiowano.": "Copied.",
  "Panel salonu": "Salon panel",
  "Do zatwierdzenia": "To approve",
  "Od klientów": "From customers",
@@ -347,7 +374,7 @@
  "Akceptuję zasady korzystania i informację o prywatności (na dole strony).": "I accept the terms of use and privacy information (at the bottom of the page).",
  "Załóż konto i dalej": "Create account and continue",
  "Zaloguj i dalej": "Log in and continue",
- "Pseudonim: 3–20 znaków (litery, cyfry, . _ -), musi być wolny. Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapamiętaj.": "Nickname: 3–20 characters (letters, digits, . _ -), must be free. Password: at least 6 characters. Passwords can't be recovered, so remember it.",
+ "Pseudonim: 3–20 znaków (litery, cyfry, . _ -), musi być wolny. Hasło: min. 6 znaków. Zapamiętaj je – gdy je zapomnisz, napisz do nas, a nadamy nowe.": "Nickname: 3–20 characters (letters, digits, . _ -), must be free. Password: at least 6 characters. Remember it – if you forget it, write to us and we'll set a new one.",
  "Salon potwierdzi rezerwację w ciągu 30 minut (prośby z wieczoru i nocy – rano). Do tego czasu termin czeka na Ciebie.": "The salon will confirm within 30 minutes (evening and night requests – in the morning). Until then the slot is held for you.",
  "Wyślij prośbę o rezerwację": "Send booking request",
  "Rezerwujesz jako": "Booking as",
@@ -691,7 +718,7 @@
  "Załóż konto": "Create account",
  "Zaloguj": "Log in",
  "Mam już konto": "I already have an account",
- "Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapisz.": "Login: 3–30 characters, lowercase letters without Polish diacritics, digits or . _ - (e.g. salon-beauty). Password: at least 6 characters. There is no password recovery, so write it down.",
+ "Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Zapisz je – gdy je zapomnisz, nowe nada administrator po telefonie.": "Login: 3–30 characters, lowercase letters without Polish diacritics, digits or . _ - (e.g. salon-beauty). Password: at least 6 characters. Write it down – if you forget it, the administrator sets a new one after a phone call.",
  "Salon o takiej nazwie już istnieje. Wybierz inną nazwę.": "A salon with this name already exists. Choose a different name.",
  "Nieprawidłowy login lub hasło.": "Incorrect login or password.",
  "Konto z tym loginem już istnieje. Wybierz inny login albo zaloguj się.": "An account with this login already exists. Choose a different login or log in.",
@@ -1549,7 +1576,7 @@
   function mojeHtml(){
     if(me.st!=="client")return '<div class="emptycard"><p>'+tr("Zaloguj się, żeby zobaczyć swoje rezerwacje.")+'</p><div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="bkLoginOpen">'+tr("Zaloguj się")+'</button></div></div>';
     loadMyBk();
-    var h='<div class="who"><span>'+tr("Zalogowano jako")+' <b>'+esc(me.nick)+'</b></span><button class="btn ghost sm" type="button" id="cLogout">'+tr("Wyloguj")+'</button></div>'+acPushHtml()+'<h2>'+tr("Moje rezerwacje")+'</h2>';
+    var h='<div class="who"><span>'+tr("Zalogowano jako")+' <b>'+esc(me.nick)+'</b></span><span class="whob">'+pwLinkHtml()+'<button class="btn ghost sm" type="button" id="cLogout">'+tr("Wyloguj")+'</button></span></div>'+acPushHtml()+'<h2>'+tr("Moje rezerwacje")+'</h2>';
     if(myBk===null)return h+loadingHtml();
     var act=myActive(),old=myBk.filter(function(b){return act.indexOf(b)<0});
     if(!myBk.length)return h+'<p class="empty">'+tr("Nie masz jeszcze rezerwacji. Wybierz termin z przyciskiem „Zarezerwuj”.")+'</p>';
@@ -1597,7 +1624,7 @@
       (reg?'<div class="field"><label class="f" for="bkPass2">'+tr("Powtórz hasło")+'</label><span class="pw"><input id="bkPass2" type="password" autocomplete="new-password"><button type="button" class="pwb" data-pw="bkPass2" aria-pressed="false">'+tr("Pokaż")+'</button></span></div>'+
         '<label class="chk" for="bkTerms" style="margin:2px 0 6px"><input type="checkbox" id="bkTerms"> '+tr("Akceptuję zasady korzystania i informację o prywatności (na dole strony).")+'</label>':'')+
       err+'<div class="btn-row"><button class="btn" type="submit" id="bkAuthBtn">'+(bk.slot?(reg?tr("Załóż konto i dalej"):tr("Zaloguj i dalej")):(reg?tr("Załóż konto"):tr("Zaloguj")))+'</button><button class="link" type="button" id="bkSwitch">'+(reg?tr("Mam już konto"):tr("Załóż konto"))+'</button></div></form>'+
-      (reg?'<p class="hint">'+tr("Pseudonim: 3–20 znaków (litery, cyfry, . _ -), musi być wolny. Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapamiętaj.")+'</p>':'');
+      (reg?'<p class="hint">'+tr("Pseudonim: 3–20 znaków (litery, cyfry, . _ -), musi być wolny. Hasło: min. 6 znaków. Zapamiętaj je – gdy je zapomnisz, napisz do nas, a nadamy nowe.")+'</p>':'');
     else if(bk.step==="confirm")body=pick+'<p class="sub">'+tr("Salon potwierdzi rezerwację w ciągu 30 minut (prośby z wieczoru i nocy – rano). Do tego czasu termin czeka na Ciebie.")+'</p>'+err+
       '<div class="btn-row"><button class="btn" type="button" id="bkSend"'+(bk.busy||(rng&&!bk.time)?' disabled':'')+'>'+ic(IC_CAL)+tr("Wyślij prośbę o rezerwację")+'</button><button class="btn ghost" type="button" data-bkclose="1">'+tr("Anuluj")+'</button></div>'+
       '<p class="hint">'+tr("Rezerwujesz jako")+' <b>'+esc(me.nick)+'</b> · <button class="link" type="button" id="cLogout">'+tr("Wyloguj")+'</button></p>';
@@ -1983,7 +2010,7 @@
     annShown=(annShown||[]).filter(function(x){return String(x.id)!==String(id)});annPaint();
     try{window.FLM_BOOK.annSeen(+id,annKey()||null).catch(function(){})}catch(e){}
   }
-  window.FLM_ON_AUTH=function(){setTimeout(function(){annLoad(true)},800)};
+  window.FLM_ON_AUTH=function(ev){setTimeout(function(){annLoad(true)},800);if(ev==="SIGNED_IN"){pw.checked="";setTimeout(pwCheck,1200)}if(ev==="SIGNED_OUT"){pw.checked="";if(pw.open)pwClose();apw={key:"",pw:"",who:"",busy:""}}};
   document.addEventListener("visibilitychange",function(){if(!document.hidden)annLoad(false)});
   /* panel administratora */
   async function annAdmLoad(){
@@ -2506,7 +2533,7 @@
     if(!(ready.s&&ready.t)){app.innerHTML=loadingHtml();return}
     var s=salons[curId];
     if(!s){curId=null;renderLogin();return}
-    app.innerHTML='<div class="who"><span>'+tr("Zalogowano:")+' <b>'+esc(s.name)+'</b></span><button class="btn ghost sm" id="logout" type="button">'+tr("Wyloguj")+'</button></div>'+
+    app.innerHTML='<div class="who"><span>'+tr("Zalogowano:")+' <b>'+esc(s.name)+'</b></span><span class="whob">'+pwLinkHtml()+'<button class="btn ghost sm" id="logout" type="button">'+tr("Wyloguj")+'</button></span></div>'+
       '<nav class="tabs'+(isAdmin?' admtabs':'')+'" role="tablist" aria-label="'+tr("Panel salonu")+'">'+
       salonTabs().map(function(t){
         return '<button role="tab" data-snav="'+t[0]+'" aria-selected="'+(sview===t[0]||(t[0]==="help"&&sview==="kontakt"))+'">'+t[1]+'</button>';
@@ -2929,7 +2956,7 @@
     }else if(sview==="adm-ann"){
       h+=annAdmHtml();
     }else if(sview==="adm-msg"){
-      h+=admMsgHtml();
+      h+=admMsgHtml()+(adm.sel?'':apwClientHtml());
     }else if(sview==="adm-req"){
       h+=adminReq.length?adminReq.map(function(x){
         var p=(x.phone||"").trim();
@@ -2954,7 +2981,7 @@
           '<table style="border-collapse:collapse;margin:2px 0 10px;font-size:14px"><tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Widoczność dla klientów:")+'</td><td style="padding:3px 0"><span class="pill '+(x.hidden?'booked':'free')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px">'+(x.hidden?tr("UKRYTY – tylko przez link / QR"):tr("PUBLICZNY – widzą go wszyscy"))+'</span></td></tr>'+
           '<tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Zgoda na ukrycie:")+'</td><td style="padding:3px 0"><span class="pill'+(x.hideAllowed?' booked':'')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px'+(x.hideAllowed?'':';background:rgba(127,127,127,.14);color:inherit')+'">'+(x.hideAllowed?tr("NADANA – salon może sam wybrać"):tr("BRAK – salon nie może się ukryć"))+'</span></td></tr></table>'+
           '<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+
-          '<div class="btn-row"><button class="btn ghost sm" type="button" data-ahide="'+esc(x.id)+'">'+(x.hideAllowed?tr("Odbierz zgodę na ukrycie"):tr("Nadaj zgodę na ukrycie"))+'</button><button class="btn danger sm" type="button" data-ahold="'+esc(x.id)+'">'+tr("Wstrzymaj")+'</button></div></div>';
+          '<div class="btn-row"><button class="btn ghost sm" type="button" data-ahide="'+esc(x.id)+'">'+(x.hideAllowed?tr("Odbierz zgodę na ukrycie"):tr("Nadaj zgodę na ukrycie"))+'</button><button class="btn danger sm" type="button" data-ahold="'+esc(x.id)+'">'+tr("Wstrzymaj")+'</button></div>'+apwSalonHtml(x)+'</div>';
       }).join(""):'<p class="empty">'+tr("Brak zatwierdzonych salonów.")+'</p>';
     }else{
       h+=L.pend.length?L.pend.map(function(x){
@@ -2962,7 +2989,7 @@
         return '<div class="card pad" style="margin-bottom:10px"><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.address?withCity(x.address):tr("brak adresu"))+' · '+tr("założono")+' '+dt(x.createdAt)+' · '+tr("terminów:")+' '+slotCount(x.id)+'</div>'+
           '<p style="margin:8px 0">'+tr("Telefon:")+' '+phone(x)+'</p>'+adminPhotos(x)+
           '<div class="btn-row">'+(hasP?'<a class="btn ghost sm" href="'+esc(telHref(x.phone))+'">'+tr("Zadzwoń")+'</a>':'')+'<button class="btn sm" type="button" data-aok="'+esc(x.id)+'"'+(hasP?'':' disabled')+'>'+tr("Zatwierdź")+'</button><button class="btn danger sm" type="button" data-arej="'+esc(x.id)+'">'+tr("Odrzuć")+'</button></div>'+
-          '<p class="hint">'+(hasP?tr("Najpierw zadzwoń i potwierdź salon."):tr("Bez numeru nie da się zweryfikować."))+'</p>'+drMoveHtml(x)+'<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+'</div>';
+          '<p class="hint">'+(hasP?tr("Najpierw zadzwoń i potwierdź salon."):tr("Bez numeru nie da się zweryfikować."))+'</p>'+drMoveHtml(x)+'<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+apwSalonHtml(x)+'</div>';
       }).join(""):'<p class="empty">'+tr("Brak salonów do zatwierdzenia.")+'</p>';
     }
     v.innerHTML=h;
@@ -3000,6 +3027,84 @@
     try{await window.FLM_STATS.report(id);reported[id]=true;toast(tr("Dziękujemy. Zgłoszenie trafi do administratora."))}
     catch(e){toast(tr("Nie udało się wysłać zgłoszenia. Spróbuj później."))}
   }
+  /* --- hasło: „Zmień hasło” dla zalogowanych i hasło tymczasowe od administratora --- */
+  var pw={open:false,temp:false,done:false,checked:""};
+  var apw={key:"",pw:"",who:"",busy:""};
+  function pwPaint(){
+    var el=$("pwSheet");
+    if(!pw.open){if(el){el.remove();if(!$("bkSheet"))document.body.classList.remove("bk-open")}return}
+    if(!el){el=document.createElement("div");el.id="pwSheet";el.className="bksheet";document.body.appendChild(el);document.body.classList.add("bk-open")}
+    var body=pw.done?'<p><b>'+tr("Hasło zmienione.")+'</b> '+tr("Od teraz loguj się nowym hasłem.")+'</p><div class="btn-row"><button class="btn" type="button" data-pwclose="1">'+tr("Zamknij")+'</button></div>':
+      (pw.temp?'<p class="note">'+tr("Zalogowano hasłem tymczasowym od administratora. Ustaw teraz własne hasło.")+'</p>':'')+
+      '<form id="pwForm" novalidate>'+
+      '<div class="field"><label class="f" for="pw1">'+tr("Nowe hasło")+'</label><span class="pw"><input id="pw1" type="password" autocomplete="new-password" maxlength="72"><button type="button" class="pwb" data-pw="pw1" aria-pressed="false">'+tr("Pokaż")+'</button></span></div>'+
+      '<div class="field"><label class="f" for="pw2">'+tr("Powtórz nowe hasło")+'</label><span class="pw"><input id="pw2" type="password" autocomplete="new-password" maxlength="72"><button type="button" class="pwb" data-pw="pw2" aria-pressed="false">'+tr("Pokaż")+'</button></span></div>'+
+      '<p class="err" id="pwErr" role="alert" hidden></p>'+
+      '<div class="btn-row"><button class="btn" type="submit" id="pwSave">'+tr("Zapisz hasło")+'</button><button class="btn ghost" type="button" data-pwclose="1">'+(pw.temp?tr("Później"):tr("Anuluj"))+'</button></div>'+
+      '<p class="hint">'+tr("Co najmniej 6 znaków (lepiej 8 lub więcej). Zapamiętaj je albo zapisz w menedżerze haseł.")+'</p></form>';
+    el.innerHTML='<div class="bkback" data-pwclose="1"></div><div class="bkbox card pad" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="bktop"><h2 id="pwTitle">'+(pw.temp?tr("Ustaw własne hasło"):tr("Zmień hasło"))+'</h2><button class="bkx" type="button" data-pwclose="1" aria-label="'+tr("Zamknij")+'">✕</button></div>'+body+'</div>';
+    var f=el.querySelector("#pw1")||el.querySelector(".btn[data-pwclose]");if(f)try{f.focus()}catch(e){}
+  }
+  function pwOpen(temp){pw.open=true;pw.temp=!!temp;pw.done=false;pwPaint()}
+  function pwClose(){pw.open=false;pwPaint()}
+  async function pwSubmit(){
+    var a=$("pw1").value,b=$("pw2").value,e=$("pwErr"),btn=$("pwSave");
+    function bad(m){e.textContent=m;e.hidden=false}
+    if(a.length<6)return bad(tr("Hasło musi mieć co najmniej 6 znaków."));
+    if(a!==b)return bad(tr("Hasła nie są takie same."));
+    btn.disabled=true;e.hidden=true;
+    try{await window.FLM_PW.change(a);pw.done=true;pw.temp=false;pwPaint()}
+    catch(x){
+      btn.disabled=false;var m=String(x&&x.message||"").toLowerCase();
+      bad(m.indexOf("different")>=0||m.indexOf("same")>=0?tr("Nowe hasło musi być inne niż obecne."):
+        m.indexOf("reauth")>=0||m.indexOf("nonce")>=0||m.indexOf("session")>=0?tr("Ze względów bezpieczeństwa wyloguj się, zaloguj ponownie i wtedy zmień hasło."):
+        m.indexOf("password")>=0||m.indexOf("weak")>=0?tr("Hasło jest za słabe. Użyj dłuższego hasła."):errMsg(x));
+    }
+  }
+  async function pwCheck(){
+    if(!window.FLM_PW||!window.FLM_AUTH)return;
+    try{
+      var u=await window.FLM_AUTH.current();if(!u||pw.checked===u.id)return;pw.checked=u.id;
+      if(await window.FLM_PW.isTemp())pwOpen(true);
+    }catch(e){}
+  }
+  function pwLinkHtml(){return '<button class="btn ghost sm" type="button" data-pwopen="1">'+tr("Zmień hasło")+'</button>'}
+  function forgotHtml(who){
+    return '<p class="hint">'+(who==="salon"?tr("Nie pamiętasz hasła? Napisz do nas – po rozmowie na numer telefonu salonu nadamy nowe hasło."):tr("Nie pamiętasz hasła? Napisz do nas – nadamy nowe hasło."))+
+      (CT_MAIL?' <a href="mailto:'+esc(CT_MAIL)+'">'+esc(CT_MAIL)+'</a>':'')+'</p>';
+  }
+  /* administrator: przycisk przy salonie i okienko dla klienta */
+  function apwResHtml(key){
+    if(apw.key!==key||!apw.pw)return '';
+    return '<div class="pwres" role="status"><p>'+tr("Nowe hasło dla")+' <b>'+esc(apw.who)+'</b>:</p><p class="pwcode"><code>'+esc(apw.pw)+'</code><button class="btn ghost sm" type="button" data-apwcopy="1">'+tr("Kopiuj")+'</button></p>'+
+      '<p class="hint">'+tr("Podaj je przez telefon. Pokazuje się tylko teraz – po odświeżeniu zniknie. Stare hasło już nie działa, a konto zostało wylogowane na wszystkich urządzeniach. Po zalogowaniu aplikacja poprosi o ustawienie własnego hasła.")+'</p></div>';
+  }
+  function apwSalonHtml(x){
+    return '<div class="btn-row admpw"><button class="btn ghost sm" type="button" data-apw="'+esc(x.id)+'"'+(apw.busy===x.id?' disabled':'')+'>'+tr("Nadaj nowe hasło")+'</button></div>'+apwResHtml(x.id);
+  }
+  function apwClientHtml(){
+    return '<div class="card pad apwcli"><h3>'+tr("Klient zapomniał hasła")+'</h3><p class="sub">'+tr("Wpisz pseudonim klienta. Najpierw upewnij się, że to ta osoba, np. zapytaj o salon i dzień ostatniej rezerwacji.")+'</p>'+
+      '<div class="btn-row"><input id="apwNick" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+tr("pseudonim")+'" aria-label="'+tr("Pseudonim klienta")+'"><button class="btn sm" type="button" id="apwCli"'+(apw.busy==="nick"?' disabled':'')+'>'+tr("Nadaj nowe hasło")+'</button></div>'+apwResHtml("nick")+'</div>';
+  }
+  async function apwRun(o,key,label){
+    if(!isAdmin||!window.FLM_PW)return;
+    if(!window.confirm(tr("Nadać nowe hasło dla:")+" "+label+"?\n\n"+tr("Stare hasło przestanie działać, a konto zostanie wylogowane na wszystkich urządzeniach.")+(o.salon?"\n"+tr("Zrób to dopiero po rozmowie na numer telefonu z profilu salonu."):"")))return;
+    apw={key:key,pw:"",who:"",busy:key};render();
+    try{var r=await window.FLM_PW.adminTemp(o);apw={key:key,pw:String(r&&r.password||""),who:String(r&&r.who||label),busy:""}}
+    catch(e){apw.busy="";var m=String(e&&e.message||"");toast(m.indexOf("pw_not_found")>=0?tr("Nie znaleziono takiego konta."):m.indexOf("pw_admin_account")>=0?tr("To konto administratora – jego hasła nie zmienia się tutaj."):errMsg(e))}
+    render();
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target;if(!t.closest)return;
+    if(t.closest("[data-pwopen]")){pwOpen(false);return}
+    if(t.closest("[data-pwclose]")){pwClose();return}
+    var a=t.closest("[data-apw]");if(a){var s=salons[a.dataset.apw];apwRun({salon:a.dataset.apw},a.dataset.apw,s?s.name:"salon");return}
+    if(t.closest("#apwCli")){var n=($("apwNick")||{}).value||"";n=n.trim();if(n.length<3){toast(tr("Wpisz pseudonim klienta."));return}apwRun({nick:n},"nick",n);return}
+    if(t.closest("[data-apwcopy]")){try{navigator.clipboard.writeText(apw.pw).then(function(){toast(tr("Skopiowano."))})}catch(x){}return}
+  });
+  document.addEventListener("submit",function(e){if(e.target&&e.target.id==="pwForm"){e.preventDefault();pwSubmit()}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pw.open)pwClose();if(e.key==="Enter"&&e.target&&e.target.id==="apwNick"){e.preventDefault();var b=$("apwCli");if(b)b.click()}});
+  setTimeout(pwCheck,2500);
   /* krótki film dla salonów obok logowania: odtwarza się dopiero po dotknięciu (z dźwiękiem) */
   /* --- strona „Dla salonów” (niezalogowany): korzyści, kroki, FAQ, formularz na dole --- */
   function slT(p,e){return LANG==="en"?e:p}
@@ -3109,7 +3214,7 @@
       '<p class="err" id="lerr" hidden></p>'+
       (loginInfo?'<p class="note">'+esc(loginInfo)+'</p>':'')+
       '<div class="btn-row"><button class="btn" type="submit" id="lsub">'+(reg?tr("Załóż konto"):tr("Zaloguj"))+'</button><button class="link" type="button" id="switchMode">'+(reg?tr("Mam już konto"):tr("Załóż konto"))+'</button>'+'</div></form>'+
-      (reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapisz.")+'</p>':'')+addHomeHtml()+'</div></div></div>';
+      (reg?'':forgotHtml("salon"))+(reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Zapisz je – gdy je zapomnisz, nowe nada administrator po telefonie.")+'</p>':'')+addHomeHtml()+'</div></div></div>';
   }
   function authMsg(e){
     var m=String(e&&e.message||"").toLowerCase(),c=e&&e.code;

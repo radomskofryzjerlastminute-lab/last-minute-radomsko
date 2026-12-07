@@ -362,4 +362,19 @@
     },
     signOut: async function () { try { await sb.auth.signOut(); } catch (e) {} }
   };
+
+  /* hasło: zmiana przez zalogowanego oraz hasło tymczasowe nadane przez administratora */
+  window.FLM_PW = {
+    isTemp: async function () { var r = await sb.rpc("my_pw_temp"); return !r.error && r.data === true; },
+    change: async function (pw) {
+      var r = await sb.auth.updateUser({ password: pw });
+      if (r.error) throw r.error;
+      try { await sb.rpc("clear_pw_temp"); } catch (e) {}
+    },
+    adminTemp: async function (o) {
+      var r = await sb.rpc("admin_temp_password", { p_salon: o.salon || null, p_nick: o.nick || null });
+      if (r.error) throw r.error;
+      return r.data;
+    }
+  };
 })();

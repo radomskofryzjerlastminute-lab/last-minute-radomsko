@@ -957,3 +957,13 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .sland .loginwrap{margin-top:26px;scroll-margin-top:12px}
 :root[data-theme="dark"] .sl-shot{background:#2A2234}
 @media (max-width:600px){.sl-hero{padding:24px 16px 18px;border-radius:18px}.sl-sec-b{margin-top:22px}}
+/* hasło: zmiana i hasło tymczasowe od administratora */
+.whob{display:flex;flex-wrap:wrap;gap:8px}
+.admpw{margin-top:8px}
+.pwres{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.pwres p{margin:0 0 6px}
+.pwcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pwcode code{font:700 22px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;padding:6px 12px;border-radius:10px;background:var(--card,#fff);border:1px dashed var(--accent);user-select:all}
+.apwcli{margin-top:16px}
+.apwcli h3{margin:0 0 4px}
+.apwcli input{flex:1 1 180px;min-width:0}
