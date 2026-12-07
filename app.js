@@ -3001,6 +3001,92 @@
     catch(e){toast(tr("Nie udało się wysłać zgłoszenia. Spróbuj później."))}
   }
   /* krótki film dla salonów obok logowania: odtwarza się dopiero po dotknięciu (z dźwiękiem) */
+  /* --- strona „Dla salonów” (niezalogowany): korzyści, kroki, FAQ, formularz na dole --- */
+  function slT(p,e){return LANG==="en"?e:p}
+  var SL_IC={
+    chair:'<path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6"/><path d="M5 11h14v4H5z"/><path d="M7 15v5M17 15v5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
+    chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    chart:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+    shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
+  };
+  function slIc(k){return '<svg class="sl-ic" viewBox="0 0 24 24" aria-hidden="true">'+SL_IC[k]+'</svg>'}
+  function slCta(){return '<div class="sl-cta"><button class="btn" type="button" data-slgo="register">'+slT("Załóż konto za darmo","Create a free account")+'</button></div>'}
+  function slLandHtml(){
+    var ben=[
+      ["chair",slT("Puste okienko zamienia się w zarobek","An empty slot turns into income"),slT("Klient odwołał wizytę albo w grafiku została dziura? Wpisz wolny termin, a jeszcze tego samego dnia może trafić do Ciebie ktoś z okolicy, kto szuka wizyty „na już”.","A cancellation or a gap in your schedule? Add the free slot and someone nearby looking for a same-day visit can book it."),"sl-lista.jpg",slT("Lista wolnych terminów widziana przez klienta","The list of free slots as clients see it")],
+      ["clock",slT("30 sekund i gotowe","Done in 30 seconds"),slT("Dodajesz konkretną usługę z ceną albo po prostu „wolne godziny”, np. dziś 12:00–15:00. Terminy wpisujesz na 14 dni do przodu, a dni wolne zaznaczasz w profilu.","Add a specific service with a price or simply “free hours”, e.g. today 12:00–15:00. You can add slots up to 14 days ahead and mark days off in your profile."),"sl-dodaj.jpg",slT("Formularz dodawania terminu","The add-slot form")],
+      ["bell",slT("Klienci dostają powiadomienie","Clients get a notification"),slT("Osoby, które obserwują Twoją branżę albo Twój salon, dostają powiadomienie na telefon w ciągu około minuty (między 8:00 a 21:00). Bez postów na Facebooku i obdzwaniania.","People who follow your category or your salon get a phone notification within about a minute (8:00–21:00). No Facebook posts, no phone calls."),"",""],
+      ["qr",slT("Twoi klienci zostają u Ciebie","Your clients stay with you"),slT("Pobierz gotową etykietę z kodem QR i postaw ją przy kasie. Klient skanuje kod, a telefon zapamiętuje Twój salon. Na Twoją prośbę włączymy tryb „Tylko dla moich klientów”: wtedy Twoje terminy widzą wyłącznie osoby z Twoim kodem.","Download a ready QR label and put it by the till. The client scans it and the phone remembers your salon. On request we turn on “Only my clients”: then only people with your code see your slots."),"sl-etykieta.jpg",slT("Etykieta z kodem QR do druku","Printable QR label")],
+      ["chat",slT("Rozmowa bez wymiany numerów","Chat without sharing numbers"),slT("Gdy włączysz rezerwacje w aplikacji, przy każdej rezerwacji masz czat z klientem. Odpowiadasz, kiedy masz chwilę, także głosowo: mikrofon zamienia mowę na tekst.","With in-app bookings turned on, every booking has a chat with the client. Reply when you have a moment, also by voice: the microphone turns speech into text."),"sl-czat.jpg",slT("Czat z klientem z przyciskiem mikrofonu","Client chat with the microphone button")],
+      ["chart",slT("Widzisz, że to działa","You can see it works"),slT("Statystyki pokazują, ile razy klienci kliknęli przy Twoim salonie „Zadzwoń” albo „SMS” – dziś, w 7 i w 30 dni.","Statistics show how many times clients tapped “Call” or “SMS” at your salon – today, in 7 and in 30 days."),"sl-statystyki.jpg",slT("Statystyki kontaktu od klientów","Client contact statistics")]
+    ];
+    var steps=[
+      [slT("Załóż konto","Create an account"),slT("Wystarczy nazwa salonu, login i hasło – bez e-maila.","Salon name, login and password – no e-mail needed.")],
+      [slT("Uzupełnij profil","Complete your profile"),slT("Adres, telefon, godziny otwarcia. Zatwierdzamy salon po krótkim telefonie.","Address, phone, opening hours. We approve the salon after a short phone call.")],
+      [slT("Dodaj pierwszy termin","Add your first slot"),slT("I wydrukuj etykietę z kodem QR na ladę.","And print the QR label for your counter.")]
+    ];
+    var fn=[
+      [slT("Wolne terminy","Free slots"),slT("usługa z ceną albo „wolne godziny”","a service with a price or “free hours”")],
+      [slT("Kalendarz na 14 dni","14-day calendar"),slT("planujesz z wyprzedzeniem","plan ahead")],
+      [slT("Dni wolne","Days off"),slT("nikt nie dzwoni, gdy salon jest zamknięty","nobody calls when you are closed")],
+      [slT("Powiadomienia dla klientów","Client notifications"),slT("informacja o wolnym miejscu dociera sama","news of a free slot travels by itself")],
+      [slT("Kod QR i etykieta do druku","QR code and printable label"),slT("PDF 4 na A4, biała albo fioletowa","PDF 4 per A4, white or purple")],
+      [slT("„Tylko dla moich klientów”","“Only my clients”"),slT("salon ukryty na wspólnej liście, włączamy na prośbę","salon hidden from the shared list, on request")],
+      [slT("Rezerwacje z potwierdzeniem (opcjonalnie)","Bookings with confirmation (optional)"),slT("klient prosi o termin, Ty potwierdzasz","the client asks, you confirm")],
+      [slT("Czat przy rezerwacji","Booking chat"),slT("bez wymiany numerów, z dyktowaniem","no number sharing, with dictation")],
+      [slT("„Przyjmuję od ręki”","“Walk-ins welcome”"),slT("widoczny w dni otwarcia, nawet bez terminów","visible on open days, even without slots")],
+      [slT("Wizytówka salonu","Salon profile"),slT("opis, adres, mapa, godziny, cennik, zdjęcia","description, address, map, hours, prices, photos")],
+      [slT("Statystyki","Statistics"),slT("kliknięcia „Zadzwoń” i „SMS”","“Call” and “SMS” taps")],
+      [slT("Działa w przeglądarce","Works in the browser"),slT("telefon i komputer, bez sklepu z aplikacjami","phone and computer, no app store")],
+      [slT("Za darmo","Free"),slT("bez prowizji, abonamentu, umów i reklam","no commission, subscription, contract or ads")],
+      [slT("Płatność w salonie","Payment in the salon"),slT("aplikacja nie pośredniczy w pieniądzach","the app never handles money")],
+      [slT("Działa obok Booksy i zapisów telefonicznych","Works alongside Booksy and phone bookings"),slT("służy do zapełniania okienek last minute","for filling last-minute gaps")]
+    ];
+    var sec=[
+      [slT("Prawdziwe salony.","Real salons."),slT("Każde konto zatwierdzamy po telefonie kontrolnym.","Every account is approved after a verification call.")],
+      [slT("Minimum danych.","Minimal data."),slT("Klienci używają pseudonimów, a w aplikacji nie ma płatności.","Clients use nicknames and there are no payments in the app.")],
+      [slT("Ochrona przed botami.","Bot protection."),slT("Logowanie i zakładanie kont chroni Cloudflare Turnstile.","Sign-in and sign-up are protected by Cloudflare Turnstile.")],
+      [slT("Dbamy o zabezpieczenia.","We look after security."),slT("Regularnie sprawdzamy aplikację i od razu poprawiamy znalezione błędy.","We check the app regularly and fix issues right away.")],
+      [slT("Twoje dane, Twoja decyzja.","Your data, your choice."),slT("Na Twoją prośbę usuniemy konto razem z danymi salonu.","On request we delete the account together with the salon's data.")]
+    ];
+    var faq=[
+      [slT("Ile to kosztuje?","How much does it cost?"),slT("Nic. Nie ma prowizji od wizyt, abonamentu, umów ani reklam.","Nothing. No commission, subscription, contract or ads.")],
+      [slT("Czy muszę coś instalować?","Do I need to install anything?"),slT("Nie. Aplikacja działa w przeglądarce telefonu i komputera. Możesz dodać skrót na ekran główny i otwierać ją jak zwykłą aplikację.","No. It works in the phone or computer browser. You can add a home-screen shortcut and open it like a normal app.")],
+      [slT("Nie mam czasu na kolejną aplikację.","I have no time for another app."),slT("Dodanie terminu trwa około 30 sekund. Jeśli przyjmujesz od ręki, możesz tylko uzupełnić godziny otwarcia i zaznaczyć „Przyjmuję od ręki”.","Adding a slot takes about 30 seconds. If you take walk-ins, just fill in your opening hours and tick “Walk-ins welcome”.")],
+      [slT("Mam już Booksy albo zapisy przez telefon.","I already use Booksy or phone bookings."),slT("Aplikacja nie zastępuje grafiku. Służy do szybkiego zapełniania okienek last minute i działa obok innych systemów.","The app does not replace your schedule. It fills last-minute gaps and works alongside other systems.")],
+      [slT("Czy moi klienci nie trafią do konkurencji?","Won't my clients go to competitors?"),slT("Na Twoją prośbę włączymy tryb „Tylko dla moich klientów”. Wtedy Twoje terminy widzą wyłącznie osoby, które zeskanowały Twój kod QR.","On request we turn on “Only my clients”. Then only people who scanned your QR code see your slots.")],
+      [slT("Jak klient umawia wizytę?","How does a client book?"),slT("Dzwoni albo pisze SMS jednym kliknięciem. Jeśli włączysz rezerwacje, prosi o termin w aplikacji, a Ty potwierdzasz. Płaci w salonie, jak zawsze.","They call or text with one tap. If you turn on bookings, they request the slot in the app and you confirm. They pay in the salon as always.")],
+      [slT("Ile salonów już korzysta?","How many salons use it?"),slT("Aplikacja dopiero startuje w Radomsku. Pierwsze salony są najbardziej widoczne.","The app is just starting in Radomsko. The first salons are the most visible.")],
+      [slT("Czy mogę zrezygnować?","Can I quit?"),slT("Tak, w każdej chwili. Na Twoją prośbę usuniemy konto razem z danymi salonu.","Yes, any time. On request we delete the account together with the salon's data.")],
+      [slT("Kto może dołączyć?","Who can join?"),slT("Fryzjerzy i barberzy, kosmetyczki, stylistki paznokci, brwi i rzęs, gabinety masażu i gabinety stomatologiczne z Radomska i okolic.","Hairdressers and barbers, beauticians, nail, brow and lash stylists, massage and dental practices from Radomsko and the area.")]
+    ];
+    var h='<section class="sl-hero"><p class="sl-kick">'+slT("Dla salonów z Radomska i okolic","For salons in Radomsko and the area")+'</p>'+
+      '<h2>'+slT("Pusty fotel? Zapełnij go w 30 sekund","Empty chair? Fill it in 30 seconds")+'</h2>'+
+      '<p class="sl-sub">'+slT("Wpisz wolny termin, a klienci z okolicy od razu go zobaczą i dostaną powiadomienie. Za darmo, bez prowizji i umów.","Add a free slot and nearby clients see it straight away and get a notification. Free, no commission, no contract.")+'</p>'+
+      '<div class="sl-btns"><button class="btn sl-main" type="button" data-slgo="register">'+slT("Załóż konto za darmo","Create a free account")+'</button><button class="btn ghost sl-sec" type="button" data-slgo="film">'+slT("Zobacz, jak to działa","See how it works")+'</button></div>'+
+      '<ul class="sl-checks"><li>'+slT("0 zł prowizji","0 commission")+'</li><li>'+slT("bez umowy","no contract")+'</li><li>'+slT("bez reklam","no ads")+'</li><li>'+slT("klient płaci w salonie","client pays in the salon")+'</li></ul>'+
+      '<p class="sl-have">'+slT("Masz już konto?","Already have an account?")+' <button class="link" type="button" data-slgo="login">'+slT("Zaloguj się","Sign in")+'</button></p></section>';
+    h+='<section class="sl-sec-b"><h3 class="sl-h">'+slT("Co zyskuje Twój salon","What your salon gets")+'</h3><div class="sl-ben">'+ben.map(function(b){
+      return '<article class="sl-card card">'+(b[3]?'<div class="sl-shot"><img src="'+b[3]+'" alt="'+esc(b[4])+'" loading="lazy" width="600" height="450"></div>':'<div class="sl-shot sl-noimg">'+slIc(b[0])+'</div>')+
+        '<div class="sl-txt"><h4>'+(b[3]?slIc(b[0]):'')+esc(b[1])+'</h4><p>'+esc(b[2])+'</p></div></article>'}).join("")+'</div>'+slCta()+'</section>';
+    h+='<section class="sl-sec-b sl-start" id="slFilm"><div class="sl-steps card pad"><h3 class="sl-h">'+slT("Jak zacząć w 3 krokach","Get started in 3 steps")+'</h3><ol>'+steps.map(function(s){return '<li><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></li>'}).join("")+'</ol>'+
+      (CT_MAIL?'<p class="meta">'+slT("Wolisz, żebyśmy pomogli? Założymy konto razem z Tobą w salonie. Napisz:","Prefer help? We can set up the account with you in the salon. Write to:")+' <a href="mailto:'+esc(CT_MAIL)+'">'+esc(CT_MAIL)+'</a></p>':'')+slCta()+'</div>'+promoHtml()+'</section>';
+    h+='<section class="sl-sec-b sl-more"><details class="card pad"><summary>'+slT("Wszystkie funkcje","All features")+'</summary><ul class="sl-fn">'+fn.map(function(f){return '<li><b>'+esc(f[0])+'</b> – '+esc(f[1])+'</li>'}).join("")+'</ul>'+
+      '<p class="meta">'+slT("Dla Twoich klientów: przeglądają terminy bez logowania, rezerwują na pseudonim (bez telefonu i e-maila), dzwonią lub piszą SMS jednym kliknięciem.","For your clients: they browse without signing in, book under a nickname (no phone or e-mail) and call or text with one tap.")+'</p></details>'+
+      '<details class="card pad"><summary>'+slIc("shield")+slT("Bezpieczeństwo i dane","Security and data")+'</summary><ul class="sl-fn">'+sec.map(function(s){return '<li><b>'+esc(s[0])+'</b> '+esc(s[1])+'</li>'}).join("")+'</ul></details>'+
+      '<details class="card pad"><summary>'+slT("Najczęstsze pytania","FAQ")+'</summary><div class="sl-faq">'+faq.map(function(q){return '<details><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join("")+'</div></details></section>';
+    return h;
+  }
+  function slGo(k){
+    if(k==="film"){var f=$("slFilm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});return}
+    var want=k==="register"?"register":"login";
+    if(loginMode!==want){loginMode=want;renderLogin()}
+    var el=$("slForm");if(el){el.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){var i=$(want==="register"?"ln":"le");if(i)try{i.focus({preventScroll:true})}catch(e){}},450)}
+  }
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-slgo]");if(b)slGo(b.dataset.slgo)});
   function promoHtml(){
     return '<aside class="promo card pad"><h3>'+tr("Zobacz, jak to działa")+' <span class="meta">(25 s)</span></h3>'+
       '<button type="button" class="promobtn" id="promoPlay" aria-label="'+tr("Odtwórz film o aplikacji dla salonów")+'"><img src="film-dla-salonow.jpg?v=2" alt="" width="360" height="640" loading="lazy"><span class="promoplay" aria-hidden="true">▶</span></button>'+
@@ -3013,7 +3099,7 @@
   });
   function renderLogin(){
     var reg=loginMode==="register";
-    $("app").innerHTML='<div class="loginwrap"><div class="login card pad"><h2>'+(reg?tr("Załóż konto salonu"):tr("Zaloguj się"))+'</h2>'+
+    $("app").innerHTML='<div class="sland">'+slLandHtml()+'<div class="loginwrap" id="slForm"><div class="login card pad"><h2>'+(reg?tr("Załóż konto salonu"):tr("Zaloguj się"))+'</h2>'+
       '<p class="sub">'+(reg?tr("Aplikacja jest bezpłatna. Podaj nazwę salonu, login i hasło. Salon pojawi się po weryfikacji telefonicznej."):tr("Zaloguj się loginem i hasłem."))+'</p>'+
       '<form id="loginForm" novalidate>'+
       (reg?'<div class="field"><label class="f" for="ln">'+tr("Nazwa salonu")+'</label><input id="ln" autocomplete="organization"></div>'+catPick("rc_",[]):'')+
@@ -3023,7 +3109,7 @@
       '<p class="err" id="lerr" hidden></p>'+
       (loginInfo?'<p class="note">'+esc(loginInfo)+'</p>':'')+
       '<div class="btn-row"><button class="btn" type="submit" id="lsub">'+(reg?tr("Załóż konto"):tr("Zaloguj"))+'</button><button class="link" type="button" id="switchMode">'+(reg?tr("Mam już konto"):tr("Załóż konto"))+'</button>'+'</div></form>'+
-      (reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapisz.")+'</p>':'')+addHomeHtml()+'</div>'+promoHtml()+'</div>';
+      (reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Nie ma odzyskiwania hasła, więc je zapisz.")+'</p>':'')+addHomeHtml()+'</div></div></div>';
   }
   function authMsg(e){
     var m=String(e&&e.message||"").toLowerCase(),c=e&&e.code;

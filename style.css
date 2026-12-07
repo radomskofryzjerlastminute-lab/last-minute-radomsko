@@ -908,3 +908,52 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .promoplay{position:absolute;left:50%;top:86%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,195,61,.95);color:#2E0F52;font-size:26px;line-height:64px;text-align:center;padding-left:4px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .promobtn:hover .promoplay,.promobtn:focus-visible .promoplay{transform:translate(-50%,-50%) scale(1.07)}
 .promovid{display:block;width:100%;max-width:260px;margin:0 auto;border-radius:14px;background:#000;aspect-ratio:9/16}
+/* --- strona „Dla salonów” --- */
+.sland{max-width:980px;margin:12px auto 0}
+.sl-hero{background:linear-gradient(150deg,#2E0F52 0%,#4A1C7C 70%,#5B2490 100%);color:#fff;border-radius:22px;padding:28px 22px 22px;text-align:center;box-shadow:0 10px 30px rgba(46,15,82,.25)}
+.sl-kick{margin:0 0 8px;color:#FFC33D;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.sl-hero h2{margin:0 auto 10px;max-width:640px;font-size:clamp(26px,6.4vw,40px);line-height:1.12;color:#fff}
+.sl-sub{margin:0 auto 18px;max-width:560px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.88)}
+.sl-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sl-hero .sl-main{background:#FFC33D;color:#2E0F52;border-color:#FFC33D;font-weight:800;min-height:48px;padding:0 22px}
+.sl-hero .sl-main:hover{background:#FFD36B;border-color:#FFD36B}
+.sl-hero .sl-sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.55);min-height:48px}
+.sl-hero .sl-sec:hover{background:rgba(255,255,255,.1)}
+.sl-checks{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:16px 0 0;padding:0;font-size:14px;font-weight:600}
+.sl-checks li::before{content:"✓ ";color:#FFC33D;font-weight:800}
+.sl-have{margin:14px 0 0;font-size:14px;color:rgba(255,255,255,.8)}
+.sl-have .link{color:#FFC33D;font-weight:700}
+.sl-sec-b{margin-top:26px}
+.sl-h{margin:0 0 12px;font-size:21px}
+.sl-ben{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.sl-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.sl-shot{aspect-ratio:4/3;background:#EFE9F6;overflow:hidden;border-bottom:1px solid var(--line)}
+.sl-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.sl-noimg{display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#2E0F52,#5B2490)}
+.sl-noimg .sl-ic{width:84px;height:84px;stroke:#FFC33D;stroke-width:1.4;margin:0}
+.sl-txt{padding:14px 16px 16px}
+.sl-txt h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:17px;line-height:1.25}
+.sl-txt p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.sl-ic{flex:none;width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px;margin-right:6px}
+.sl-txt h4 .sl-ic{margin:0}
+.sl-cta{display:flex;justify-content:center;margin-top:14px}
+.sl-cta .btn{min-height:46px;padding:0 22px}
+.sl-start{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center;scroll-margin-top:12px}
+.sl-steps{flex:1 1 320px;max-width:560px}
+.sl-steps ol{list-style:none;counter-reset:sl;margin:0 0 12px;padding:0}
+.sl-steps li{counter-increment:sl;position:relative;padding:2px 0 14px 48px;min-height:40px}
+.sl-steps li::before{content:counter(sl);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#2E0F52;color:#FFC33D;font-weight:800;font-size:17px;line-height:36px;text-align:center}
+.sl-steps li b{display:block;font-size:16px}
+.sl-steps li span{display:block;color:var(--muted);font-size:15px;line-height:1.45}
+.sl-start .promo{margin:0}
+.sl-more{display:grid;gap:10px}
+.sl-more>details>summary{cursor:pointer;font-weight:700;font-size:17px;list-style-position:inside}
+.sl-fn{margin:12px 0 8px;padding-left:20px;line-height:1.5;font-size:15px}
+.sl-fn li{margin:4px 0}
+.sl-faq{margin-top:8px}
+.sl-faq details{border-top:1px solid var(--line);padding:10px 0}
+.sl-faq summary{cursor:pointer;font-weight:600}
+.sl-faq p{margin:6px 0 0;color:var(--muted);line-height:1.5}
+.sland .loginwrap{margin-top:26px;scroll-margin-top:12px}
+:root[data-theme="dark"] .sl-shot{background:#2A2234}
+@media (max-width:600px){.sl-hero{padding:24px 16px 18px;border-radius:18px}.sl-sec-b{margin-top:22px}}
