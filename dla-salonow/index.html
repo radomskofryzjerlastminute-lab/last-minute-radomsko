@@ -32,81 +32,127 @@
 @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(/font-poppins-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Playfair Display";font-weight:700;font-display:swap;src:url(/font-playfair-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Playfair Display";font-weight:700;font-display:swap;src:url(/font-playfair-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{--bg:#F7F4FB;--surface:#fff;--ink:#1E1138;--muted:#5B4E78;--line:#DDD3EE;--p1:#2E0F52;--p2:#562CBE;--y:#FFC33D;--y-ink:#2E0F52;--link:#4A1FA8;--r:14px;
+:root{--bg:#F7F4FB;--surface:#fff;--ink:#1E1138;--muted:#5B4E78;--line:#DDD3EE;--p1:#2E0F52;--p2:#562CBE;--y:#FFC33D;--y-ink:#2E0F52;--link:#4A1FA8;--r:16px;
 --serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#120B20;--surface:#1D1233;--ink:#F3EEFB;--muted:#BCB0D6;--line:#35264F;--link:#C9B5FF}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 var(--sans)}
-a{color:var(--link)}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px;border-radius:6px}
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
-.top{background:var(--p1);color:#fff}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 var(--sans);overflow-x:hidden}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--y);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.top{background:var(--p1);color:#fff;position:sticky;top:0;z-index:5}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;line-height:1.15;font-size:15px}
 .brand svg{flex:none}
-.hero{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:44px 0 52px}
-.hero h1{font:700 clamp(30px,6.4vw,46px)/1.12 var(--serif);margin:0 0 16px;letter-spacing:-.01em}
-.hero p{margin:0 0 24px;font-size:17px;max-width:60ch;color:#EDE6FB}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px;line-height:1.2}
-.btn.y{background:var(--y);color:var(--y-ink)}
-.btn.g{border:2px solid rgba(255,255,255,.55);color:#fff}
-.btn.o{border:2px solid var(--p2);color:var(--link)}
-.btn:hover{filter:brightness(1.06)}
-main section{padding:34px 0 6px}
-h2{font:700 clamp(23px,4.6vw,30px)/1.2 var(--serif);margin:0 0 14px}
-h3{font:700 17px/1.35 var(--sans);margin:0 0 4px}
-p{margin:0 0 14px}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
-.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 14px 62px;position:relative}
-.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--p2);color:#fff;font-weight:700;display:grid;place-items:center}
-.steps b{display:block}
-.steps span{color:var(--muted);font-size:15px}
-.facts{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.facts li{padding-left:28px;position:relative}
-.facts li::before{content:"";position:absolute;left:3px;top:.6em;width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(255,195,61,.25)}
+.btn{display:inline-block;padding:13px 24px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px;line-height:1.2}
+.btn.y{background:var(--y);color:var(--y-ink)}.btn.g{border:2px solid rgba(255,255,255,.55);color:#fff}
+.btn:hover{filter:brightness(1.07)}.btns{display:flex;flex-wrap:wrap;gap:12px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:48px 0 60px}
+.hero .wrap{position:relative;display:grid;gap:36px;align-items:center}
+.hero h1{font:700 clamp(30px,6.6vw,52px)/1.1 var(--serif);margin:0 0 16px;letter-spacing:-.01em}
+.hero p{margin:0 0 24px;font-size:17px;max-width:52ch;color:#EDE6FB}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.35;background:var(--y)}
+.b1{width:260px;height:260px;right:-60px;top:-60px}.b2{width:200px;height:200px;left:-70px;bottom:-80px;background:#9C6BFF}
+.ph{background:var(--surface);color:var(--ink);border-radius:22px;padding:16px;max-width:380px;width:100%;justify-self:center;box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative}
+.ph h2{font:700 15px/1.3 var(--sans);margin:0 0 10px;color:var(--muted)}
+.sl{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;line-height:1.35}
+.sl b{display:block}.sl i{font-style:normal;color:var(--muted);font-size:13px}
+.sl em{font-style:normal;font-weight:700;font-size:12px;background:var(--y);color:var(--y-ink);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.hero .cap{font-size:12px;color:var(--muted);margin:6px 2px 8px;max-width:none}
+.nt{position:absolute;left:-14px;right:-14px;bottom:-22px;background:var(--p1);color:#fff;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nt::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--y);margin-right:8px}
+.mq{overflow:hidden;background:var(--y);color:var(--y-ink);font-weight:700;padding:13px 0;white-space:nowrap}
+.mq div,.rail div{display:flex;gap:14px;width:max-content;animation:mq 34s linear infinite}
+.mq span{padding:0 18px}.mq span::after{content:"✦";margin-left:36px}
+.mq:hover div,.rail:hover div{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+main{overflow-x:clip}main section{padding:56px 0 6px}
+h2.t{font:700 clamp(25px,4.8vw,36px)/1.15 var(--serif);margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 26px;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.st{background:var(--p1);color:#fff;border-radius:var(--r);padding:20px 12px;text-align:center}
+.st b{display:block;font:700 clamp(30px,7vw,46px)/1.1 var(--serif);color:var(--y)}.st span{font-size:13px;line-height:1.35;display:block;color:#DCD1F2}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.tile:hover{transform:translateY(-6px);box-shadow:0 14px 34px rgba(86,44,190,.22);border-color:var(--y)}
+.ic{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--p2),var(--p1));display:grid;place-items:center;font-size:23px;margin-bottom:12px}
+.tile h3{font:700 17px/1.3 var(--sans);margin:0 0 6px}.tile p{margin:0;color:var(--muted);font-size:15px}
+.rail{overflow:hidden;margin:0 -20px;padding:6px 0}
+.rail div{animation-duration:40s;animation-direction:reverse}
+.chip{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:12px 24px;font-weight:700;white-space:nowrap}
+.chip:nth-child(3n){background:var(--p2);color:#fff;border-color:var(--p2)}.chip:nth-child(3n+1){border-color:var(--y)}
+.steps{list-style:none;margin:0;padding:0 0 0 26px;position:relative;counter-reset:s}
+.steps::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:3px;background:var(--line);border-radius:3px}
+.steps::after{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:3px;background:var(--y);border-radius:3px;transform-origin:top;transform:scaleY(var(--p,0))}
+.steps li{counter-increment:s;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 16px 34px;margin:0 0 14px}
+.steps li::before{content:counter(s);position:absolute;left:-26px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--p2);color:#fff;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg);z-index:2}
+.steps b{display:block}.steps span{color:var(--muted);font-size:15px}
+.dbl{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.q{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--y);border-radius:var(--r);padding:16px 18px}
+.q b{display:block;margin-bottom:4px}.q span{color:var(--muted);font-size:15px}
 details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 10px}
 summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:22px;line-height:1;color:var(--link)}
-details[open] summary::after{content:"–"}
-details p{padding:0 16px;margin:0 0 14px;color:var(--muted)}
-.box{background:var(--surface);border:2px solid var(--y);border-radius:var(--r);padding:20px;margin:30px 0 0}
-.box h2{font-size:22px;margin-bottom:8px}
-.more{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px}
-footer{margin-top:44px;background:var(--p1);color:#CFC3EA;padding:26px 0 34px;font-size:14px}
-footer a{color:#fff}
-footer p{margin:0 0 8px}
-.note{font-size:14px;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1;color:var(--link)}
+details[open] summary::after{content:"–"}details p{padding:0 16px;margin:0 0 14px;color:var(--muted)}
+.cta{margin-top:56px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border-radius:24px;padding:40px 24px;text-align:center}
+.cta h2{font:700 clamp(25px,5vw,38px)/1.15 var(--serif);margin:0 0 10px}.cta p{margin:0 auto 22px;max-width:50ch;color:#EDE6FB}
+.cta .btn{animation:pulse 2.4s infinite}.cta a:not(.btn){color:#fff}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,195,61,.6)}70%{box-shadow:0 0 0 18px rgba(255,195,61,0)}100%{box-shadow:0 0 0 0 rgba(255,195,61,0)}}
+.more{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px}
+p{margin:0 0 14px}
+footer{margin-top:44px;background:var(--p1);color:#CFC3EA;padding:26px 0 34px;font-size:14px}footer a{color:#fff}footer p{margin:0 0 8px}
+@media (min-width:860px){.hero .wrap{grid-template-columns:1.15fr .85fr}}
+@media (prefers-reduced-motion:no-preference){
+.b1{animation:fl 9s ease-in-out infinite}.b2{animation:fl 11s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translate(-26px,30px) scale(1.15)}}
+.hero h1,.hero .hp,.hero .btns{animation:up .8s both}.hero .hp{animation-delay:.15s}.hero .btns{animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(26px)}}
+.sl{animation:sin 9s infinite both}.sl:nth-of-type(2){animation-delay:.6s}.sl:nth-of-type(3){animation-delay:1.2s}
+@keyframes sin{0%{opacity:0;transform:translateX(70px)}8%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateX(-70px)}}
+.nt{animation:pop 9s infinite both;animation-delay:2.2s}
+@keyframes pop{0%{opacity:0;transform:translateY(30px) scale(.9)}6%{opacity:1;transform:translateY(-6px) scale(1.03)}10%,82%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(12px)}}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js .rv.l{transform:translateX(-70px)}.js .rv.r{transform:translateX(70px)}
+.js .rv.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.mq div,.rail div{animation:none;flex-wrap:wrap;width:auto}.mq,.rail{white-space:normal}}
 </style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://radomskolastminute.pl/dla-salonow/#page", "url": "https://radomskolastminute.pl/dla-salonow/", "name": "Dla salonów i gabinetów w Radomsku: darmowe wolne terminy | Last Minute Radomsko", "description": "Wpisz wolny termin w 30 sekund i zapełnij puste okienko w grafiku. Dla fryzjerów, kosmetyczek, masażu i gabinetów w Radomsku. Za darmo, bez prowizji.", "inLanguage": "pl", "isPartOf": {"@type": "WebSite", "@id": "https://radomskolastminute.pl/#site", "name": "Last Minute Radomsko", "url": "https://radomskolastminute.pl/"}, "publisher": {"@type": "Organization", "@id": "https://radomskolastminute.pl/#org", "name": "Last Minute Radomsko", "url": "https://radomskolastminute.pl/", "logo": "https://radomskolastminute.pl/ikona-512.png", "email": "kontakt@radomskolastminute.pl", "sameAs": ["https://www.facebook.com/Radomskolastminute", "https://www.instagram.com/last_minute_radomsko/"], "areaServed": "Radomsko"}, "primaryImageOfPage": "https://radomskolastminute.pl/og-salony.jpg"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Last Minute Radomsko", "item": "https://radomskolastminute.pl/"}, {"@type": "ListItem", "position": 2, "name": "Dla salonów i gabinetów", "item": "https://radomskolastminute.pl/dla-salonow/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ile kosztuje korzystanie z aplikacji?", "acceptedAnswer": {"@type": "Answer", "text": "Nic. Aplikacja jest bezpłatna dla salonu i dla klienta. Nie ma prowizji od wizyt, abonamentu, umów ani reklam. Możesz przestać korzystać w każdej chwili."}}, {"@type": "Question", "name": "Czy to nie zajmie mi dużo czasu?", "acceptedAnswer": {"@type": "Answer", "text": "Dodanie terminu to około 30 sekund. Możesz też tylko zaznaczyć „Przyjmuję od ręki”, jeśli zwykle masz wolne miejsca i nie chcesz wpisywać terminów."}}, {"@type": "Question", "name": "Czy klienci przejdą do konkurencji?", "acceptedAnswer": {"@type": "Answer", "text": "Możesz włączyć tryb „Tylko dla moich klientów”. Wtedy Twoje terminy widzą wyłącznie klienci, którzy zeskanowali Twój kod QR."}}, {"@type": "Question", "name": "Mam już Booksy albo zapisy telefoniczne. Czy to wciąż ma sens?", "acceptedAnswer": {"@type": "Answer", "text": "Aplikacja nie zastępuje grafiku. Służy do szybkiego zapełniania okienek last minute i działa obok innych systemów."}}, {"@type": "Question", "name": "Czy aplikacja przyjmuje płatności?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Klient płaci w salonie, tak jak zawsze. Aplikacja nie pośredniczy w pieniądzach i nie przyjmuje zaliczek."}}, {"@type": "Question", "name": "Czy może z niej korzystać gabinet stomatologiczny lub inny gabinet medyczny?", "acceptedAnswer": {"@type": "Answer", "text": "Aplikacja służy tylko do informowania o wolnych terminach. Za treść profilu odpowiada gabinet i powinien ją dostosować do obowiązujących go przepisów."}}, {"@type": "Question", "name": "Czy moje dane i dane klientów są bezpieczne?", "acceptedAnswer": {"@type": "Answer", "text": "Aplikacja zbiera minimum danych: klienci używają pseudonimów, nie zbieramy ich telefonu ani e-maila. Konta salonów zatwierdzamy po telefonie kontrolnym, a logowanie chroni Cloudflare Turnstile. Konto i dane możesz usunąć w każdej chwili."}}, {"@type": "Question", "name": "Ilu klientów mogę się spodziewać?", "acceptedAnswer": {"@type": "Answer", "text": "Nie obiecujemy konkretnych liczb. Aplikacja dopiero startuje w Radomsku. Im więcej salonów, tym więcej klientów zagląda, a pierwsze salony zyskują najwięcej widoczności."}}]}]</script>
+<script>document.documentElement.className="js"</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#6A22B0"/><g fill="none" stroke="#FFC33D" stroke-linecap="round" stroke-linejoin="round" stroke-width="36"><circle cx="248" cy="272" r="150"/><path d="M248 186v92l62 40"/></g><path d="M396 96c4 26 14 36 40 40-26 4-36 14-40 40-4-26-14-36-40-40 26-4 36-14 40-40Z" fill="#FFC33D"/></svg><span>Last Minute<br>Radomsko</span></a>
 <a class="btn y" href="/" style="padding:9px 16px;font-size:14px">Otwórz aplikację</a>
 </div></header>
-<section class="hero"><div class="wrap">
-<h1>Puste okienko w grafiku? Wpisz je w 30 sekund</h1>
-<p>Last Minute Radomsko to darmowa aplikacja dla salonów i gabinetów z Radomska i okolic. Klienci widzą wolny termin od razu i mogą dostać powiadomienie. Bez prowizji, bez umów, bez reklam.</p>
-<div class="btns"><a class="btn y" href="/#add">Załóż konto salonu</a><a class="btn g" href="#jak">Jak to działa</a></div>
+<section class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap">
+<div><h1>Puste okienko w grafiku? Zapełnij je w 30 sekund</h1>
+<p class="hp">Odwołana wizyta o 14:30? Wpisz wolny termin, a klienci z Radomska zobaczą go od razu i dostaną powiadomienie. Darmowa aplikacja dla fryzjerów, barberów i innych salonów. Bez prowizji, bez umów, bez reklam.</p>
+<div class="btns"><a class="btn y" href="/#add">Załóż konto salonu</a><a class="btn g" href="#zalety">Zobacz zalety</a></div></div>
+<div class="ph" aria-hidden="true"><h2>Twoje wolne terminy</h2>
+<div class="sl"><span><b>Dziś 14:30</b><i>Strzyżenie damskie · 70 zł</i></span><em>Wolne</em></div><div class="sl"><span><b>Dziś 16:00</b><i>Strzyżenie męskie i broda</i></span><em>Wolne</em></div><div class="sl"><span><b>Jutro 9:15</b><i>Przyjmuję od ręki</i></span><em>Wolne</em></div>
+<p class="cap">Tak klient widzi Twoje terminy (przykład)</p><div class="nt">Nowy termin w salonie: dziś 14:30</div></div>
 </div></section>
+<div class="mq" aria-hidden="true"><div><span>Za darmo</span><span>Bez prowizji</span><span>Bez umów</span><span>Bez reklam</span><span>30 sekund na termin</span><span>Własny kod QR</span><span>Powiadomienia dla klientów</span><span>Za darmo</span><span>Bez prowizji</span><span>Bez umów</span><span>Bez reklam</span><span>30 sekund na termin</span><span>Własny kod QR</span><span>Powiadomienia dla klientów</span></div></div>
 <main><div class="wrap">
-<section id="jak"><h2>Jak zacząć w 3 krokach</h2>
-<ol class="steps"><li><b>Załóż konto salonu</b><span>Wystarczy login, hasło i nazwa salonu, bez e-maila.</span></li><li><b>Uzupełnij profil</b><span>Adres, telefon, godziny otwarcia. Zatwierdzamy profil zwykle w ciągu jednego dnia, po krótkim telefonie kontrolnym.</span></li><li><b>Dodaj pierwszy wolny termin</b><span>Albo zaznacz „Przyjmuję od ręki”. Możesz też wydrukować własną etykietę z kodem QR.</span></li></ol>
-<div class="btns" style="margin-top:16px"><a class="btn y" style="color:var(--y-ink)" href="/#add">Załóż konto salonu</a></div>
-<p class="note" style="margin-top:12px">Wolisz pomoc? Założymy konto razem z Tobą w salonie. Napisz: <a href="mailto:kontakt@radomskolastminute.pl">kontakt@radomskolastminute.pl</a></p>
-</section>
-<section><h2>Co dostaje salon</h2>
-<ul class="facts"><li>Zapełnianie pustych okienek: odwołana wizyta lub wolna godzina może jeszcze tego samego dnia przynieść klienta.</li><li>Dodanie terminu zajmuje około 30 sekund. Możesz podać konkretną usługę z ceną albo po prostu wolne godziny.</li><li>Powiadomienia na telefon dla klientów, którzy włączyli je dla Twojego salonu albo dla Twojej branży.</li><li>Własny link, kod QR i etykieta do druku (PDF z 4 etykietami na A4). Klient skanuje kod i od razu widzi terminy tylko Twojego salonu.</li><li>Tryb „Tylko dla moich klientów”: ukrywa salon na wspólnej liście, a terminy widzą tylko klienci z Twojego kodu QR.</li><li>Rezerwacje z potwierdzeniem (opcjonalnie) albo zwykły telefon i SMS. Czat z klientem bez wymiany numerów, także głosem.</li><li>Wizytówka: opis, adres, mapa, godziny, cennik i zdjęcia. Statystyki: ile osób oglądało terminy i kliknęło „Zadzwoń”.</li><li>Kalendarz na 14 dni do przodu, a dni wolne oznaczasz jednym kliknięciem.</li></ul>
-</section>
-<section><h2>Dla kogo</h2>
-<p>Dla fryzjerów i barberów, kosmetyczek, stylistek paznokci, brwi i rzęs, gabinetów masażu oraz gabinetów stomatologicznych w Radomsku i okolicach (np. Gomunice, Kamieńsk, Dobryszyce). Aplikacja jest bezpłatna, nie przyjmuje płatności i działa obok innych systemów rezerwacji.</p>
-<ul class="more"><li><a href="/fryzjer-radomsko/">Strona dla klientów: fryzjer</a></li><li><a href="/kosmetyczka-radomsko/">Strona dla klientów: kosmetyczka</a></li><li><a href="/gabinety-radomsko/">Strona dla klientów: masaż i stomatolog</a></li></ul>
-</section>
+<section><div class="stats">
+<div class="st rv" style="--d:0s"><b data-n="30">30</b><span>sekund na dodanie terminu</span></div>
+<div class="st rv" style="--d:.1s"><b data-n="0" data-s=" zł">0 zł</b><span>prowizji i abonamentu</span></div>
+<div class="st rv" style="--d:.2s"><b data-n="14">14</b><span>dni kalendarza, dni wolne jednym kliknięciem</span></div>
+</div></section>
+<section id="zalety"><h2 class="t rv">Co zyskuje Twój salon</h2><p class="sub rv">Wszystko, żeby wolne godziny nie przepadały. Bez nauki skomplikowanego systemu.</p>
+<div class="grid"><div class="tile rv l" style="--d:0.00s"><div class="ic" aria-hidden="true">⏱️</div><h3>Okienko zamienione w klienta</h3><p>Odwołana wizyta lub wolna godzina może jeszcze tego samego dnia przynieść klienta.</p></div><div class="tile rv r" style="--d:0.08s"><div class="ic" aria-hidden="true">⚡</div><h3>30 sekund na termin</h3><p>Podajesz usługę z ceną albo same wolne godziny. Możesz też zaznaczyć „Przyjmuję od ręki”.</p></div><div class="tile rv l" style="--d:0.16s"><div class="ic" aria-hidden="true">🔔</div><h3>Powiadomienia dla klientów</h3><p>Dostają je klienci, którzy włączyli je dla Twojego salonu albo Twojej branży.</p></div><div class="tile rv r" style="--d:0.24s"><div class="ic" aria-hidden="true">📱</div><h3>Własny link i kod QR</h3><p>Etykieta do druku (PDF z 4 na A4). Klient skanuje kod i widzi terminy tylko Twojego salonu.</p></div><div class="tile rv l" style="--d:0.00s"><div class="ic" aria-hidden="true">🔒</div><h3>Tylko dla moich klientów</h3><p>Salon znika ze wspólnej listy, a terminy widzą klienci z Twojego kodu QR.</p></div><div class="tile rv r" style="--d:0.08s"><div class="ic" aria-hidden="true">💬</div><h3>Rezerwacje i czat</h3><p>Rezerwacje z potwierdzeniem (opcjonalnie) albo zwykły telefon i SMS. Czat bez wymiany numerów, także głosem.</p></div><div class="tile rv l" style="--d:0.16s"><div class="ic" aria-hidden="true">🏪</div><h3>Wizytówka salonu</h3><p>Opis, adres, mapa, godziny, cennik i zdjęcia w jednym miejscu.</p></div><div class="tile rv r" style="--d:0.24s"><div class="ic" aria-hidden="true">📊</div><h3>Statystyki</h3><p>Zobacz, ile osób oglądało Twoje terminy i kliknęło „Zadzwoń”.</p></div></div></section>
+<section><h2 class="t rv">Dla kogo</h2><p class="sub rv">Dla salonów i gabinetów w Radomsku i okolicach (np. Gomunice, Kamieńsk, Dobryszyce).</p>
+<div class="rail" aria-hidden="true"><div><span class="chip">Fryzjerzy</span><span class="chip">Barberzy</span><span class="chip">Kosmetyczki</span><span class="chip">Stylistki paznokci</span><span class="chip">Brwi i rzęsy</span><span class="chip">Gabinety masażu</span><span class="chip">Gabinety stomatologiczne</span><span class="chip">Fryzjerzy</span><span class="chip">Barberzy</span><span class="chip">Kosmetyczki</span><span class="chip">Stylistki paznokci</span><span class="chip">Brwi i rzęsy</span><span class="chip">Gabinety masażu</span><span class="chip">Gabinety stomatologiczne</span></div></div>
+<p class="sr" style="position:absolute;left:-9999px">Fryzjerzy i barberzy, kosmetyczki, stylistki paznokci, brwi i rzęs, gabinety masażu oraz gabinety stomatologiczne.</p>
+<ul class="more"><li><a href="/fryzjer-radomsko/">Strona dla klientów: fryzjer</a></li><li><a href="/kosmetyczka-radomsko/">Strona dla klientów: kosmetyczka</a></li><li><a href="/gabinety-radomsko/">Strona dla klientów: masaż i stomatolog</a></li></ul></section>
+<section id="jak"><h2 class="t rv">Jak zacząć w 3 krokach</h2><p class="sub rv">Pierwszy termin możesz mieć w aplikacji jeszcze dziś.</p>
+<ol class="steps" id="steps"><li class="rv r"><b>Załóż konto salonu</b><span>Wystarczy login, hasło i nazwa salonu, bez e-maila.</span></li><li class="rv r" style="--d:.1s"><b>Uzupełnij profil</b><span>Adres, telefon, godziny otwarcia. Zatwierdzamy profil zwykle w ciągu jednego dnia, po krótkim telefonie kontrolnym.</span></li><li class="rv r" style="--d:.2s"><b>Dodaj pierwszy wolny termin</b><span>Albo zaznacz „Przyjmuję od ręki”. Możesz też wydrukować własną etykietę z kodem QR.</span></li></ol></section>
+<section><h2 class="t rv">Masz wątpliwości? To normalne</h2><p class="sub rv">Najczęstsze obawy fryzjerów i właścicieli salonów.</p>
+<div class="dbl"><div class="q rv l"><b>Mam już Booksy albo zapisy telefoniczne.</b><span>Aplikacja nie zastępuje grafiku. Działa obok innych systemów i służy do zapełniania okienek last minute.</span></div>
+<div class="q rv" style="--d:.1s"><b>Klienci przejdą do konkurencji?</b><span>Włącz tryb „Tylko dla moich klientów”. Twoje terminy zobaczą tylko klienci z Twojego kodu QR.</span></div>
+<div class="q rv r" style="--d:.2s"><b>A płatności?</b><span>Klient płaci w salonie, tak jak zawsze. Aplikacja nie pośredniczy w pieniądzach.</span></div></div></section>
 <section id="faq">
-<h2>Najczęstsze pytania</h2>
+<h2 class="t rv">Najczęstsze pytania</h2>
 <details><summary>Ile kosztuje korzystanie z aplikacji?</summary><p>Nic. Aplikacja jest bezpłatna dla salonu i dla klienta. Nie ma prowizji od wizyt, abonamentu, umów ani reklam. Możesz przestać korzystać w każdej chwili.</p></details>
 <details><summary>Czy to nie zajmie mi dużo czasu?</summary><p>Dodanie terminu to około 30 sekund. Możesz też tylko zaznaczyć „Przyjmuję od ręki”, jeśli zwykle masz wolne miejsca i nie chcesz wpisywać terminów.</p></details>
 <details><summary>Czy klienci przejdą do konkurencji?</summary><p>Możesz włączyć tryb „Tylko dla moich klientów”. Wtedy Twoje terminy widzą wyłącznie klienci, którzy zeskanowali Twój kod QR.</p></details>
@@ -116,6 +162,8 @@ footer p{margin:0 0 8px}
 <details><summary>Czy moje dane i dane klientów są bezpieczne?</summary><p>Aplikacja zbiera minimum danych: klienci używają pseudonimów, nie zbieramy ich telefonu ani e-maila. Konta salonów zatwierdzamy po telefonie kontrolnym, a logowanie chroni Cloudflare Turnstile. Konto i dane możesz usunąć w każdej chwili.</p></details>
 <details><summary>Ilu klientów mogę się spodziewać?</summary><p>Nie obiecujemy konkretnych liczb. Aplikacja dopiero startuje w Radomsku. Im więcej salonów, tym więcej klientów zagląda, a pierwsze salony zyskują najwięcej widoczności.</p></details>
 </section>
+<div class="cta rv"><h2>Pierwsze salony zyskują najwięcej widoczności</h2><p>Aplikacja dopiero startuje w Radomsku. Załóż konto teraz, a Twoje terminy będą na miejscu, gdy zaczną przybywać klienci.</p><a class="btn y" href="/#add">Załóż konto salonu</a>
+<p style="margin:18px 0 0;font-size:14px">Wolisz pomoc? Założymy konto razem z Tobą w salonie. Napisz: <a href="mailto:kontakt@radomskolastminute.pl">kontakt@radomskolastminute.pl</a></p></div>
 </div></main>
 <footer><div class="wrap">
 <p><b>Last Minute Radomsko</b> – darmowa aplikacja z wolnymi terminami salonów i gabinetów z Radomska i okolic.</p>
@@ -123,5 +171,14 @@ footer p{margin:0 0 8px}
 <p><a href="/">Aplikacja</a> · <a href="/fryzjer-radomsko/">Fryzjer</a> · <a href="/kosmetyczka-radomsko/">Kosmetyczka</a> · <a href="/gabinety-radomsko/">Masaż i stomatolog</a> · <a href="/dla-salonow/">Dla salonów i gabinetów</a></p>
 <p><a href="https://www.facebook.com/Radomskolastminute">Facebook</a> · <a href="https://www.instagram.com/last_minute_radomsko/">Instagram</a></p>
 </div></footer>
+
+<script>
+(function(){var r=document.querySelectorAll('.rv');if(!('IntersectionObserver'in window)){r.forEach(function(e){e.classList.add('in')});return}
+var o=new IntersectionObserver(function(a){a.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');o.unobserve(e);var b=e.querySelector('[data-n]');if(b)cnt(b)})},{threshold:.15});r.forEach(function(e){o.observe(e)});
+function cnt(b){var n=+b.dataset.n,s=b.dataset.s||'',t0=null;if(!n||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function f(t){t0=t0||t;var p=Math.min((t-t0)/1100,1);b.textContent=Math.round(n*p)+s;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+var st=document.getElementById('steps');function sc(){var q=st.getBoundingClientRect(),h=innerHeight;st.style.setProperty('--p',Math.max(0,Math.min(1,(h*.7-q.top)/q.height)))}
+addEventListener('scroll',sc,{passive:true});sc()})();
+</script>
 </body>
 </html>
