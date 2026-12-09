@@ -8,7 +8,7 @@
   "en": "Last Minute Radomsko: free slots – beauty & health"
  },
  "desc": {
-  "pl": "Wolne terminy last minute: fryzjer, uroda i zdrowie w Radomsku i okolicach.",
+  "pl": "Wolne terminy last minute w Radomsku i okolicach: fryzjer, barber, kosmetyczka, paznokcie, masaż, stomatolog. Zadzwoń do salonu i płać na miejscu.",
   "en": "Last-minute free appointments for hair, beauty and health in Radomsko and the surrounding area."
  },
  "brand": {
