@@ -65,6 +65,8 @@
  }
 };
   var EN={
+    "Jeśli w menu nie ma tej opcji (np. strona otworzyła się z kodu QR), dotknij <b>Otwórz w Chrome</b> i spróbuj tam.":"If the menu doesn't have this option (e.g. the page opened from a QR code), tap <b>Open in Chrome</b> and try there.",
+    "Otwórz w Chrome":"Open in Chrome",
     "Przypomnienie i kalendarz":"Reminders and calendar",
     "Gdy salon potwierdzi Twoją rezerwację, możesz dostać przypomnienie o wizycie na telefon. W „Moje rezerwacje” wybierz: Wyłączone, Raz (rano w dniu wizyty, a przy wizytach przed 11:00 – wieczorem dzień wcześniej) albo Dwa razy (wieczorem dzień przed i około 2 godziny przed wizytą). Przypomnienia działają po włączeniu powiadomień o rezerwacjach (na iPhonie – w aplikacji dodanej do ekranu głównego). Przy potwierdzonej wizycie jest też przycisk „Dodaj do kalendarza”: wybierz „Kalendarz Google” albo „Apple / Outlook”. Wizyta zapisze się z adresem i telefonem salonu.":"When the salon confirms your booking, you can get a visit reminder on your phone. In “My bookings” choose: Off, Once (in the morning on the day of the visit, or the evening before for visits before 11:00) or Twice (the evening before and about 2 hours before the visit). Reminders work once booking notifications are on (on iPhone – in the app added to the home screen). A confirmed visit also has an “Add to calendar” button: choose “Google Calendar” or “Apple / Outlook”. The visit is saved with the salon's address and phone number.",
     "Nie jesteś zalogowany.":"You are not logged in.",
@@ -3871,13 +3873,22 @@
     refreshAddHome();
     var el=document.getElementById("addhome");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start",behavior:"smooth"});
   }
+  function chromeIntent(){
+    var h=location.host||"radomskolastminute.pl";
+    return "intent://"+h+"/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://"+h+"/")+";end";
+  }
   function installCardHtml(){
     var ios=isIOS(),canGo=!ios&&!!deferredInstall;
     var txt=ios?tr("W Safari stuknij <b>Udostępnij</b>, potem <b>Do ekranu początkowego</b>.")
       :canGo?tr("Znajdziesz ją potem jednym stuknięciem.")
       :tr("W menu przeglądarki wybierz <b>Dodaj do ekranu głównego</b> lub <b>Zainstaluj aplikację</b>.");
+    /* Android bez okna instalacji: strona mogła się otworzyć z kodu QR w uproszczonym oknie (np. aparat, Google Lens),
+     * gdzie menu nie ma tej opcji – przycisk otwiera ją w pełnej przeglądarce Chrome (zapamiętany salon zostaje) */
+    var andr=!ios&&!canGo&&/Android/i.test(navigator.userAgent||"");
+    if(andr)txt+=' '+tr("Jeśli w menu nie ma tej opcji (np. strona otworzyła się z kodu QR), dotknij <b>Otwórz w Chrome</b> i spróbuj tam.");
     return '<div class="installcard" role="region" aria-label="'+tr("Dodaj do ekranu głównego")+'"><b>'+tr("Dodaj aplikację do ekranu głównego")+'</b><p>'+txt+'</p>'+
-      '<div class="btn-row">'+(canGo?'<button class="btn sm" type="button" id="instGo">'+tr("Dodaj do ekranu")+'</button>':'')+'<button class="btn ghost sm" type="button" id="instNo">'+(installForced?tr("Zamknij"):tr("Nie teraz"))+'</button></div></div>';
+      '<div class="btn-row">'+(canGo?'<button class="btn sm" type="button" id="instGo">'+tr("Dodaj do ekranu")+'</button>':'')+
+      (andr?'<a class="btn sm" href="'+esc(chromeIntent())+'">'+tr("Otwórz w Chrome")+'</a>':'')+'<button class="btn ghost sm" type="button" id="instNo">'+(installForced?tr("Zamknij"):tr("Nie teraz"))+'</button></div></div>';
   }
   /* stały przycisk na pierwszej stronie, a zachęta pokazuje się tuż pod nim (ukryte, gdy aplikacja jest już otwarta z ekranu głównego) */
   function addHomeHtml(){
