@@ -67,7 +67,7 @@
   var EN={
     "Nie jesteś zalogowany.":"You are not logged in.",
     "Dodaj do kalendarza":"Add to calendar",
-    "Kalendarz Apple / Outlook":"Apple / Outlook calendar",
+    "Apple / Outlook":"Apple / Outlook",
     "Kalendarz Google":"Google Calendar",
     "Wizyta zarezerwowana w aplikacji Last Minute Radomsko.":"Visit booked in the Last Minute Radomsko app.",
     "Telefon do salonu: {0}":"Salon phone: {0}",
@@ -1636,16 +1636,25 @@
     var fut=slotStartMs(b)>Date.now(),canC=fut&&(b.status==="pending"||b.status==="confirmed");
     return '<div class="card pad bkc'+(canC?'':' dim')+'"><div class="bkh"><b>'+esc(b.salon_name)+'</b>'+bkPill(b)+'</div><div>'+esc(bkWhen(b))+(b.service?' · '+esc(svcName(b.service)):'')+(b.dur?' <span class="meta">'+b.dur+' min</span>':'')+'</div>'+
       (b.status==="pending"&&fut?'<div class="meta">'+tr("Salon odpowie najpóźniej o {0}.",[hhmm(b.expires_at)])+'</div>':'')+
-      (canC||b.salon_phone||chatBtn(b)?'<div class="btn-row" style="margin-top:8px">'+chatBtn(b)+(b.salon_phone&&fut?'<a class="btn ghost sm" href="'+esc(telHref(b.salon_phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń do salonu")+'</a>':'')+(canC?'<button class="btn ghost sm" type="button" data-bkcancel="'+esc(b.id)+'">'+tr("Odwołaj")+'</button>':'')+'</div>':'')+bkCalHtml(b,fut)+'</div>';
+      /* kolejność: Wiadomości, Zadzwoń do salonu, Dodaj do kalendarza (zielony), wybór kalendarza; na końcu Odwołaj (czerwony) */
+      (b.salon_phone||chatBtn(b)||bkCalOk(b,fut)?'<div class="btn-row" style="margin-top:8px">'+chatBtn(b)+(b.salon_phone&&fut?'<a class="btn ghost sm" href="'+esc(telHref(b.salon_phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń do salonu")+'</a>':'')+bkCalBtn(b,fut)+'</div>':'')+
+      bkCalHtml(b,fut)+(canC?'<div class="btn-row" style="margin-top:8px"><button class="btn sm bk-red" type="button" data-bkcancel="'+esc(b.id)+'">'+tr("Odwołaj")+'</button></div>':'')+'</div>';
   }
   /* --- „Dodaj do kalendarza” (potwierdzona, przyszła wizyta): plik .ics (iPhone, Outlook, komputer) albo Kalendarz Google --- */
   var calOpen="";
+  function bkCalOk(b,fut){return mode==="client"&&fut&&b.status==="confirmed"}
+  function bkCalBtn(b,fut){return bkCalOk(b,fut)?'<button class="btn sm bk-green" type="button" data-calopen="'+esc(b.id)+'" aria-expanded="'+(calOpen===b.id)+'">'+ic(IC_CAL)+tr("Dodaj do kalendarza")+'</button>':''}
   function bkCalHtml(b,fut){
-    if(mode!=="client"||!fut||b.status!=="confirmed")return "";
-    var h='<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-calopen="'+esc(b.id)+'" aria-expanded="'+(calOpen===b.id)+'">'+ic(IC_CAL)+tr("Dodaj do kalendarza")+'</button></div>';
-    if(calOpen===b.id)h+='<div class="btn-row" style="margin-top:6px"><button class="btn sm" type="button" data-calics="'+esc(b.id)+'">'+tr("Kalendarz Apple / Outlook")+'</button><a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(calGoogle(b))+'">'+tr("Kalendarz Google")+'</a></div>';
-    return h;
+    if(!bkCalOk(b,fut)||calOpen!==b.id)return "";
+    return '<div class="btn-row" style="margin-top:6px"><a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(calGoogle(b))+'">'+tr("Kalendarz Google")+'</a><button class="btn ghost sm" type="button" data-calics="'+esc(b.id)+'">'+tr("Apple / Outlook")+'</button></div>';
   }
+  /* delikatne kolory przycisków w „Moje rezerwacje”: Odwołaj – czerwony, Dodaj do kalendarza – zielony (jasny i ciemny motyw) */
+  (function(){try{var st=document.createElement("style");st.textContent=
+    ".btn.bk-red{background:#fdeeed;color:#b42318;border-color:#f3b8b2}.btn.bk-red:hover{background:#fbdedb;border-color:#b42318}"+
+    ".btn.bk-green{background:#eaf7ef;color:#1d7a3e;border-color:#acdcbc}.btn.bk-green:hover{background:#d9f0e2;border-color:#1d7a3e}"+
+    "[data-theme=dark] .btn.bk-red{background:rgba(240,90,80,.15);color:#ffa39b;border-color:rgba(240,90,80,.45)}"+
+    "[data-theme=dark] .btn.bk-green{background:rgba(70,190,115,.15);color:#8fe3ae;border-color:rgba(70,190,115,.45)}";
+    document.head.appendChild(st)}catch(e){}})();
   function calSalon(b){for(var k in salons){var s=salons[k];if(s&&s.name===b.salon_name)return s}return null}
   function calInfo(b){
     var t0=slotStartMs(b),s=calSalon(b);
