@@ -2370,10 +2370,17 @@
       if(!ms){app.innerHTML='<div class="emptycard"><p>'+tr("Nie znaleziono salonu z tego linku. Mógł zmienić adres albo jeszcze nie został zatwierdzony.")+'</p><div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="mySalonClear">'+tr("Pokaż wszystkie salony")+'</button></div></div>';return}
       if(cview==="help"){app.innerHTML='<p style="margin:4px 2px 10px"><button class="link" type="button" data-cview="find">← '+tr("Wróć do terminów")+'</button></p>'+helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml());return}
       if(cview==="moje"){app.innerHTML='<p style="margin:4px 2px 10px"><button class="link" type="button" data-cview="find">← '+tr("Wróć do terminów")+'</button></p>'+mojeHtml();return}
-      cview="find";app.innerHTML=whoBarHtml()+findHtml();return;
+      cview="find";app.innerHTML=topInstallHtml()+whoBarHtml()+findHtml();return;
     }
     paintHero();
-    app.innerHTML=(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml());
+    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml());
+  }
+  /* przycisk „Dodaj do ekranu głównego” na górze strony klienta (telefon, aplikacja jeszcze nie dodana); po kliknięciu:
+   * Android z gotowym oknem systemowym – od razu okno instalacji, w innym przypadku instrukcja tuż pod przyciskiem */
+  var topInst=false,appInstalled=false;
+  function topInstallHtml(){
+    if(isStandalone()||!isMobile()||appInstalled)return "";
+    return '<div class="topinst" style="margin:0 0 12px"><button class="btn ghost sm" type="button" id="addHomeTop">'+ic('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>')+tr("Dodaj do ekranu głównego")+'</button>'+(topInst?installCardHtml():'')+'</div>';
   }
   /* pasek konta klienta nad zakładkami: zalogowany (pseudonim) albo niezalogowany (przycisk logowania) */
   function whoBarHtml(){
@@ -3849,7 +3856,7 @@
     var el=document.getElementById("addhome");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start",behavior:"smooth"});
   }
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e});
-  window.addEventListener("appinstalled",function(){deferredInstall=null;installOpen=false;refreshAddHome()});
+  window.addEventListener("appinstalled",function(){deferredInstall=null;installOpen=false;appInstalled=true;topInst=false;if(mode==="client")keepFocus(render);else refreshAddHome()});
   function hideInstallCard(){installOpen=false;refreshAddHome()}
   function showInstallCard(force){
     if(isStandalone())return;
@@ -3965,9 +3972,12 @@
     if((b=t.closest("[data-call]"))){trackCall(b.dataset.call);callPending=true}
     if((b=t.closest("[data-sms]"))){trackSms(b.dataset.sms);callPending=true}
     if((b=t.closest("[data-lang]"))){var nl=b.dataset.lang;if(nl!==LANG&&(nl==="pl"||nl==="en"))guardLeave(function(){setLang(nl)});return}
-    if(t.closest("#addHome")){showInstallCard(true);return}
-    if(t.closest("#instNo")){hideInstallCard();return}
-    if(t.closest("#instGo")){var ip=deferredInstall;deferredInstall=null;if(ip){try{ip.prompt()}catch(x){}}installOpen=false;refreshAddHome();return}
+    if(t.closest("#addHomeTop")){
+      if(!isIOS()&&deferredInstall){var tp=deferredInstall;deferredInstall=null;try{tp.prompt()}catch(x){}return}
+      topInst=!topInst;installForced=true;installOpen=false;keepFocus(render);return}
+    if(t.closest("#addHome")){if(topInst){topInst=false;render()}showInstallCard(true);return}
+    if(t.closest("#instNo")){if(topInst){topInst=false;keepFocus(render);return}hideInstallCard();return}
+    if(t.closest("#instGo")){var ip=deferredInstall;deferredInstall=null;if(ip){try{ip.prompt()}catch(x){}}installOpen=false;if(topInst){topInst=false;keepFocus(render);return}refreshAddHome();return}
     if((b=t.closest("[data-aok]"))){setApproved(b.dataset.aok,true);return}
     if((b=t.closest("[data-arej]"))){if(window.confirm(tr("Odrzucić ten salon? Jego profil i terminy zostaną usunięte. Konto logowania usuniesz w Supabase (Authentication → Users).")))rejectSalon(b.dataset.arej);return}
     if((b=t.closest("[data-ahide]"))){var hs=salons[b.dataset.ahide];if(hs){var nv=!hs.hideAllowed;if(window.confirm(nv?tr("Zezwolić temu salonowi na ukrycie się ze wspólnej listy? Zrób to tylko na wyraźną prośbę salonu."):tr("Cofnąć zgodę? Salon od razu wróci na wspólną listę.")))setHideAllowed(b.dataset.ahide,nv)}return}
