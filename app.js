@@ -65,6 +65,15 @@
  }
 };
   var EN={
+    "Przypomnienia o wizycie":"Appointment reminders",
+    "Wyłączone":"Off","Raz":"Once","Dwa razy":"Twice",
+    "Nie wyślemy przypomnień przed wizytą. Powiadomienia o potwierdzeniu i odwołaniu rezerwacji działają jak dotąd.":"We won't send reminders before your visit. Notifications about booking confirmations and cancellations work as before.",
+    "Jedno przypomnienie: rano w dniu wizyty (8:00), a przy wizytach przed 11:00 wieczorem dzień wcześniej (19:00). Przy rezerwacji na ostatnią chwilę: 2 godziny przed wizytą.":"One reminder: in the morning on the day of the visit (8:00), or the evening before (19:00) for visits before 11:00. For last-minute bookings: 2 hours before the visit.",
+    "Dwa przypomnienia: wieczorem dzień przed wizytą (19:00) i około 2 godziny przed wizytą.":"Two reminders: the evening before the visit (19:00) and about 2 hours before it.",
+    "Dotyczy potwierdzonych rezerwacji.":"Applies to confirmed bookings.",
+    "Możesz też wybrać przypomnienia przed wizytą.":"You can also choose reminders before your visit.",
+    "Zapisano ustawienie przypomnień.":"Reminder setting saved.",
+    "Nie udało się zapisać. Spróbuj ponownie.":"Couldn't save. Please try again.",
     "Zatrzymaj film":"Pause video",
     "Odtwórz film":"Play video",
     "Pytanie, problem z aplikacją albo pomysł? Napisz do nas – wystarczy być zalogowanym. Odpowiedź pojawi się w tym samym miejscu.":"A question, a problem with the app or an idea? Write to us – you just need to be logged in. The reply will appear in the same place.",
@@ -1485,7 +1494,7 @@
   /* ---------- REZERWACJE ONLINE ----------
      klient: konto z pseudonimem i hasłem (bez telefonu i e-maila), prośba o rezerwację, "Moje rezerwacje";
      salon: zakładka "Rezerwacje" (włączanie, potwierdzanie, odrzucanie, odwoływanie). */
-  var me={st:"unknown",nick:""},myBk=null,myBkT=0,myBkBusy=false,salBk=null,salBkT=0,salBkBusy=false,salBkErr=false,acPush="unknown";
+  var me={st:"unknown",nick:""},myBk=null,myBkT=0,myBkBusy=false,salBk=null,salBkT=0,salBkBusy=false,salBkErr=false,acPush="unknown",acRem="unknown",acRemBusy=false;
   var bk={open:false,slot:null,step:"",mode:"register",err:"",busy:false};
   var IC_CAL='<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>';
   var NICK_RE=/^[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż._-]{3,20}$/;
@@ -1562,11 +1571,12 @@
     if(st!==acPush){acPush=st;var el=$("acPush");if(el)el.outerHTML=acPushHtml();}
   }
   function acPushHtml(){
-    if(me.st!=="client"||acPush==="unknown"||acPush==="on"||acPush==="unsupported")return '<div id="acPush"></div>';
+    if(me.st==="client"&&acPush==="on")return acRemHtml();
+    if(me.st!=="client"||acPush==="unknown"||acPush==="unsupported")return '<div id="acPush"></div>';
     var msg,btn="";
     if(acPush==="ios")msg=tr("Powiadomienia o rezerwacji na iPhonie działają po dodaniu aplikacji do ekranu głównego (Udostępnij → Do ekranu początkowego). Do tego czasu sprawdzaj status w „Moje rezerwacje”.");
     else if(acPush==="denied")msg=tr("Powiadomienia są zablokowane w ustawieniach przeglądarki – status rezerwacji sprawdzaj w „Moje rezerwacje”.");
-    else{msg='<b>'+tr("Włącz powiadomienia o rezerwacjach.")+'</b> '+tr("Dowiesz się od razu, gdy salon potwierdzi albo odwoła wizytę.");btn='<button class="btn sm" type="button" id="acPushOn">'+ic(IC_BELL)+tr("Włącz")+'</button>'}
+    else{msg='<b>'+tr("Włącz powiadomienia o rezerwacjach.")+'</b> '+tr("Dowiesz się od razu, gdy salon potwierdzi albo odwoła wizytę.")+' '+tr("Możesz też wybrać przypomnienia przed wizytą.");btn='<button class="btn sm" type="button" id="acPushOn">'+ic(IC_BELL)+tr("Włącz")+'</button>'}
     return '<div class="note" id="acPush" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><span>'+msg+'</span>'+(btn?'<span class="btn-row">'+btn+'</span>':'')+'</div>';
   }
   async function acPushOn(){
@@ -1574,6 +1584,34 @@
       acPush="off";await refreshAcPush();toast(tr("Powiadomienia o rezerwacjach włączone."))}
     catch(e){toast(e&&e.code==="denied"?tr("Brak zgody na powiadomienia."):tr("Nie udało się włączyć powiadomień."))}
   }
+  /* przypomnienia o wizycie: klient wybiera wyłączone / raz / dwa razy (zapis w bazie, wysyła je funkcja "powiadomienia-klientow") */
+  function acRemHint(m){
+    var t=m==="off"?tr("Nie wyślemy przypomnień przed wizytą. Powiadomienia o potwierdzeniu i odwołaniu rezerwacji działają jak dotąd."):
+      m==="twice"?tr("Dwa przypomnienia: wieczorem dzień przed wizytą (19:00) i około 2 godziny przed wizytą."):
+      tr("Jedno przypomnienie: rano w dniu wizyty (8:00), a przy wizytach przed 11:00 wieczorem dzień wcześniej (19:00). Przy rezerwacji na ostatnią chwilę: 2 godziny przed wizytą.");
+    return t+(m==="off"?"":" "+tr("Dotyczy potwierdzonych rezerwacji."));
+  }
+  function acRemHtml(){
+    if(acRem==="unknown"){acRemLoad();return '<div id="acPush"></div>'}
+    if(acRem==="na")return '<div id="acPush"></div>';
+    var o=[["off",tr("Wyłączone")],["once",tr("Raz")],["twice",tr("Dwa razy")]];
+    return '<div class="note" id="acPush"><div class="field" style="margin:0"><label class="f" for="acRem">'+tr("Przypomnienia o wizycie")+'</label><select id="acRem">'+
+      o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===acRem?' selected':'')+'>'+x[1]+'</option>'}).join("")+'</select></div>'+
+      '<p class="hint" id="acRemHint" style="margin:8px 0 0">'+acRemHint(acRem)+'</p></div>';
+  }
+  async function acRemLoad(){
+    if(acRemBusy)return;acRemBusy=true;
+    try{var m=await window.FLM_BOOK.remindGet();acRem=(m==="off"||m==="once"||m==="twice")?m:"na"}catch(e){acRem="na"}
+    acRemBusy=false;
+    var el=$("acPush");if(el&&me.st==="client"&&acPush==="on")el.outerHTML=acPushHtml();
+  }
+  async function acRemSet(v){
+    if(v!=="off"&&v!=="once"&&v!=="twice")return;
+    var prev=acRem;
+    try{await window.FLM_BOOK.remindSet(v);acRem=v;var h=$("acRemHint");if(h)h.textContent=acRemHint(v);toast(tr("Zapisano ustawienie przypomnień."))}
+    catch(e){acRem=prev;var sel=$("acRem");if(sel)sel.value=prev;toast(tr("Nie udało się zapisać. Spróbuj ponownie."))}
+  }
+  document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="acRem")acRemSet(t.value)});
   /* --- klient: "Moje rezerwacje" --- */
   function mojeHtml(){
     if(me.st!=="client")return '<div class="emptycard"><p>'+tr("Zaloguj się, żeby zobaczyć swoje rezerwacje.")+'</p><div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="bkLoginOpen">'+tr("Zaloguj się")+'</button></div></div>';
@@ -1730,7 +1768,7 @@
       var tok=await capToken();bz.step(reg?tr("Zakładam konto…"):tr("Loguję…"));
       var u=reg?await window.FLM_BOOK.register(n,p,tok):await window.FLM_BOOK.login(n,p,tok);
       if(reg)devSignupAdd();
-      me={st:"client",nick:u.nick};myBk=null;myBkT=0;acPush="unknown";refreshAcPush();
+      me={st:"client",nick:u.nick};myBk=null;myBkT=0;acPush="unknown",acRem="unknown";refreshAcPush();
       toast(reg?tr("Konto założone. Witaj, {0}!",[u.nick]):tr("Zalogowano jako {0}.",[u.nick]));
       if(bk.slot){bk.step="confirm";bk.err="";paintBk()}else{bkClose();cview="moje"}
       bz.done();render();
@@ -1760,7 +1798,7 @@
   }
   async function clientLogout(){
     try{await window.FLM_AUTH.signOut()}catch(e){}
-    me={st:"none",nick:""};myBk=null;myBkT=0;acPush="unknown";if(ct.open)ctClose();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";
+    me={st:"none",nick:""};myBk=null;myBkT=0;acPush="unknown",acRem="unknown";if(ct.open)ctClose();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";
     if(bk.open){bk.step="auth";bk.err="";paintBk()}
     if(cview==="moje")cview="find";
     toast(tr("Wylogowano."));render();

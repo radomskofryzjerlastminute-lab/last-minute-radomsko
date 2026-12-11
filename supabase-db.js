@@ -344,7 +344,10 @@
     adminReply: async function (uid, body) { var st = await rpc("admin_reply", { p_user: uid, p_body: body }); if (st !== "ok") throw codeErr(st); return true; },
     messages: function (id, after) { return rpc("get_messages", { p_booking: id, p_after: after || 0 }); },
     block: function (id, on) { return rpc("salon_block", { p_booking: id, p_block: !!on }); },
-    savePush: function (sub) { return rpc("save_account_push", { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth }); }
+    savePush: function (sub) { return rpc("save_account_push", { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth }); },
+    /* przypomnienia o wizycie: "off" | "once" | "twice" */
+    remindGet: function () { return rpc("my_reminder_mode"); },
+    remindSet: function (mode) { return rpc("set_reminder_mode", { p_mode: mode }); }
   };
 
   window.FLM_AUTH = {
