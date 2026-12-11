@@ -13,6 +13,7 @@ Salony wpisują wolne okienka w grafiku, a klienci widzą je od razu na telefoni
 - „Zadzwoń” i „SMS” jednym dotknięciem;
 - rezerwacja w aplikacji na pseudonim i hasło, bez telefonu i e-maila;
 - wiadomości do salonu przy rezerwacji;
+- przypomnienie o potwierdzonej wizycie na telefon (wyłączone, raz albo dwa razy) i „Dodaj do kalendarza” (Kalendarz Google albo Apple / Outlook);
 - wiadomość do administratora aplikacji (po zalogowaniu);
 - powiadomienia o nowych terminach (wybrany salon albo rodzaje usług);
 - kod QR salonu: po zeskanowaniu widać tylko ten salon;
