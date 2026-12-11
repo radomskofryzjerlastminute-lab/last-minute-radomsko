@@ -65,6 +65,14 @@
  }
 };
   var EN={
+    "Nie jesteś zalogowany.":"You are not logged in.",
+    "Dodaj do kalendarza":"Add to calendar",
+    "Kalendarz Apple / Outlook":"Apple / Outlook calendar",
+    "Kalendarz Google":"Google Calendar",
+    "Wizyta zarezerwowana w aplikacji Last Minute Radomsko.":"Visit booked in the Last Minute Radomsko app.",
+    "Telefon do salonu: {0}":"Salon phone: {0}",
+    "Odwołanie: aplikacja → Moje rezerwacje":"To cancel: app → My bookings",
+    "Nie udało się przygotować pliku kalendarza.":"Couldn't prepare the calendar file.",
     "Przypomnienia o wizycie":"Appointment reminders",
     "Wyłączone":"Off","Raz":"Once","Dwa razy":"Twice",
     "Nie wyślemy przypomnień przed wizytą. Powiadomienia o potwierdzeniu i odwołaniu rezerwacji działają jak dotąd.":"We won't send reminders before your visit. Notifications about booking confirmations and cancellations work as before.",
@@ -1628,7 +1636,45 @@
     var fut=slotStartMs(b)>Date.now(),canC=fut&&(b.status==="pending"||b.status==="confirmed");
     return '<div class="card pad bkc'+(canC?'':' dim')+'"><div class="bkh"><b>'+esc(b.salon_name)+'</b>'+bkPill(b)+'</div><div>'+esc(bkWhen(b))+(b.service?' · '+esc(svcName(b.service)):'')+(b.dur?' <span class="meta">'+b.dur+' min</span>':'')+'</div>'+
       (b.status==="pending"&&fut?'<div class="meta">'+tr("Salon odpowie najpóźniej o {0}.",[hhmm(b.expires_at)])+'</div>':'')+
-      (canC||b.salon_phone||chatBtn(b)?'<div class="btn-row" style="margin-top:8px">'+chatBtn(b)+(b.salon_phone&&fut?'<a class="btn ghost sm" href="'+esc(telHref(b.salon_phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń do salonu")+'</a>':'')+(canC?'<button class="btn ghost sm" type="button" data-bkcancel="'+esc(b.id)+'">'+tr("Odwołaj")+'</button>':'')+'</div>':'')+'</div>';
+      (canC||b.salon_phone||chatBtn(b)?'<div class="btn-row" style="margin-top:8px">'+chatBtn(b)+(b.salon_phone&&fut?'<a class="btn ghost sm" href="'+esc(telHref(b.salon_phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń do salonu")+'</a>':'')+(canC?'<button class="btn ghost sm" type="button" data-bkcancel="'+esc(b.id)+'">'+tr("Odwołaj")+'</button>':'')+'</div>':'')+bkCalHtml(b,fut)+'</div>';
+  }
+  /* --- „Dodaj do kalendarza” (potwierdzona, przyszła wizyta): plik .ics (iPhone, Outlook, komputer) albo Kalendarz Google --- */
+  var calOpen="";
+  function bkCalHtml(b,fut){
+    if(mode!=="client"||!fut||b.status!=="confirmed")return "";
+    var h='<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-calopen="'+esc(b.id)+'" aria-expanded="'+(calOpen===b.id)+'">'+ic(IC_CAL)+tr("Dodaj do kalendarza")+'</button></div>';
+    if(calOpen===b.id)h+='<div class="btn-row" style="margin-top:6px"><button class="btn sm" type="button" data-calics="'+esc(b.id)+'">'+tr("Kalendarz Apple / Outlook")+'</button><a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(calGoogle(b))+'">'+tr("Kalendarz Google")+'</a></div>';
+    return h;
+  }
+  function calSalon(b){for(var k in salons){var s=salons[k];if(s&&s.name===b.salon_name)return s}return null}
+  function calInfo(b){
+    var t0=slotStartMs(b),s=calSalon(b);
+    return {st:new Date(t0),en:new Date(t0+((+b.dur)||30)*60000),title:b.salon_name+(b.service?" – "+svcName(b.service):""),loc:s&&s.address?String(s.address):"",
+      desc:tr("Wizyta zarezerwowana w aplikacji Last Minute Radomsko.")+(b.salon_phone?"\n"+tr("Telefon do salonu: {0}",[b.salon_phone]):"")+"\n"+tr("Odwołanie: aplikacja → Moje rezerwacje")+"\nhttps://radomskolastminute.pl/#moje"};
+  }
+  function icsUtc(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}
+  function icsEsc(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+  function icsFold(l){var out="",n=0;for(var i=0;i<l.length;i++){var ch=l.charAt(i),c=l.charCodeAt(i),bl=c<128?1:c<2048?2:3;if(c>=0xD800&&c<0xDC00&&i+1<l.length){ch+=l.charAt(++i);bl=4}if(n+bl>74){out+="\r\n ";n=1}out+=ch;n+=bl}return out}
+  function calIcs(b){
+    var c=calInfo(b),L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Last Minute Radomsko//PL","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+      "UID:"+b.id+"@radomskolastminute.pl","DTSTAMP:"+icsUtc(new Date()),"DTSTART:"+icsUtc(c.st),"DTEND:"+icsUtc(c.en),"SUMMARY:"+icsEsc(c.title)];
+    if(c.loc)L.push("LOCATION:"+icsEsc(c.loc));
+    L.push("DESCRIPTION:"+icsEsc(c.desc),"URL:https://radomskolastminute.pl/#moje","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(c.title),"TRIGGER:-PT1H","END:VALARM","END:VEVENT","END:VCALENDAR");
+    return L.map(icsFold).join("\r\n")+"\r\n";
+  }
+  function calGoogle(b){
+    var c=calInfo(b);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(c.title)+"&dates="+icsUtc(c.st)+"/"+icsUtc(c.en)+
+      "&details="+encodeURIComponent(c.desc)+(c.loc?"&location="+encodeURIComponent(c.loc):"")+"&ctz=Europe%2FWarsaw";
+  }
+  function calDl(id){
+    var b=(myBk||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!b)return;
+    try{
+      var ics=calIcs(b),nm="wizyta-"+String(b.date)+"-"+String(b.time).replace(":","")+".ics";
+      /* iPhone/iPad: plik otwierany bezpośrednio pokazuje okno „Dodaj do Kalendarza” */
+      if(isIOS())location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
+      else saveBlob(new Blob([ics],{type:"text/calendar;charset=utf-8"}),nm);
+    }catch(e){toast(tr("Nie udało się przygotować pliku kalendarza."))}
   }
   /* --- okno rezerwacji --- */
   function bkOpen(slotId){
@@ -2314,10 +2360,17 @@
       if(!ms){app.innerHTML='<div class="emptycard"><p>'+tr("Nie znaleziono salonu z tego linku. Mógł zmienić adres albo jeszcze nie został zatwierdzony.")+'</p><div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="mySalonClear">'+tr("Pokaż wszystkie salony")+'</button></div></div>';return}
       if(cview==="help"){app.innerHTML='<p style="margin:4px 2px 10px"><button class="link" type="button" data-cview="find">← '+tr("Wróć do terminów")+'</button></p>'+helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml());return}
       if(cview==="moje"){app.innerHTML='<p style="margin:4px 2px 10px"><button class="link" type="button" data-cview="find">← '+tr("Wróć do terminów")+'</button></p>'+mojeHtml();return}
-      cview="find";app.innerHTML=findHtml();return;
+      cview="find";app.innerHTML=whoBarHtml()+findHtml();return;
     }
     paintHero();
-    app.innerHTML=(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml():''))+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml());
+    app.innerHTML=(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml());
+  }
+  /* pasek konta klienta nad zakładkami: zalogowany (pseudonim) albo niezalogowany (przycisk logowania) */
+  function whoBarHtml(){
+    if(cview==="moje")return "";
+    if(me.st==="client")return '<div class="who whobar"><span>'+tr("Zalogowano jako")+' <b>'+esc(me.nick)+'</b></span><span class="whob"><button class="btn ghost sm" type="button" id="cLogout">'+tr("Wyloguj")+'</button></span></div>';
+    if(me.st==="none")return '<div class="who whobar"><span>'+tr("Nie jesteś zalogowany.")+'</span><span class="whob"><button class="btn ghost sm" type="button" id="bkLoginOpen">'+tr("Zaloguj się")+'</button></span></div>';
+    return "";
   }
   function clientTabs(){
     return '<nav class="tabs ctabs" role="tablist" aria-label="'+tr("Widok klienta")+'">'+
@@ -3932,6 +3985,8 @@
     if(t.closest("#cLogout")){clientLogout();return}
     if(t.closest("#acPushOn")){acPushOn();return}
     if((b=t.closest("[data-bkcancel]"))){bkCancel(b.dataset.bkcancel);return}
+    if((b=t.closest("[data-calopen]"))){calOpen=calOpen===b.dataset.calopen?"":b.dataset.calopen;keepFocus(render);return}
+    if((b=t.closest("[data-calics]"))){calDl(b.dataset.calics);return}
     if(t.closest("#bkToggle")){bkToggle();return}
     if((b=t.closest("[data-bkok]"))){bkDecide(b.dataset.bkok,true);return}
     if((b=t.closest("[data-bkno]"))){bkDecide(b.dataset.bkno,false);return}
