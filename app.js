@@ -1647,7 +1647,7 @@
   function bkCalBtn(b,fut){return bkCalOk(b,fut)?'<button class="btn sm bk-green" type="button" data-calopen="'+esc(b.id)+'" aria-expanded="'+(calOpen===b.id)+'">'+ic(IC_CAL)+tr("Dodaj do kalendarza")+'</button>':''}
   function bkCalHtml(b,fut){
     if(!bkCalOk(b,fut)||calOpen!==b.id)return "";
-    return '<div class="btn-row" style="margin-top:6px"><a class="btn ghost sm"'+(isAndroid()?'':' target="_blank" rel="noopener"')+' href="'+esc(isAndroid()?calAndroid(b):calGoogle(b))+'">'+tr("Kalendarz Google")+'</a><button class="btn ghost sm" type="button" data-calics="'+esc(b.id)+'">'+tr("Apple / Outlook")+'</button></div>';
+    return '<div class="btn-row" style="margin-top:6px"><a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(calGoogle(b))+'">'+tr("Kalendarz Google")+'</a><button class="btn ghost sm" type="button" data-calics="'+esc(b.id)+'">'+tr("Apple / Outlook")+'</button></div>';
   }
   /* delikatne kolory przycisków w „Moje rezerwacje”: Odwołaj – czerwony, Dodaj do kalendarza – zielony (jasny i ciemny motyw) */
   (function(){try{var st=document.createElement("style");st.textContent=
@@ -1676,15 +1676,6 @@
     var c=calInfo(b);
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(c.title)+"&dates="+icsUtc(c.st)+"/"+icsUtc(c.en)+
       "&details="+encodeURIComponent(c.desc)+(c.loc?"&location="+encodeURIComponent(c.loc):"")+"&ctz=Europe%2FWarsaw";
-  }
-  function isAndroid(){return /Android/i.test(navigator.userAgent||"")}
-  /* Android: otwiera aplikację kalendarza (zwykle Kalendarz Google) z gotowym wydarzeniem – działa bez logowania w przeglądarce;
-   * gdy telefon nie ma aplikacji kalendarza, Chrome otworzy stronę Google (S.browser_fallback_url) */
-  function calAndroid(b){
-    var c=calInfo(b),e=encodeURIComponent;
-    return "intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event"+
-      ";S.title="+e(c.title)+";S.description="+e(c.desc)+(c.loc?";S.eventLocation="+e(c.loc):"")+
-      ";l.beginTime="+c.st.getTime()+";l.endTime="+c.en.getTime()+";S.browser_fallback_url="+e(calGoogle(b))+";end";
   }
   function calDl(id){
     var b=(myBk||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!b)return;
