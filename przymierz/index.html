@@ -43,31 +43,48 @@ h1{font:700 clamp(26px,6vw,38px)/1.15 var(--serif);margin:22px 0 6px}
 .btn.o{background:transparent;border:2px solid var(--p2);color:var(--link)}
 .btn.s{padding:9px 16px;font-size:14px}
 .btn[disabled]{opacity:.5;cursor:default}
-.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 12px}
-.tabs button{flex:1;border:0;background:none;color:var(--ink);font:700 15px/1.2 var(--sans);padding:10px;border-radius:999px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--p2);color:#fff}
-.stage{position:relative;background:#1b1030;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;max-height:70vh;margin:0 auto;display:grid;place-items:center}
+#studio{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stage{position:relative;background:#1b1030;aspect-ratio:3/4;max-height:62vh;width:100%;display:grid;place-items:center;overflow:hidden}
 @media (min-width:700px){.stage{aspect-ratio:4/3}}
-.stage canvas{width:100%;height:100%;object-fit:contain;display:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
 .stage.on canvas{display:block}
+.stage.live canvas{object-fit:cover}
 .stage.mirror canvas{transform:scaleX(-1)}
 .start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;color:#EDE6FB}
 .stage.on .start{display:none}
 .start p{margin:0;max-width:34ch;font-size:15px}
-.msg{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(20,10,40,.78);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;text-align:center;display:none}
+.tb{position:absolute;top:0;left:0;right:0;display:none;gap:8px;padding:10px;padding-top:max(10px,env(safe-area-inset-top));z-index:2}
+.stage.on .tb{display:flex}
+.tbsp{flex:1}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,10,40,.55);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.msg{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(20,10,40,.78);color:#fff;border-radius:10px;padding:7px 12px;font-size:13px;text-align:center;display:none;z-index:2}
 .msg.show{display:block}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:12px 0}
-.panel h2{font:700 15px/1.3 var(--sans);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.sw{display:flex;flex-wrap:wrap;gap:10px}
-.sw button{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;position:relative}
-.sw button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
-.sw button.none{background:repeating-linear-gradient(45deg,#fff 0 6px,#e8e1f3 6px 12px)}
-.sw button.none::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;background:#b3122e;transform:rotate(45deg)}
-.sw small{display:block}
-.rng{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:500}
-.rng input{width:110px;accent-color:var(--p2)}
-.cname{font-size:13px;color:var(--muted);margin:6px 0 0;min-height:1.3em}
+.ctrl{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px}
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{flex:1;border:0;background:none;color:var(--ink);font:700 13px/1.2 var(--sans);padding:7px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--p2);color:#fff}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;border:1px solid var(--line);background:none;color:var(--ink);font:700 13px/1.2 var(--sans);padding:6px 4px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed="true"]{border-color:var(--p2);background:var(--p2);color:#fff}
+.chips button .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px;vertical-align:1px;border:1px solid rgba(255,255,255,.7)}
+.sw{display:flex;gap:8px;overflow-x:auto;padding:3px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sw::-webkit-scrollbar{display:none}
+.sw button{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;position:relative}
+.sw button[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 2px var(--p2)}
+.sw button.none{background:repeating-linear-gradient(45deg,#fff 0 5px,#e8e1f3 5px 10px)}
+.sw button.none::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;background:#b3122e;transform:rotate(45deg)}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cname{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rng{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.rng input{width:120px;accent-color:var(--p2)}
+.acts{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.acts::-webkit-scrollbar{display:none}
+.acts .btn{flex:1 1 0;min-width:0;padding:7px 6px;font-size:12.5px;white-space:nowrap}
+/* tryb pełnoekranowy: twarz na całym ekranie, sterowanie na dole */
+body.fs{overflow:hidden}
+body.fs #studio{position:fixed;inset:0;z-index:50;border:0;border-radius:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
+body.fs .stage{flex:1 1 auto;min-height:0;max-height:none;aspect-ratio:auto}
+body.fs .ctrl{flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom));width:100%;max-width:640px;margin:0 auto}
 .cta{background:var(--surface);border:2px solid var(--y);border-radius:var(--r);padding:16px;margin:16px 0}
 .cta h2{font:700 20px/1.25 var(--serif);margin:0 0 6px}
 .cta p{margin:0 0 12px;color:var(--muted)}
@@ -86,11 +103,7 @@ footer a{color:#fff}footer p{margin:0 0 8px}
 <h1>Przymierz makijaż i paznokcie</h1>
 <p class="lead">Sprawdź w kamerze albo na zdjęciu, jak wyglądasz w nowym kolorze. Potem umów się na wolny termin w salonie.</p>
 
-<div class="tabs" role="tablist">
-  <button role="tab" id="tMake" aria-selected="true">💄 Makijaż</button>
-  <button role="tab" id="tNail" aria-selected="false">💅 Paznokcie</button>
-</div>
-
+<div id="studio">
 <div class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div class="start" id="start">
@@ -98,27 +111,36 @@ footer a{color:#fff}footer p{margin:0 0 8px}
     <button class="btn y" id="bCam">📷 Włącz kamerę</button>
     <button class="btn o" id="bPhoto" style="color:#fff;border-color:rgba(255,255,255,.6)">🖼️ Wybierz zdjęcie</button>
   </div>
+  <div class="tb" id="tb">
+    <button class="ib" id="bClose" aria-label="Zamknij przymierzalnię">✕</button>
+    <span class="tbsp"></span>
+    <button class="ib" id="bFlip" aria-label="Zmień kamerę">🔄</button>
+    <button class="ib" id="bPhoto2" aria-label="Wybierz zdjęcie">🖼️</button>
+  </div>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
 <input type="file" id="file" accept="image/*" class="hide">
-<div class="bar hide" id="bar">
-  <button class="btn o s" id="bFlip" title="Zmień kamerę">🔄 Zmień kamerę</button>
-  <button class="btn o s" id="bShot">📸 Zrób zdjęcie</button>
-  <button class="btn o s hide" id="bLive">📷 Wróć do kamery</button>
-  <button class="btn o s" id="bPhoto2">🖼️ Inne zdjęcie</button>
-  <button class="btn o s" id="bCmp">👀 Przytrzymaj: bez</button>
-  <button class="btn o s" id="bSave">💾 Zapisz</button>
+<div class="ctrl">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tMake" aria-selected="true">💄 Makijaż</button>
+    <button role="tab" id="tNail" aria-selected="false">💅 Paznokcie</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="sw" id="sw"></div>
+  <div class="row2">
+    <span class="cname" id="cname"></span>
+    <label class="rng"><span id="amtLbl">mocniej</span><input type="range" id="amt" min="10" max="100" value="60"></label>
+  </div>
+  <div class="acts hide" id="acts">
+    <button class="btn o s" id="bShot">📸 Zdjęcie</button>
+    <button class="btn o s hide" id="bLive">📷 Kamera</button>
+    <button class="btn o s" id="bCmp">👀 Bez</button>
+    <button class="btn o s" id="bSave">💾 Zapisz</button>
+    <a class="btn y s" href="/#uroda">Terminy</a>
+  </div>
 </div>
-
-<div id="pMake">
-  <div class="panel"><h2>Szminka <span class="rng">mocniej<input type="range" id="aLip" min="10" max="100" value="60"></span></h2><div class="sw" id="sLip"></div><p class="cname" id="nLip"></p></div>
-  <div class="panel"><h2>Cienie <span class="rng">mocniej<input type="range" id="aEye" min="10" max="100" value="50"></span></h2><div class="sw" id="sEye"></div><p class="cname" id="nEye"></p></div>
-  <div class="panel"><h2>Róż <span class="rng">mocniej<input type="range" id="aBlush" min="10" max="100" value="45"></span></h2><div class="sw" id="sBlush"></div><p class="cname" id="nBlush"></p></div>
 </div>
-<div id="pNail" class="hide">
-  <div class="panel"><h2>Lakier <span class="rng">krycie<input type="range" id="aNail" min="30" max="100" value="90"></span></h2><div class="sw" id="sNail"></div><p class="cname" id="nNail"></p></div>
-  <p class="note">Pokaż kamerze wierzch dłoni z rozłożonymi palcami, w dobrym świetle.</p>
-</div>
+<p class="note" id="nailNote" style="margin-top:10px">Przy paznokciach pokaż kamerze wierzch dłoni z rozłożonymi palcami, w dobrym świetle.</p>
 
 <div class="cta"><h2>Podoba Ci się?</h2><p>Kosmetyczki i stylistki paznokci z Radomska wpisują wolne terminy na dziś i jutro. Zadzwoń i umów się, płacisz w salonie.</p><a class="btn y" href="/#uroda">Zobacz wolne terminy: Uroda</a></div>
 
@@ -152,30 +174,48 @@ var mode="make",vision=null,faceLm=null,handLm=null,video=null,stream=null,facin
 function msg(t){msgEl.textContent=t||"";msgEl.classList.toggle("show",!!t)}
 function hexA(h,a){var n=parseInt(h.slice(1),16);return "rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a+")"}
 
-/* próbki kolorów */
-function swatches(k){
-  var box=$("s"+k[0].toUpperCase()+k.slice(1)),list=COL[k],h="";
+/* sterowanie: jedna linia kategorii, jedna linia kolorów, suwak */
+var amt={lip:60,eye:50,blush:45,nail:90};
+var CATS={make:[["lip","Szminka"],["eye","Cienie"],["blush","Róż"]],nail:[["nail","Lakier"]]};
+var cat="lip";
+function A(k){return amt[k]/100}
+function chips(){
+  $("chips").innerHTML=CATS[mode].map(function(c){var k=c[0],dot=sel[k]>=0?'<span class="dot" style="background:'+COL[k][sel[k]][1]+'"></span>':'';
+    return '<button data-k="'+k+'" aria-pressed="'+(cat===k)+'">'+c[1]+dot+'</button>'}).join("");
+  $("chips").classList.toggle("hide",mode==="nail");
+}
+function swatches(){
+  var k=cat,list=COL[k],h="";
   if(k!=="nail")h+='<button class="none" data-i="-1" aria-label="Bez" aria-pressed="'+(sel[k]<0)+'"></button>';
   list.forEach(function(c,i){h+='<button data-i="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(sel[k]===i)+'"></button>'});
-  box.innerHTML=h;
-  $("n"+k[0].toUpperCase()+k.slice(1)).textContent=sel[k]<0?"Bez":list[sel[k]][0];
-  box.onclick=function(e){var b=e.target.closest("button");if(!b)return;sel[k]=+b.dataset.i;swatches(k);redraw()};
+  $("sw").innerHTML=h;
+  $("cname").textContent=(k==="nail"?"Lakier: ":"")+(sel[k]<0?"bez":list[sel[k]][0]);
+  $("amt").min=k==="nail"?30:10;$("amt").value=amt[k];$("amtLbl").textContent=k==="nail"?"krycie":"mocniej";
+  var on=$("sw").querySelector('[aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"nearest"});
 }
-["lip","eye","blush","nail"].forEach(swatches);
-["aLip","aEye","aBlush","aNail"].forEach(function(id){$(id).addEventListener("input",redraw)});
+function ui(){chips();swatches()}
+$("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;cat=b.dataset.k;ui()};
+$("sw").onclick=function(e){var b=e.target.closest("button");if(!b)return;sel[cat]=+b.dataset.i;ui();redraw()};
+$("amt").addEventListener("input",function(){amt[cat]=+this.value;redraw()});
 
 /* zakładki */
 function setMode(m){
-  mode=m;$("tMake").setAttribute("aria-selected",m==="make");$("tNail").setAttribute("aria-selected",m==="nail");
-  $("pMake").classList.toggle("hide",m!=="make");$("pNail").classList.toggle("hide",m!=="nail");
+  mode=m;cat=m==="make"?"lip":"nail";
+  $("tMake").setAttribute("aria-selected",m==="make");$("tNail").setAttribute("aria-selected",m==="nail");
   $("startTxt").textContent=m==="make"?"Włącz kamerę przednią albo wybierz zdjęcie twarzy na wprost, w dobrym świetle.":"Włącz kamerę albo wybierz zdjęcie dłoni: wierzch dłoni, palce rozłożone, dobre światło.";
-  lastLm=null;prev=null;
-  if(live||photo){ensureModel().then(function(){if(photo)detectPhoto();}).catch(fail)}
-  if(!live&&m==="nail"&&!stream)facing="environment";
-  if(!live&&m==="make"&&!stream)facing="user";
+  ui();lastLm=null;prev=null;
+  if(live||photo){ensureModel().then(function(){if(mode===m&&photo)detectPhoto();else if(mode!==m)ensureModel()}).catch(fail)}
+  if(!live&&!stream)facing=m==="nail"?"environment":"user";
 }
 $("tMake").onclick=function(){setMode("make")};
 $("tNail").onclick=function(){setMode("nail")};
+ui();
+
+/* pełny ekran */
+function enterFs(){document.body.classList.add("fs");$("acts").classList.remove("hide");try{window.scrollTo(0,0)}catch(e){}}
+function exitFs(){stopCam();photo=null;lastLm=null;document.body.classList.remove("fs");stage.classList.remove("on","live","mirror");$("acts").classList.add("hide");msg("")}
+$("bClose").onclick=exitFs;
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("fs"))exitFs()});
 
 /* ładowanie MediaPipe dopiero po kliknięciu */
 async function ensureVision(){
@@ -215,8 +255,8 @@ async function startCam(){
   if(!video){video=document.createElement("video");video.playsInline=true;video.muted=true}
   video.srcObject=stream;await video.play();
   photo=null;live=true;lastLm=null;
-  stage.classList.add("on");stage.classList.toggle("mirror",facing==="user");
-  $("bar").classList.remove("hide");$("bLive").classList.add("hide");$("bShot").classList.remove("hide");$("bFlip").classList.remove("hide");
+  stage.classList.add("on","live");stage.classList.toggle("mirror",facing==="user");enterFs();
+  $("bLive").classList.add("hide");$("bShot").classList.remove("hide");$("bFlip").classList.remove("hide");
   cancelAnimationFrame(raf);loop();
   try{await ensureModel()}catch(e){fail(e)}
 }
@@ -254,8 +294,8 @@ $("file").addEventListener("change",function(){
     var max=1400,s=Math.min(1,max/Math.max(img.width,img.height));
     var c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     photo=c;cv.width=layer.width=c.width;cv.height=layer.height=c.height;
-    stage.classList.add("on");stage.classList.remove("mirror");
-    $("bar").classList.remove("hide");$("bShot").classList.add("hide");$("bFlip").classList.add("hide");$("bLive").classList.remove("hide");
+    stage.classList.add("on");stage.classList.remove("mirror","live");enterFs();
+    $("bShot").classList.add("hide");$("bFlip").classList.add("hide");$("bLive").classList.remove("hide");
     draw(photo);URL.revokeObjectURL(img.src);
     ensureModel().then(detectPhoto).catch(fail);
   };img.src=URL.createObjectURL(f);
@@ -292,7 +332,7 @@ function drawFace(lm,W,H){
   var fw=Math.hypot((lm[234].x-lm[454].x)*W,(lm[234].y-lm[454].y)*H);
   /* cienie */
   if(sel.eye>=0){
-    var a=$("aEye").value/100,col=COL.eye[sel.eye][1];
+    var a=A("eye"),col=COL.eye[sel.eye][1];
     lctx.clearRect(0,0,W,H);lctx.fillStyle=col;lctx.beginPath();
     EYES.forEach(function(e){
       var lid=e.lid.map(function(i){return P(lm,i,W,H)});
@@ -308,7 +348,7 @@ function drawFace(lm,W,H){
   }
   /* róż */
   if(sel.blush>=0){
-    var ab=$("aBlush").value/100,cb=COL.blush[sel.blush][1];
+    var ab=A("blush"),cb=COL.blush[sel.blush][1];
     lctx.clearRect(0,0,W,H);
     [[50,123],[280,352]].forEach(function(pr){
       var p=P(lm,pr[0],W,H),q=P(lm,pr[1],W,H),c=[(p[0]*2+q[0])/3,(p[1]*2+q[1])/3],r=fw*.13;
@@ -319,7 +359,7 @@ function drawFace(lm,W,H){
   }
   /* szminka */
   if(sel.lip>=0){
-    var al=$("aLip").value/100,cl=COL.lip[sel.lip][1];
+    var al=A("lip"),cl=COL.lip[sel.lip][1];
     lctx.clearRect(0,0,W,H);lctx.fillStyle=cl;lctx.beginPath();
     poly(lctx,LIP_O.map(function(i){return P(lm,i,W,H)}));
     poly(lctx,LIP_I.map(function(i){return P(lm,i,W,H)}).reverse());
@@ -334,7 +374,7 @@ function drawFace(lm,W,H){
 /* palce: [staw przed paznokciem, czubek, szerokość względem wskazującego] */
 var FING=[[3,4,1.05],[7,8,.92],[11,12,.95],[15,16,.88],[19,20,.74]];
 function drawNails(h,W,H){
-  var ao=$("aNail").value/100,col=COL.nail[sel.nail][1];
+  var ao=A("nail"),col=COL.nail[sel.nail][1];
   var kw=Math.hypot((h[5].x-h[9].x)*W,(h[5].y-h[9].y)*H);
   lctx.clearRect(0,0,W,H);
   FING.forEach(function(f){
@@ -364,7 +404,7 @@ $("bShot").onclick=function(){
   var c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;var g=c.getContext("2d");
   if(facing==="user"){g.translate(c.width,0);g.scale(-1,1)}
   g.drawImage(video,0,0);var keep=lastLm;stopCam();
-  photo=c;stage.classList.remove("mirror");
+  photo=c;stage.classList.remove("mirror","live");
   $("bShot").classList.add("hide");$("bFlip").classList.add("hide");$("bLive").classList.remove("hide");
   detectPhoto();if(!lastLm||!lastLm.length){lastLm=keep;draw(photo)}
 };
@@ -378,7 +418,7 @@ $("bSave").onclick=function(){
   if(live&&facing==="user"){out=document.createElement("canvas");out.width=cv.width;out.height=cv.height;var g=out.getContext("2d");g.translate(out.width,0);g.scale(-1,1);g.drawImage(cv,0,0)}
   out.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="przymiarka-last-minute.jpg";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)},"image/jpeg",.9);
 };
-document.addEventListener("visibilitychange",function(){if(document.hidden&&live)stopCam()});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&live)exitFs()});
 if(location.hash==="#paznokcie")setMode("nail");
 </script>
 </body>
