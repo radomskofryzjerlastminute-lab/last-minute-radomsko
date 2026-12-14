@@ -464,6 +464,8 @@
  "Radomsko i okolice": "Radomsko and nearby",
  "brak terminów": "no slots",
  "Wszystkie usługi": "All services",
+ "Przymierz makijaż i paznokcie": "Try on make-up and nails",
+ "Sprawdź kolor szminki i lakieru w kamerze telefonu": "Check lipstick and nail polish colours in your phone camera",
  "wolne terminy": "free slots",
  "Strzyżenie, koloryzacja, upięcia. Zadzwoń do salonu i płać na miejscu.": "Haircuts, colouring, styling. Call the salon and pay on site.",
  "Strzyżenie męskie i broda. Zadzwoń do barbera i płać na miejscu.": "Men's haircuts and beard. Call the barber and pay on site.",
@@ -1421,6 +1423,10 @@
     var ak=bk||(wait?"wait":"ogolne");
     if(ak!==artKey){artKey=ak;window.FLM_HERO=ak;if(window.FLM_STYLE&&window.FLM_STYLE.refresh)window.FLM_STYLE.refresh()}
   }
+  /* karta przymierzalni makijażu i paznokci (osobna strona /przymierz/) */
+  function tryonHtml(){
+    return '<a class="tryon" href="przymierz/"><span class="tryic" aria-hidden="true">💄💅</span><span class="tryt"><b>'+esc(tr("Przymierz makijaż i paznokcie"))+'</b><small>'+esc(tr("Sprawdź kolor szminki i lakieru w kamerze telefonu"))+'</small></span><span class="tryarr" aria-hidden="true">→</span></a>';
+  }
   /* kafelki branż na stronie głównej */
   function branchTilesHtml(){
     var cnt={};GROUPS.forEach(function(g){cnt[g.k]=0});
@@ -2377,7 +2383,7 @@
       cview="find";app.innerHTML=topInstallHtml()+whoBarHtml()+findHtml();return;
     }
     paintHero();
-    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml());
+    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>'+(branch==="uroda"&&(cview==="find"||cview==="all")?tryonHtml():''):(cview!=="help"?branchTilesHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml());
   }
   /* przycisk „Dodaj do ekranu głównego” na górze strony klienta (telefon, aplikacja jeszcze nie dodana); po kliknięciu:
    * Android z gotowym oknem systemowym – od razu okno instalacji, w innym przypadku instrukcja tuż pod przyciskiem */
