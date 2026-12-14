@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Przymierz makijaż i paznokcie | Last Minute Radomsko</title>
-<meta name="description" content="Sprawdź w kamerze telefonu kolor szminki, cieni, różu i lakieru do paznokci. Obraz zostaje na Twoim telefonie. Potem znajdź wolny termin w salonie w Radomsku.">
+<title>Przymierz makijaż, paznokcie, kolor włosów i brodę | Last Minute Radomsko</title>
+<meta name="description" content="Sprawdź w kamerze telefonu kolor szminki, cieni, różu, lakieru do paznokci, kolor włosów i brodę. Obraz zostaje na Twoim telefonie. Potem znajdź wolny termin w salonie w Radomsku.">
 <link rel="canonical" href="https://radomskolastminute.pl/przymierz/">
 <meta name="theme-color" content="#2E0F52">
 <meta property="og:type" content="website">
@@ -61,7 +61,7 @@ h1{font:700 clamp(26px,6vw,38px)/1.15 var(--serif);margin:22px 0 6px}
 .msg.show{display:block}
 .ctrl{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px}
 .tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
-.tabs button{flex:1;border:0;background:none;color:var(--ink);font:700 13px/1.2 var(--sans);padding:7px;border-radius:999px;cursor:pointer}
+.tabs button{flex:1;border:0;background:none;color:var(--ink);font:700 12.5px/1.2 var(--sans);padding:7px 3px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected="true"]{background:var(--p2);color:#fff}
 .chips{display:flex;gap:6px}
 .chips button{flex:1;border:1px solid var(--line);background:none;color:var(--ink);font:700 13px/1.2 var(--sans);padding:6px 4px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -71,6 +71,8 @@ h1{font:700 clamp(26px,6vw,38px)/1.15 var(--serif);margin:22px 0 6px}
 .sw::-webkit-scrollbar{display:none}
 .sw button{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;position:relative}
 .sw button[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 2px var(--p2)}
+.sw button.pill{width:auto;padding:0 12px;border-radius:999px;background:var(--bg);color:var(--ink);font:700 12.5px/1 var(--sans);white-space:nowrap}
+.sw button.pill[aria-pressed="true"]{background:var(--p2);color:#fff}
 .sw button.none{background:repeating-linear-gradient(45deg,#fff 0 5px,#e8e1f3 5px 10px)}
 .sw button.none::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;background:#b3122e;transform:rotate(45deg)}
 .row2{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -100,7 +102,7 @@ footer a{color:#fff}footer p{margin:0 0 8px}
 <a class="btn y s" href="/#uroda">Wolne terminy: Uroda</a>
 </div></header>
 <main class="wrap">
-<h1>Przymierz makijaż i paznokcie</h1>
+<h1>Przymierz makijaż, paznokcie, włosy i brodę</h1>
 <p class="lead">Sprawdź w kamerze albo na zdjęciu, jak wyglądasz w nowym kolorze. Potem umów się na wolny termin w salonie.</p>
 
 <div id="studio">
@@ -125,6 +127,7 @@ footer a{color:#fff}footer p{margin:0 0 8px}
   <div class="tabs" role="tablist">
     <button role="tab" id="tMake" aria-selected="true">💄 Makijaż</button>
     <button role="tab" id="tNail" aria-selected="false">💅 Paznokcie</button>
+    <button role="tab" id="tHair" aria-selected="false">💇 Włosy i broda</button>
   </div>
   <div class="chips" id="chips"></div>
   <div class="sw" id="sw"></div>
@@ -137,15 +140,15 @@ footer a{color:#fff}footer p{margin:0 0 8px}
     <button class="btn o s hide" id="bLive">📷 Kamera</button>
     <button class="btn o s" id="bCmp">👀 Bez</button>
     <button class="btn o s" id="bSave">💾 Zapisz</button>
-    <a class="btn y s" href="/#uroda">Terminy</a>
+    <a class="btn y s" id="aTerm" href="/#uroda">Terminy</a>
   </div>
 </div>
 </div>
-<p class="note" id="nailNote" style="margin-top:10px">Przy paznokciach pokaż kamerze wierzch dłoni z rozłożonymi palcami, w dobrym świetle.</p>
+<p class="note" id="nailNote" style="margin-top:10px">Przy paznokciach pokaż kamerze wierzch dłoni z rozłożonymi palcami. Przy włosach i brodzie ustaw twarz na wprost, tak żeby było widać całe włosy. Najlepiej w dobrym świetle.</p>
 
-<div class="cta"><h2>Podoba Ci się?</h2><p>Kosmetyczki i stylistki paznokci z Radomska wpisują wolne terminy na dziś i jutro. Zadzwoń i umów się, płacisz w salonie.</p><a class="btn y" href="/#uroda">Zobacz wolne terminy: Uroda</a></div>
+<div class="cta"><h2>Podoba Ci się?</h2><p>Salony z Radomska wpisują wolne terminy na dziś i jutro. Zadzwoń i umów się, płacisz w salonie.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn y" href="/#uroda">Wolne terminy: Uroda</a><a class="btn y" href="/#fryzjer">Wolne terminy: Fryzjer i barber</a></div></div>
 
-<p class="note">To podgląd poglądowy: prawdziwy kolor zależy od kosmetyku, światła i Twojej cery. Obraz z kamery i zdjęcia są przetwarzane tylko na Twoim telefonie: nie wysyłamy ich ani nie zapisujemy. Przy pierwszym użyciu telefon pobiera program do rozpoznawania twarzy i dłoni (Google MediaPipe, ok. 15–25 MB) z serwerów jsDelivr i Google, dlatego najlepiej użyć Wi-Fi.</p>
+<p class="note">To podgląd poglądowy: prawdziwy kolor zależy od kosmetyku, światła i Twojej cery. Obraz z kamery i zdjęcia są przetwarzane tylko na Twoim telefonie: nie wysyłamy ich ani nie zapisujemy. Przy pierwszym użyciu telefon pobiera program do rozpoznawania twarzy, dłoni i włosów (Google MediaPipe, ok. 15–30 MB) z serwerów jsDelivr i Google, dlatego najlepiej użyć Wi-Fi.</p>
 </main>
 <footer><div class="wrap">
 <p><b>Last Minute Radomsko</b> – wolne terminy salonów i gabinetów z Radomska i okolic.</p>
@@ -158,60 +161,73 @@ footer a{color:#fff}footer p{margin:0 0 8px}
 var MP_VER="1.4.0";
 var MP_URL="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VER;
 var FACE_MODEL="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+var SEG_MODEL="https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite";
 var HAND_MODEL="https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 
 var COL={
   lip:[["Nude","#B26A64"],["Róż","#D24E74"],["Klasyczna czerwień","#B0102C"],["Wiśnia","#74132D"],["Koral","#E0573F"],["Śliwka","#62244A"]],
   eye:[["Brąz","#7B4A35"],["Złoto","#B8893A"],["Fiolet","#6A3C8C"],["Grafit","#3D3D48"],["Brzoskwinia","#D98A5F"],["Butelkowa zieleń","#2E5A45"]],
   blush:[["Róż","#E06F86"],["Brzoskwinia","#E8895F"],["Malina","#C8486A"]],
+  hair:[["Czarny","#15100E"],["Ciemny brąz","#3A2417"],["Kasztan","#6B3220"],["Miedź","#B0532A"],["Złoty blond","#D6AF64"],["Platynowy blond","#E9E3D3"],["Pastelowy róż","#E7A1BD"],["Fiolet","#5B2A86"]],
+  bcol:[["Czarny","#1B1512"],["Ciemny brąz","#3B2618"],["Brąz","#5E3D26"],["Rudy","#8E4A22"],["Blond","#A8834F"],["Siwy","#A29E97"]],
   nail:[["Czerwień","#C1121F"],["Nude","#D9A898"],["Pudrowy róż","#F2A0B8"],["Bordo","#5E1424"],["Granat","#1F2A5C"],["Butelkowa zieleń","#1E5A43"],["Czarny","#161616"],["Mleczna biel","#F3EEE6"],["Złoto","#C9A24A"],["Lawenda","#A98BD6"]]
 };
-var sel={lip:1,eye:-1,blush:-1,nail:0};
+var sel={lip:1,eye:-1,blush:-1,nail:0,hair:-1,beard:-1,bcol:1};
+var BEARD=[["Zarost","stub"],["Krótka broda","short"],["Pełna broda","full"],["Kozia bródka","goatee"],["Wąsy","must"],["Wąsy i bródka","mg"]];
 var $=function(id){return document.getElementById(id)};
 var stage=$("stage"),cv=$("cv"),vctx=cv.getContext("2d"),msgEl=$("msg");
 /* wk: pełna klatka z makijażem; cv: to, co widać (wykadrowane do twarzy/dłoni) */
 var wk=document.createElement("canvas"),ctx=wk.getContext("2d");
 var layer=document.createElement("canvas"),lctx=layer.getContext("2d");
-var mode="make",vision=null,faceLm=null,handLm=null,video=null,stream=null,facing="user",live=false,photo=null,raf=0,showBefore=false,lastLm=null,lastT=-1;
+var mode="make",vision=null,faceLm=null,handLm=null,segLm=null,video=null,stream=null,facing="user",live=false,photo=null,raf=0,showBefore=false,lastLm=null,lastT=-1;
 
 function msg(t){msgEl.textContent=t||"";msgEl.classList.toggle("show",!!t)}
 function hexA(h,a){var n=parseInt(h.slice(1),16);return "rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a+")"}
 
 /* sterowanie: jedna linia kategorii, jedna linia kolorów, suwak */
-var amt={lip:60,eye:50,blush:45,nail:90};
-var CATS={make:[["lip","Szminka"],["eye","Cienie"],["blush","Róż"]],nail:[["nail","Lakier"]]};
+var amt={lip:60,eye:50,blush:45,nail:90,hair:70,beard:80};
+var CATS={make:[["lip","Szminka"],["eye","Cienie"],["blush","Róż"]],nail:[["nail","Lakier"]],hair:[["hair","Kolor włosów"],["beard","Broda"],["bcol","Kolor brody"]]};
 var cat="lip";
-function A(k){return amt[k]/100}
+function ak(k){return k==="bcol"?"beard":k}
+function A(k){return amt[ak(k)]/100}
 function chips(){
-  $("chips").innerHTML=CATS[mode].map(function(c){var k=c[0],dot=sel[k]>=0?'<span class="dot" style="background:'+COL[k][sel[k]][1]+'"></span>':'';
+  $("chips").innerHTML=CATS[mode].map(function(c){var k=c[0],dot=sel[k]>=0&&COL[k]?'<span class="dot" style="background:'+COL[k][sel[k]][1]+'"></span>':'';
     return '<button data-k="'+k+'" aria-pressed="'+(cat===k)+'">'+c[1]+dot+'</button>'}).join("");
   $("chips").classList.toggle("hide",mode==="nail");
 }
 function swatches(){
-  var k=cat,list=COL[k],h="";
-  if(k!=="nail")h+='<button class="none" data-i="-1" aria-label="Bez" aria-pressed="'+(sel[k]<0)+'"></button>';
-  list.forEach(function(c,i){h+='<button data-i="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(sel[k]===i)+'"></button>'});
+  var k=cat,list=k==="beard"?BEARD:COL[k],h="";
+  if(k==="beard"){
+    h+='<button class="pill" data-i="-1" aria-pressed="'+(sel[k]<0)+'">Bez</button>';
+    list.forEach(function(c,i){h+='<button class="pill" data-i="'+i+'" aria-pressed="'+(sel[k]===i)+'">'+c[0]+'</button>'});
+  }else{
+    if(k!=="nail"&&k!=="bcol")h+='<button class="none" data-i="-1" aria-label="Bez" aria-pressed="'+(sel[k]<0)+'"></button>';
+    list.forEach(function(c,i){h+='<button data-i="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(sel[k]===i)+'"></button>'});
+  }
   $("sw").innerHTML=h;
-  $("cname").textContent=(k==="nail"?"Lakier: ":"")+(sel[k]<0?"bez":list[sel[k]][0]);
-  $("amt").min=k==="nail"?30:10;$("amt").value=amt[k];$("amtLbl").textContent=k==="nail"?"krycie":"mocniej";
+  var pre={nail:"Lakier: ",hair:"Włosy: ",beard:"Broda: ",bcol:"Kolor brody: "}[k]||"";
+  $("cname").textContent=pre+(sel[k]<0?"bez":list[sel[k]][0])+(k==="bcol"&&sel.beard<0?" (wybierz brodę)":"");
+  $("amt").min=k==="nail"?30:10;$("amt").value=amt[ak(k)];$("amtLbl").textContent=k==="nail"?"krycie":"mocniej";
   var on=$("sw").querySelector('[aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function ui(){chips();swatches()}
 $("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;cat=b.dataset.k;ui()};
-$("sw").onclick=function(e){var b=e.target.closest("button");if(!b)return;sel[cat]=+b.dataset.i;ui();redraw()};
-$("amt").addEventListener("input",function(){amt[cat]=+this.value;redraw()});
+$("sw").onclick=function(e){var b=e.target.closest("button");if(!b)return;sel[cat]=+b.dataset.i;if(cat==="bcol"&&sel.beard<0)sel.beard=1;ui();redraw()};
+$("amt").addEventListener("input",function(){amt[ak(cat)]=+this.value;redraw()});
 
 /* zakładki */
 function setMode(m){
-  mode=m;cat=m==="make"?"lip":"nail";
-  $("tMake").setAttribute("aria-selected",m==="make");$("tNail").setAttribute("aria-selected",m==="nail");
-  $("startTxt").textContent=m==="make"?"Włącz kamerę przednią albo wybierz zdjęcie twarzy na wprost, w dobrym świetle.":"Włącz kamerę albo wybierz zdjęcie dłoni: wierzch dłoni, palce rozłożone, dobre światło.";
+  mode=m;cat={make:"lip",nail:"nail",hair:"hair"}[m];
+  $("tMake").setAttribute("aria-selected",m==="make");$("tNail").setAttribute("aria-selected",m==="nail");$("tHair").setAttribute("aria-selected",m==="hair");
+  $("startTxt").textContent=m==="nail"?"Włącz kamerę albo wybierz zdjęcie dłoni: wierzch dłoni, palce rozłożone, dobre światło.":m==="hair"?"Włącz kamerę przednią albo wybierz zdjęcie twarzy na wprost, z widocznymi włosami.":"Włącz kamerę przednią albo wybierz zdjęcie twarzy na wprost, w dobrym świetle.";
+  $("aTerm").href=m==="hair"?"/#fryzjer":"/#uroda";hmOk=false;hmPrev=null;
   ui();lastLm=null;prev=null;
   if(live||photo){ensureModel().then(function(){if(mode===m&&photo)detectPhoto();else if(mode!==m)ensureModel()}).catch(fail)}
   if(!live&&!stream)facing=m==="nail"?"environment":"user";
 }
 $("tMake").onclick=function(){setMode("make")};
 $("tNail").onclick=function(){setMode("nail")};
+$("tHair").onclick=function(){setMode("hair")};
 ui();
 
 /* pełny ekran */
@@ -231,21 +247,24 @@ async function ensureVision(){
   return vision;
 }
 async function make(kind){
-  var mp=window.__mp,v=await ensureVision(),opts=function(dev){return{baseOptions:{modelAssetPath:kind==="face"?FACE_MODEL:HAND_MODEL,delegate:dev},runningMode:"VIDEO"}};
-  var C=kind==="face"?mp.FaceLandmarker:mp.HandLandmarker,extra=kind==="face"?{numFaces:1}:{numHands:2};
+  var mp=window.__mp,v=await ensureVision(),opts=function(dev){return{baseOptions:{modelAssetPath:kind==="face"?FACE_MODEL:kind==="seg"?SEG_MODEL:HAND_MODEL,delegate:dev},runningMode:"VIDEO"}};
+  var C=kind==="face"?mp.FaceLandmarker:kind==="seg"?mp.ImageSegmenter:mp.HandLandmarker,extra=kind==="face"?{numFaces:1}:kind==="seg"?{outputCategoryMask:false,outputConfidenceMasks:true}:{numHands:2};
   try{return await C.createFromOptions(v,Object.assign(opts("GPU"),extra))}catch(e){return await C.createFromOptions(v,Object.assign(opts("CPU"),extra))}
 }
 var loading=null;
+function missing(){var n=[];if(mode!=="nail"&&!faceLm)n.push("face");if(mode==="nail"&&!handLm)n.push("hand");if(mode==="hair"&&!segLm)n.push("seg");return n}
 async function ensureModel(){
-  if(mode==="make"&&faceLm)return;if(mode==="nail"&&handLm)return;
-  if(loading)return loading;
-  loading=(async function(){
-    await ensureVision();
-    msg(mode==="make"?"Wczytuję rozpoznawanie twarzy…":"Wczytuję rozpoznawanie dłoni…");
-    if(mode==="make")faceLm=await make("face");else handLm=await make("hand");
-    msg("");
-  })();
-  try{await loading}finally{loading=null}
+  while(missing().length){
+    if(loading){await loading;continue}
+    loading=(async function(){
+      await ensureVision();
+      var k=missing()[0];
+      msg(k==="face"?"Wczytuję rozpoznawanie twarzy…":k==="seg"?"Wczytuję rozpoznawanie włosów…":"Wczytuję rozpoznawanie dłoni…");
+      var m=await make(k);if(k==="face")faceLm=m;else if(k==="seg")segLm=m;else handLm=m;
+      msg("");
+    })();
+    try{await loading}finally{loading=null}
+  }
 }
 function fail(e){console.error(e);msg("Nie udało się uruchomić przymierzalni. Sprawdź internet i spróbuj ponownie.")}
 
@@ -276,7 +295,8 @@ function loop(){
   raf=requestAnimationFrame(loop);
 }
 function detect(src,t){
-  if(mode==="make"&&faceLm){var r=faceLm.detectForVideo(src,t);return smooth(r.faceLandmarks&&r.faceLandmarks.length?[r.faceLandmarks[0]]:[])}
+  if(mode==="hair"&&segLm&&sel.hair>=0){try{runSeg(src,t)}catch(e){console.error(e)}}
+  if(mode!=="nail"&&faceLm){var r=faceLm.detectForVideo(src,t);return smooth(r.faceLandmarks&&r.faceLandmarks.length?[r.faceLandmarks[0]]:[])}
   if(mode==="nail"&&handLm){var h=handLm.detectForVideo(src,t);return smooth(h.landmarks||[])}
   return null;
 }
@@ -310,10 +330,10 @@ function detectPhoto(){
   /* to samo zdjęcie kilka razy, żeby model "złapał" twarz */
   var r=null;for(var i=0;i<3;i++){t+=40;lastT=t;r=detect(photo,t)}
   lastLm=r;
-  if(!r||!r.length)msg(mode==="make"?"Nie widzę twarzy. Wybierz zdjęcie twarzy na wprost, w dobrym świetle.":"Nie widzę dłoni. Wybierz zdjęcie wierzchu dłoni z rozłożonymi palcami.");else msg("");
+  if((!r||!r.length)&&!(mode==="hair"&&hmOk))msg(mode!=="nail"?"Nie widzę twarzy. Wybierz zdjęcie twarzy na wprost, w dobrym świetle.":"Nie widzę dłoni. Wybierz zdjęcie wierzchu dłoni z rozłożonymi palcami.");else msg("");
   draw(photo);
 }
-function redraw(){if(photo)draw(photo)}
+function redraw(){if(photo){if(mode==="hair"&&sel.hair>=0&&!hmOk&&segLm)detectPhoto();else draw(photo)}}
 
 /* rysowanie */
 function draw(src){
@@ -321,9 +341,10 @@ function draw(src){
   ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.filter="none";
   ctx.drawImage(src,0,0,W,H);
   var has=lastLm&&lastLm.length;
-  if(!has&&live&&(mode==="make"?faceLm:handLm))msg(mode==="make"?"Ustaw twarz na wprost kamery.":"Pokaż wierzch dłoni z rozłożonymi palcami.");
+  if(!has&&live&&(mode!=="nail"?faceLm:handLm))msg(mode!=="nail"?"Ustaw twarz na wprost kamery.":"Pokaż wierzch dłoni z rozłożonymi palcami.");
   else if(live&&!loading)msg("");
-  if(has&&!showBefore){if(mode==="make")drawFace(lastLm[0],W,H);else lastLm.forEach(function(h){drawNails(h,W,H)})}
+  if(!showBefore&&mode==="hair"){if(sel.hair>=0&&hmOk)drawHair(W,H);if(has&&sel.beard>=0)drawBeard(lastLm[0],W,H)}
+  else if(has&&!showBefore){if(mode==="make")drawFace(lastLm[0],W,H);else lastLm.forEach(function(h){drawNails(h,W,H)})}
   present(!live);
 }
 /* automatyczne kadrowanie: obraz przybliża się do twarzy albo dłoni i płynnie za nimi podąża */
@@ -340,10 +361,10 @@ function targetView(){
   if(!autoFrame||!lastLm||!lastLm.length)return full;
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   lastLm.forEach(function(set){set.forEach(function(p){var x=p.x*W,y=p.y*H;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y})});
-  var bw=x1-x0,bh=y1-y0,pad=mode==="make"?1.7:1.45;
+  var bw=x1-x0,bh=y1-y0,pad=mode==="make"?1.7:mode==="hair"?2.5:1.45;
   var w=Math.max(bw*pad,bh*pad*A,Math.min(W,H)*.22);
   w=Math.min(w,Math.max(W,H*A));
-  var cx=(x0+x1)/2,cy=(y0+y1)/2-(mode==="make"?bh*.06:0),h=w/A;
+  var cx=(x0+x1)/2,cy=(y0+y1)/2-(mode==="make"?bh*.06:mode==="hair"?bh*.3:0),h=w/A;
   var x=cx-w/2,y=cy-h/2;
   if(w<=W)x=Math.max(0,Math.min(W-w,x));else x=(W-w)/2;
   if(h<=H)y=Math.max(0,Math.min(H-h,y));else y=(H-h)/2;
@@ -411,6 +432,82 @@ function drawFace(lm,W,H){
     blend("source-over",(.2+.4*(1-lum))*al,bl);
   }
 }
+/* włosy: maska z modelu Google "hair segmenter", przefarbowanie z zachowaniem struktury */
+var segIn=document.createElement("canvas"),sctx=segIn.getContext("2d"),hm=document.createElement("canvas"),hctx=hm.getContext("2d"),hmPrev=null,hmOk=false;
+function runSeg(src,t){
+  var W=src.videoWidth||src.width,H=src.videoHeight||src.height,sw=320,sh=Math.max(1,Math.round(H*sw/W));
+  if(segIn.width!==sw||segIn.height!==sh){segIn.width=sw;segIn.height=sh;hmPrev=null}
+  sctx.drawImage(src,0,0,sw,sh);
+  segLm.segmentForVideo(segIn,t,function(res){
+    var ms=res&&res.confidenceMasks;if(!ms||!ms.length)return;
+    var m=ms[ms.length-1],f=m.getAsFloat32Array(),mw=m.width,mh=m.height;
+    if(hm.width!==mw||hm.height!==mh){hm.width=mw;hm.height=mh;hmPrev=null}
+    var keep=live&&hmPrev&&hmPrev.length===f.length;if(!keep)hmPrev=new Float32Array(f.length);
+    var img=hctx.createImageData(mw,mh),d=img.data;
+    for(var i=0;i<f.length;i++){var v=keep?hmPrev[i]*.45+f[i]*.55:f[i];hmPrev[i]=v;var a=(v-.3)/.45;a=a<0?0:a>1?1:a;var j=i*4;d[j]=d[j+1]=d[j+2]=255;d[j+3]=a*255}
+    hctx.putImageData(img,0,0);hmOk=true;
+  });
+}
+function lumOf(h){var n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
+function drawHair(W,H){
+  var col=COL.hair[sel.hair][1],a=A("hair"),lum=lumOf(col);
+  lctx.clearRect(0,0,W,H);lctx.save();lctx.filter="blur("+Math.max(1,W/350)+"px)";lctx.drawImage(hm,0,0,W,H);lctx.restore();
+  lctx.save();lctx.globalCompositeOperation="source-in";lctx.fillStyle=col;lctx.fillRect(0,0,W,H);lctx.restore();
+  if(lum>.5){blend("screen",.45*a,0);blend("color",.8*a,0);blend("soft-light",.4*a,0)}
+  else{blend("color",.85*a,0);blend("multiply",.3*a+(lum<.15?.25*a:0),0);blend("soft-light",.25*a,0)}
+}
+/* broda i wąsy: kształt z punktów twarzy, wypełniony fakturą krótkich włosków */
+var tex=null,texCache={};
+function hairTex(){
+  if(tex)return tex;tex=document.createElement("canvas");tex.width=tex.height=256;var g=tex.getContext("2d");g.lineCap="round";
+  for(var i=0;i<4200;i++){var x=Math.random()*256,y=Math.random()*256,l=3+Math.random()*7,an=Math.PI/2+(Math.random()-.5)*1.1;
+    g.strokeStyle="rgba(0,0,0,"+(.35+Math.random()*.65)+")";g.lineWidth=.7+Math.random()*.9;
+    for(var ox=-256;ox<=256;ox+=256)for(var oy=-256;oy<=256;oy+=256){g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+Math.cos(an)*l,y+oy+Math.sin(an)*l);g.stroke()}}
+  return tex;
+}
+function tinted(col){
+  if(texCache[col])return texCache[col];var c=document.createElement("canvas");c.width=c.height=256;var g=c.getContext("2d");
+  g.drawImage(hairTex(),0,0);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,256,256);return texCache[col]=c;
+}
+function mix(h,k){var n=parseInt(h.slice(1),16),r=(n>>16)*k,g=(n>>8&255)*k,b=(n&255)*k;return"#"+[r,g,b].map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return(v<16?"0":"")+v.toString(16)}).join("")}
+var OVAL_LOW=[234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361,323,454];
+var LIP_TOP=[61,185,40,39,37,0,267,269,270,409,291],LIP_BOT=[61,146,91,181,84,17,314,405,321,375,291];
+function beardPath(g,lm,W,H,st){
+  var Q=function(i){return P(lm,i,W,H)},add=function(a,b,k){return[a[0]+b[0]*k,a[1]+b[1]*k]},sub=function(a,b){return[a[0]-b[0],a[1]-b[1]]},lerp=function(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+  var up=sub(Q(2),Q(0)),down=sub(Q(152),Q(17)),n=LIP_TOP.length;
+  var tap=function(k){return .35+.65*Math.sin(Math.PI*k/(n-1))};
+  var mTop=LIP_TOP.map(function(i,k){return add(Q(i),up,.82*tap(k))});
+  var cL=add(Q(61),sub(Q(17),Q(0)),.35),cR=add(Q(291),sub(Q(17),Q(0)),.35);
+  cL=add(cL,sub(Q(61),Q(0)),.12);cR=add(cR,sub(Q(291),Q(0)),.12);
+  var must=[cL].concat(mTop,[cR],LIP_TOP.slice().reverse().map(Q));
+  var chin=LIP_BOT.map(Q).concat(LIP_BOT.slice().reverse().map(function(i,k){return add(Q(i),down,.95*(.45+.55*Math.sin(Math.PI*k/(n-1))))}));
+  if(st==="must"){poly(g,must);return false}
+  if(st==="goatee"){poly(g,chin);return false}
+  if(st==="mg"){poly(g,must);poly(g,chin);return false}
+  var vol={stub:0,short:.03,full:.07}[st],C=Q(1);
+  var oval=OVAL_LOW.map(function(i){var p=Q(i);return add(p,sub(p,C),vol)});
+  oval[10]=add(oval[10],down,vol*3);
+  var pl=lerp(Q(291),Q(280),.55),pr=lerp(Q(61),Q(50),.55);
+  var upper=[lerp(Q(454),pl,.5),pl].concat(mTop.slice().reverse(),[pr,lerp(Q(234),pr,.5)]);
+  poly(g,oval.concat(upper));
+  poly(g,LIP_O.map(Q));
+  return true;
+}
+function drawBeard(lm,W,H){
+  var st=BEARD[sel.beard][1],col=COL.bcol[sel.bcol<0?1:sel.bcol][1],a=A("beard");
+  var fw=Math.hypot((lm[234].x-lm[454].x)*W,(lm[234].y-lm[454].y)*H);
+  lctx.clearRect(0,0,W,H);
+  lctx.save();lctx.filter="blur("+Math.max(1,fw*(st==="stub"?.012:.008))+"px)";lctx.fillStyle="#000";lctx.beginPath();
+  var hole=beardPath(lctx,lm,W,H,st);lctx.fill(hole?"evenodd":"nonzero");lctx.restore();
+  var sc=fw/650,pat=function(c){var p=lctx.createPattern(tinted(c),"repeat");p.setTransform(new DOMMatrix().scale(sc));return p};
+  lctx.save();lctx.globalCompositeOperation="source-in";
+  if(st==="stub"){lctx.fillStyle=pat(col);lctx.fillRect(0,0,W,H)}
+  else{lctx.fillStyle=col;lctx.fillRect(0,0,W,H);lctx.globalCompositeOperation="source-atop";lctx.fillStyle=pat(mix(col,.55));lctx.fillRect(0,0,W,H);
+    lctx.translate(37,61);lctx.fillStyle=pat(mix(col,1.35));lctx.globalAlpha=.6;lctx.fillRect(-37,-61,W,H)}
+  lctx.restore();
+  var k={stub:.7,short:.8,full:.92,goatee:.9,must:.9,mg:.9}[st]*a;
+  blend("multiply",.35*k,0);blend("source-over",k,0);
+}
 /* palce: [staw przed paznokciem, czubek, szerokość względem wskazującego] */
 var FING=[[3,4,1.05],[7,8,.92],[11,12,.95],[15,16,.88],[19,20,.74]];
 function drawNails(h,W,H){
@@ -460,6 +557,7 @@ $("bSave").onclick=function(){
 };
 document.addEventListener("visibilitychange",function(){if(document.hidden&&live)exitFs()});
 if(location.hash==="#paznokcie")setMode("nail");
+if(location.hash==="#wlosy"||location.hash==="#broda")setMode("hair");
 </script>
 </body>
 </html>
