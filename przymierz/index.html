@@ -325,9 +325,10 @@ function drawFace(lm,W,H){
     poly(lctx,LIP_I.map(function(i){return P(lm,i,W,H)}).reverse());
     lctx.fill("evenodd");
     var bl=Math.max(1,fw*.006);
-    blend("color",.85*al,bl);
-    blend("multiply",.45*al,bl);
-    blend("source-over",.18*al,bl);
+    var n=parseInt(cl.slice(1),16),lum=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;
+    blend("color",.9*al,bl);
+    blend("multiply",.6*al,bl);
+    blend("source-over",(.2+.4*(1-lum))*al,bl);
   }
 }
 /* palce: [staw przed paznokciem, czubek, szerokość względem wskazującego] */
