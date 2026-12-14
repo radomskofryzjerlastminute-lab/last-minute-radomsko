@@ -217,6 +217,12 @@
  "wczoraj": "yesterday",
  "jutro": "tomorrow",
  "Aplikacja dopiero się rozwija": "The app is just getting started",
+ "Otwarte teraz – zadzwoń i zapytaj o wizytę": "Open now – call and ask about a visit",
+ "Zadzwoń i zapytaj o wizytę": "Call and ask about a visit",
+ "Salon może mieć wolne miejsce, nawet jeśli go tu nie wpisał.": "A salon may have a free spot even if it has not listed it here.",
+ "otwarte do {0}": "open until {0}",
+ "otwiera: {0} {1}": "opens: {0} {1}",
+ "Zobacz wszystkie salony": "See all salons",
  "Salony dopiero do nas dołączają, więc nie ma jeszcze wolnych terminów. Gdy salon zwolni miejsce, pojawi się tutaj.": "Salons are only just joining us, so there are no free appointments yet. When a salon has a free slot, it will appear here.",
  "Masz ulubiony salon?": "Do you have a favourite salon?",
  "Zgłoś go albo pokaż mu aplikację.": "Report them or show them the app.",
@@ -2488,9 +2494,38 @@
     }catch(e){if(e&&e.name==="AbortError")return}
     toast(tr("Link do aplikacji: ")+url);
   }
+  /* gdy nie ma wolnych terminów: salony otwarte teraz (albo najbliższe otwarcie) z przyciskiem „Zadzwoń” */
+  function openState(s){
+    if(!s||!Array.isArray(s.hours)||s.hours.length!==7)return null;
+    for(var o=0;o<7;o++){
+      var ds=dateOf(o);if(closedOn(s,ds))continue;
+      var p=ds.split("-"),h=s.hours[(new Date(+p[0],+p[1]-1,+p[2]).getDay()+6)%7];
+      if(!h||h.closed||!h.from||!h.to)continue;
+      if(o===0){var n=nowMin();if(n>=toMin(h.to)-15)continue;if(n>=toMin(h.from))return {now:true,o:0,h:h,k:0}}
+      return {now:false,o:o,h:h,k:o*1440+toMin(h.from)};
+    }
+    return null;
+  }
+  function openNowHtml(){
+    if(mySlug)return "";
+    var list=catSalons().filter(function(s){return (s.phone||"").trim()}).map(function(s){
+      return {s:s,st:openState(s),d:(user&&s.lat!=null&&s.lng!=null)?dist(s.lat,s.lng):null};
+    }).filter(function(r){return r.st});
+    if(!list.length)return "";
+    list.sort(function(a,b){return (a.st.k-b.st.k)||(a.d!=null&&b.d!=null?a.d-b.d:0)||String(a.s.name).localeCompare(String(b.s.name))});
+    var anyNow=list[0].st.now,more=list.length>8;list=list.slice(0,8);
+    return '<section class="opennow" aria-labelledby="onh"><h3 id="onh">'+(anyNow?tr("Otwarte teraz – zadzwoń i zapytaj o wizytę"):tr("Zadzwoń i zapytaj o wizytę"))+'</h3>'+
+      '<p class="hint">'+tr("Salon może mieć wolne miejsce, nawet jeśli go tu nie wpisał.")+'</p>'+
+      list.map(function(r){var s=r.s,st=r.st,
+        when=st.now?'<span class="ondot" aria-hidden="true"></span>'+tr("otwarte do {0}",[st.h.to]):tr("otwiera: {0} {1}",[DAYS[st.o].toLowerCase(),st.h.from]);
+        return '<div class="onrow">'+logoHtml(s)+'<div class="ont"><b>'+esc(s.name)+'</b><small>'+when+(r.d!=null?' · '+km(r.d):'')+'</small></div>'+
+          '<a class="btn sm" data-call="'+esc(s.id)+'" href="'+esc(telHref(s.phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń")+'</a></div>'}).join("")+
+      (more?'<p class="hint" style="text-align:center"><button class="link" type="button" data-cview="all">'+tr("Zobacz wszystkie salony")+'</button></p>':'')+
+      '</section>';
+  }
   function emptyHtml(){
     if(dayF!=="all")return '<p class="empty">'+tr("Brak terminów na {0}. Wybierz „Wszystkie”.",[DAYS[parseInt(dayF,10)].toLowerCase()])+'</p>';
-    return '<div class="emptycard"><span class="ico big" aria-hidden="true">'+ic(IC_STORE)+'</span><h3>'+tr("Aplikacja dopiero się rozwija")+'</h3>'+
+    return openNowHtml()+'<div class="emptycard"><span class="ico big" aria-hidden="true">'+ic(IC_STORE)+'</span><h3>'+tr("Aplikacja dopiero się rozwija")+'</h3>'+
       '<p>'+tr("Salony dopiero do nas dołączają, więc nie ma jeszcze wolnych terminów. Gdy salon zwolni miejsce, pojawi się tutaj.")+'</p>'+
       '<p><b>'+tr("Masz ulubiony salon?")+'</b> '+tr("Zgłoś go albo pokaż mu aplikację.")+'</p>'+
       '<div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="emptyReport">'+tr("Zgłoś salon")+'</button><button class="btn ghost" type="button" id="emptyPitch">'+tr("Pokaż salonowi")+'</button></div>'+
