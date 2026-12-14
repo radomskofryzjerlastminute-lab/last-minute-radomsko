@@ -680,6 +680,20 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .btile.has small{color:var(--accent-ink);font-weight:600}
 .bback{margin:0 2px 10px;font-weight:600}
 .bback a{text-decoration:none}
+.rqcard{margin:0 0 16px;padding:14px 16px;border-radius:var(--r);background:var(--accent-soft);color:var(--fg)}
+.rqcard b{display:block;font-size:16px;margin-bottom:4px}
+.rqcard p{margin:0 0 10px;font-size:14px}
+.rqline{text-align:center;margin-top:18px}
+.rql{display:block;margin:12px 0 6px;font-weight:600;font-size:14px}
+#rqSheet .chips{display:flex;flex-wrap:wrap;gap:6px}
+.rqmine{margin:0 0 18px}
+.rqoffers{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.rqoff{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:var(--r);background:var(--soft)}
+.rqoff .btn-row{margin:0}
+.rqmy{margin-top:8px;font-size:14px}
+.rqform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rqform input[data-rqn]{grid-column:1/-1}
+.rqform .btn{grid-column:1/-1;justify-self:start}
 .opennow{margin:0 0 16px}
 .opennow h3{margin:4px 2px 2px;font-size:17px}
 .opennow>.hint{margin:0 2px 10px}
