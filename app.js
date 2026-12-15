@@ -2102,7 +2102,7 @@
     var b=e.target.closest&&e.target.closest("[data-rqfilm]");if(!b)return;
     var host=b.closest(".rqcard,.rqline")||b.parentNode;
     var w=document.createElement("div");w.className="rqfilm";
-    var v=document.createElement("video");v.src="film-szukam-terminu.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu.jpg";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
+    var v=document.createElement("video");v.src="film-szukam-terminu.mp4?v=2";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu.jpg?v=2";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
     w.appendChild(v);b.remove();host.insertAdjacentElement(host.classList.contains("rqline")?"afterend":"beforeend",w);
     var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
