@@ -702,6 +702,18 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .rqoff{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:var(--r);background:var(--soft)}
 .rqoff .btn-row{margin:0}
 .rqmy{margin-top:8px;font-size:14px}
+.rqacc{border-color:var(--accent)}
+.rqmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rqmode{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font:inherit}
+.rqmode b{font-size:14px}
+.rqmode small{font-size:12px;color:var(--muted);line-height:1.3}
+.rqmode[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:420px){.rqmodes{grid-template-columns:1fr}.rqmode{flex-direction:row;align-items:baseline;gap:8px}}
+.rqurg{font-size:11px;vertical-align:2px}
+.rqurgc{border-left:4px solid var(--danger,#b3122e)}
+.rqfilt{display:flex;gap:6px;margin:0 0 10px}
+.rqoff.rqok{outline:2px solid var(--accent)}
+.sl-demand{margin:0 auto 14px;max-width:560px;padding:10px 14px;border-radius:var(--r);background:rgba(255,255,255,.14);font-size:15px}
 .rqform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .rqform input[data-rqn]{grid-column:1/-1}
 .rqform .btn{grid-column:1/-1;justify-self:start}
@@ -1008,3 +1020,12 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .apwcli{margin-top:16px}
 .apwcli h3{margin:0 0 4px}
 .apwcli input{flex:1 1 180px;min-width:0}
+.sl-base{padding:16px;margin:0 0 14px;border:2px solid var(--accent)}
+.sl-base h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:18px}
+.sl-base h4 .sl-ic{margin:0}
+.sl-base p{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
+.sl-stats{display:flex;flex-wrap:wrap;gap:10px}
+.sl-stats>div{flex:1 1 120px;padding:10px 12px;border-radius:var(--r);background:var(--soft)}
+.sl-stats b{display:block;font-size:26px;line-height:1.1;color:var(--accent)}
+.sl-stats span{font-size:13px;color:var(--muted)}
+.sl-base .sl-grps{color:inherit}
