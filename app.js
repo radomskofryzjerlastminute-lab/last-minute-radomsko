@@ -1455,7 +1455,7 @@
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-adfilm]");if(!b)return;
     var v=document.createElement("video");v.src="film-szukam-terminu-reklama.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu-reklama.jpg";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
-    b.replaceWith(v);var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    b.replaceWith(v);v.addEventListener("ended",function(){if(v.isConnected)v.replaceWith(b)});var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
   /* kafelki branż na stronie głównej */
   function branchTilesHtml(){
@@ -2115,7 +2115,8 @@
     var host=b.closest(".rqcard,.rqline")||b.parentNode;
     var w=document.createElement("div");w.className="rqfilm";
     var v=document.createElement("video");v.src="film-szukam-terminu.mp4?v=2";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu.jpg?v=2";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
-    w.appendChild(v);b.remove();host.insertAdjacentElement(host.classList.contains("rqline")?"afterend":"beforeend",w);
+    w.appendChild(v);var ph=document.createComment("rqfilm");b.replaceWith(ph);host.insertAdjacentElement(host.classList.contains("rqline")?"afterend":"beforeend",w);
+    v.addEventListener("ended",function(){w.remove();if(ph.parentNode)ph.replaceWith(b)});
     var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
   function rqOpen(){
@@ -3617,7 +3618,7 @@
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("#promoPlay");if(!b)return;
     var v=document.createElement("video");v.src="film-dla-salonow.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.poster="film-dla-salonow.jpg?v=2";v.className="promovid";
-    b.replaceWith(v);var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    b.replaceWith(v);v.addEventListener("ended",function(){if(v.isConnected)v.replaceWith(b)});var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
   function renderLogin(){
     var reg=loginMode==="register";
