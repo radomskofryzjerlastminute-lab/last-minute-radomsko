@@ -680,6 +680,17 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .btile.has small{color:var(--accent-ink);font-weight:600}
 .bback{margin:0 2px 10px;font-weight:600}
 .bback a{text-decoration:none}
+.stcard{margin-bottom:12px}
+.stcard h3{margin:0 0 10px}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sttile{background:var(--soft);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.sttile b{font-size:24px;line-height:1.1}
+.sttile span{font-size:13px;color:var(--muted)}
+.sttop{margin:0;padding-left:22px}
+.sttop li{padding:3px 0}
+.sttop li{display:list-item}
+.sttop li>span{display:inline}
+.sttop li b{float:right}
 .rqcard{margin:0 0 16px;padding:14px 16px;border-radius:var(--r);background:var(--accent-soft);color:var(--fg)}
 .rqcard b{display:block;font-size:16px;margin-bottom:4px}
 .rqcard p{margin:0 0 10px;font-size:14px}

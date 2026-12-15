@@ -187,6 +187,12 @@
       var r = await sb.rpc("admin_activity_list");
       if (r.error) throw r.error;
       return r.data || [];
+    },
+    /* statystyki: konta klientów, rezerwacje, „Szukam terminu” (supabase-statystyki-klientow.sql) */
+    stats: async function () {
+      var r = await sb.rpc("admin_stats");
+      if (r.error) throw r.error;
+      return r.data || {};
     }
   };
 

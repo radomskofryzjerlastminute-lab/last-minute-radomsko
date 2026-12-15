@@ -2835,7 +2835,7 @@
     if(isAdmin){
       var L=adminLists();
       function bd(n){return n?'<span class="badge">'+n+'</span>':''}
-      return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())],["adm-ann",tr("Komunikaty")],["adm-draft",tr("Szkice salonów")+bd((dr.list||[]).length)]];
+      return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())],["adm-ann",tr("Komunikaty")],["adm-draft",tr("Szkice salonów")+bd((dr.list||[]).length)],["adm-stat",tr("Statystyki")]];
     }
     var np=salPending().length+unreadSum(salBk)+salReqNew();
     return [["add",tr("Dodaj termin")],["mine",tr("Moje terminy")],["rez",tr("Rezerwacje")+(np?'<span class="badge">'+np+'</span>':'')],["profil",tr("Profil")],["help",tr("Pomoc")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')]];
@@ -2970,7 +2970,7 @@
       if(await window.FLM_ADMIN.isAdmin()){
         isAdmin=true;
         if(mode==="salon"){
-          sview=(["adm-pend","adm-req","adm-rep","adm-ok","adm-act","adm-msg","adm-ann","adm-draft"].indexOf(pendingAdm)>=0)?pendingAdm:"adm-pend";
+          sview=(["adm-pend","adm-req","adm-rep","adm-ok","adm-act","adm-msg","adm-ann","adm-draft","adm-stat"].indexOf(pendingAdm)>=0)?pendingAdm:"adm-pend";
           pendingAdm="";try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
           render();
         }
@@ -3207,6 +3207,35 @@
         '</div>';
     }).join("");
   }
+  /* ADMIN: statystyki (supabase-statystyki-klientow.sql) */
+  var stat={data:null,t:0,busy:false,err:""};
+  async function stLoad(force){
+    if(!isAdmin||stat.busy||!window.FLM_ADMIN||!window.FLM_ADMIN.stats)return;
+    if(!force&&stat.data&&Date.now()-stat.t<60000)return;
+    stat.busy=true;
+    try{stat.data=await window.FLM_ADMIN.stats();stat.err=""}catch(e){stat.err=tr("Nie udało się pobrać statystyk.")+(/admin_stats|function/i.test(String(e&&e.message))?' '+tr("Uruchom w Supabase plik supabase-statystyki-klientow.sql."):'')}
+    stat.t=Date.now();stat.busy=false;
+    if(mode==="salon"&&sview==="adm-stat")keepFocus(render);
+  }
+  function stHtml(){
+    stLoad();
+    if(stat.err)return '<p class="note warn">'+esc(stat.err)+'</p>';
+    var d=stat.data;if(!d)return '<p class="empty">'+tr("Wczytuję…")+'</p>';
+    var c=d.clients||{},b=d.bookings||{},r=d.requests||{},s=d.salons||{};
+    function n(v){return Number(v||0).toLocaleString(lc())}
+    function tile(v,l){return '<div class="sttile"><b>'+n(v)+'</b><span>'+l+'</span></div>'}
+    var pct=r.d30?Math.round(100*(r.offered_d30||0)/r.d30):0;
+    var grp=["fryzjer","uroda","masaz","stomatolog"].map(function(g){return tile((r.by_grp||{})[g],esc(catName(g)))}).join("");
+    var top=(r.top||[]).length?'<ol class="sttop">'+r.top.map(function(x){return '<li><span>'+esc(x.service)+' <span class="meta">· '+esc(catName(x.grp))+'</span></span><b>'+n(x.n)+'</b></li>'}).join("")+'</ol>':'<p class="meta">'+tr("Jeszcze nikt nie wysłał prośby.")+'</p>';
+    return '<div class="card pad stcard"><h3>'+tr("Konta klientów")+'</h3><div class="stgrid">'+tile(c.total,tr("wszystkie konta"))+tile(c.d7,tr("nowe w 7 dni"))+tile(c.d30,tr("nowe w 30 dni"))+tile(c.push,tr("z powiadomieniami"))+'</div>'+(c.blocked?'<p class="meta">'+tr("Zablokowane konta:")+' '+n(c.blocked)+'</p>':'')+'</div>'+
+      '<div class="card pad stcard"><h3>'+tr("Szukam terminu")+'</h3><div class="stgrid">'+tile(r.active,tr("aktywne teraz"))+tile(r.today,tr("wysłane dziś"))+tile(r.d7,tr("w 7 dni"))+tile(r.d30,tr("w 30 dni"))+'</div>'+
+        '<p style="margin:10px 0 4px">'+tr("Z propozycją salonu (30 dni):")+' <b>'+n(r.offered_d30)+' / '+n(r.d30)+'</b>'+(r.d30?' ('+pct+'%)':'')+'</p>'+
+        '<h4 style="margin:12px 0 6px">'+tr("Branże (30 dni)")+'</h4><div class="stgrid">'+grp+'</div>'+
+        '<h4 style="margin:12px 0 6px">'+tr("Najczęściej szukane usługi (30 dni)")+'</h4>'+top+
+        '<p class="meta" style="margin-top:8px">'+tr("Od początku:")+' '+n(r.all)+' '+tr("próśb")+'.</p></div>'+
+      '<div class="card pad stcard"><h3>'+tr("Rezerwacje i salony")+'</h3><div class="stgrid">'+tile(b.d30,tr("rezerwacje w 30 dni"))+tile(b.confirmed,tr("potwierdzone teraz"))+tile(s.approved,tr("zatwierdzone salony"))+tile(s.push,tr("salony z powiadomieniami"))+'</div></div>'+
+      '<p class="meta">'+tr("Stan na:")+' '+new Date(stat.t).toLocaleTimeString(lc(),{hour:"2-digit",minute:"2-digit"})+'</p>';
+  }
   function renderAdmin(v){
     var L=adminLists(),nrep=L.nrep;
     function phone(x){var p=(x.phone||"").trim();return p?'<a class="phone" href="'+esc(telHref(p))+'">'+esc(p)+'</a>':'<b style="color:var(--danger)">'+tr("brak numeru telefonu")+'</b>'}
@@ -3218,12 +3247,15 @@
       "adm-ok":[tr("Zatwierdzone salony"),tr("Salony widoczne dla klientów.")],
       "adm-draft":[tr("Szkice salonów"),tr("Przygotuj profil salonu przed wizytą: dane, opis, cennik, zdjęcia, podgląd i etykieta WZÓR.")],
       "adm-ann":[tr("Komunikaty"),tr("Wiadomość do wszystkich, do salonów wybranych branż, do klientów (także bez konta) albo do jednego salonu lub klienta.")],
-      "adm-act":[tr("Aktywność salonów"),tr("Kiedy salony ostatnio zmieniały terminy. Salonom bez przypomnień na telefonie możesz wysłać SMS.")]};
+      "adm-act":[tr("Aktywność salonów"),tr("Kiedy salony ostatnio zmieniały terminy. Salonom bez przypomnień na telefonie możesz wysłać SMS.")],
+      "adm-stat":[tr("Statystyki"),tr("Konta klientów, rezerwacje i „Szukam terminu”. Same liczby, bez danych klientów.")]};
     var ttl=titles[sview]||titles["adm-pend"];
     var h='<div class="btn-row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">'+ttl[0]+'</h2><button class="btn ghost sm" type="button" id="aref">'+tr("Odśwież")+'</button></div><p class="sub">'+ttl[1]+'</p>'+pushCardHtml();
     if(pushState==="unknown")refreshPush();
     if(dr.list===null&&window.FLM_DRAFTS)drLoad();
-    if(sview==="adm-draft"){
+    if(sview==="adm-stat"){
+      h+=stHtml();
+    }else if(sview==="adm-draft"){
       h+=drAdmHtml();
     }else if(sview==="adm-ann"){
       h+=annAdmHtml();
@@ -4227,7 +4259,7 @@
     if(t.closest("#pushOff")){disablePush();return}
     if(t.closest("#pushTest")){testPush();return}
     var albl=t.closest("[data-albl]");if(albl){downloadLabel(salons[albl.getAttribute("data-albl")],"pdf",albl.getAttribute("data-sty"));return}
-    if(t.closest("#aref")){if(sview==="adm-ann"){ann.list=null;annAdmLoad()}adminRepT=0;loadReports();toast(tr("Odświeżam zgłoszenia…"));return}
+    if(t.closest("#aref")){if(sview==="adm-stat")stLoad(true);if(sview==="adm-ann"){ann.list=null;annAdmLoad()}adminRepT=0;loadReports();toast(tr("Odświeżam zgłoszenia…"));return}
     if((b=t.closest("[data-areqok]"))){deleteReq(b.dataset.areqok,true);return}
     if((b=t.closest("[data-areqno]"))){if(window.confirm(tr("Odrzucić to zgłoszenie? Zostanie usunięte z listy.")))deleteReq(b.dataset.areqno,false);return}
     if((b=t.closest("[data-akind]"))){addState.kind=b.dataset.akind;renderSalon();return}
