@@ -1029,3 +1029,6 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .sl-stats b{display:block;font-size:26px;line-height:1.1;color:var(--accent)}
 .sl-stats span{font-size:13px;color:var(--muted)}
 .sl-base .sl-grps{color:inherit}
+.rqfilmbtn{display:block;margin:10px auto 0;font-size:15px}
+.rqline .rqfilmbtn{display:inline;margin:0}
+.rqfilm{margin:12px auto 0;max-width:260px}
