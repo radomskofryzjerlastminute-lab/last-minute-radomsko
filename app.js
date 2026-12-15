@@ -471,6 +471,8 @@
  "Gdy nie ma wolnych terminów": "When there are no free slots",
  "Jeśli w danej chwili żaden salon nie ma wolnego terminu, pod przyciskiem „Szukam terminu” zobaczysz listę salonów z godzinami otwarcia i przyciskiem „Zadzwoń”: najpierw te otwarte teraz, potem te, które otwierają się najwcześniej. Wystarczy zapytać, czy znajdą dla Ciebie miejsce.": "If no salon has a free slot right now, below the “Looking for an appointment” button you will see a list of salons with their opening hours and a “Call” button: first those open now, then those opening soonest. Just ask whether they can fit you in.",
  "Film: jak działa „Szukam terminu”": "Video: how “Looking for an appointment” works",
+ "Kasia znalazła termin jednym dotknięciem": "Kasia found an appointment with one tap",
+ "Zobacz, jak działa „Szukam terminu”": "See how “Looking for an appointment” works",
  "Rezerwacja w aplikacji": "Booking in the app",
  "Jeśli salon ma włączone rezerwacje, przy terminie jest przycisk „Zarezerwuj”. Przy „Wolnych godzinach” wybierasz usługę z cennika salonu i godzinę rozpoczęcia. Zakładasz konto z pseudonimem i hasłem (bez telefonu i e-maila) i wysyłasz prośbę. Salon odpowiada zwykle w 30 minut (prośby z wieczoru – rano); status widzisz w „Moje rezerwacje”, a po włączeniu powiadomień dostajesz informację na telefon. Naraz możesz mieć najwyżej 2 rezerwacje w jednej branży (np. u fryzjera), 4 łącznie, i w każdej chwili je odwołać.": "If the salon has bookings on, slots show a “Book” button. For “Free hours” you pick a service from the salon's price list and a start time. You create an account with a nickname and password (no phone or e-mail) and send a request. The salon usually replies within 30 minutes (evening requests – in the morning); you see the status in “My bookings”, and with notifications on you get a message on your phone. You can have at most 2 bookings in one category (e.g. hairdresser), 4 in total, and cancel them anytime.",
  "W zakładce „Rezerwacje” włączasz przyjmowanie rezerwacji przez aplikację. Klient wysyła prośbę (widzisz tylko jego pseudonim), a termin od razu znika z listy. Przy „Wolnych godzinach” klient wybiera usługę z Twojego cennika i godzinę – zajęty jest tylko ten kawałek, reszta zostaje wolna, a po odrzuceniu lub odwołaniu czas wraca do okienka. Potwierdź albo odrzuć ją w ciągu 30 minut – inaczej wygaśnie i termin wróci na listę (prośby z wieczoru i nocy czekają do rana). Powiadomienia o nowych prośbach przychodzą na telefony z włączonymi przypomnieniami. Gdy odwołasz wizytę albo zwolnisz lub usuniesz zarezerwowany termin, klient dostanie powiadomienie. Klient może mieć naraz najwyżej 2 rezerwacje w jednej branży (4 łącznie) – dotyczy to także wizyt z „Klienci szukają”.": "In the “Bookings” tab you turn on in-app bookings. A customer sends a request (you only see their nickname) and the slot disappears from the list right away. For “Free hours” the customer picks a service from your price list and a time – only that part is taken, the rest stays free, and after a decline or cancellation the time returns to the window. Confirm or decline within 30 minutes – otherwise it expires and the slot returns to the list (evening and night requests wait until morning). New request notifications go to phones with reminders on. If you cancel a visit or free or delete a booked slot, the customer is notified. A client can have at most 2 bookings in one category at a time (4 in total) – this also covers visits from “Clients looking”.",
@@ -1445,6 +1447,16 @@
     var f=b==="fryzjer";
     return '<a class="tryon" href="przymierz/'+(f?'#wlosy':'')+'"><span class="tryic" aria-hidden="true">'+(f?'💇🧔':'💄💅')+'</span><span class="tryt"><b>'+esc(tr(f?"Przymierz kolor włosów i brodę":"Przymierz makijaż i paznokcie"))+'</b><small>'+esc(tr(f?"Sprawdź nowy kolor włosów, brodę albo wąsy w kamerze telefonu":"Sprawdź kolor szminki i lakieru w kamerze telefonu"))+'</small></span><span class="tryarr" aria-hidden="true">→</span></a>';
   }
+  /* kafelek z reklamą (Kasia i Ania) na stronie głównej: film odtwarza się dopiero po dotknięciu */
+  function adTileHtml(){
+    if(mySlug||mode!=="client")return "";
+    return '<div class="adtile"><button type="button" class="adbtn" data-adfilm="1"><img src="film-szukam-terminu-reklama.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Kasia znalazła termin jednym dotknięciem"))+'</b><small>'+esc(tr("Zobacz, jak działa „Szukam terminu”"))+' · 36 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-adfilm]");if(!b)return;
+    var v=document.createElement("video");v.src="film-szukam-terminu-reklama.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu-reklama.jpg";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
+    b.replaceWith(v);var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+  });
   /* kafelki branż na stronie głównej */
   function branchTilesHtml(){
     var cnt={};GROUPS.forEach(function(g){cnt[g.k]=0});
@@ -2097,12 +2109,12 @@
     return '<div class="rqcard"><b>'+tr("Nie ma terminu dla Ciebie?")+'</b><p>'+tr("Napisz, czego szukasz, np. „strzyżenie męskie, dziś po 16”. Salony z tej branży dostaną powiadomienie i zaproponują godzinę.")+'</p><button class="btn" type="button" data-rqopen="1">'+tr("Szukam terminu")+'</button>'+rqFilmBtn()+'</div>';
   }
   /* krótki film „Szukam terminu” (30 s): odtwarza się dopiero po dotknięciu */
-  function rqFilmBtn(){return '<button class="link rqfilmbtn" type="button" data-rqfilm="1"><span aria-hidden="true">▶</span> '+tr("Zobacz, jak to działa")+' <span class="meta">(36 s)</span></button>'}
+  function rqFilmBtn(){return '<button class="link rqfilmbtn" type="button" data-rqfilm="1"><span aria-hidden="true">▶</span> '+tr("Zobacz, jak to działa")+' <span class="meta">(30 s)</span></button>'}
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-rqfilm]");if(!b)return;
     var host=b.closest(".rqcard,.rqline")||b.parentNode;
     var w=document.createElement("div");w.className="rqfilm";
-    var v=document.createElement("video");v.src="film-szukam-terminu-reklama.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu-reklama.jpg";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
+    var v=document.createElement("video");v.src="film-szukam-terminu.mp4?v=2";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu.jpg?v=2";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
     w.appendChild(v);b.remove();host.insertAdjacentElement(host.classList.contains("rqline")?"afterend":"beforeend",w);
     var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
@@ -2580,7 +2592,7 @@
       cview="find";app.innerHTML=topInstallHtml()+whoBarHtml()+findHtml();return;
     }
     paintHero();
-    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml())+((branch==="uroda"||branch==="fryzjer")&&(cview==="find"||cview==="all")?tryonHtml(branch):'');
+    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml()+adTileHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml())+((branch==="uroda"||branch==="fryzjer")&&(cview==="find"||cview==="all")?tryonHtml(branch):'');
   }
   /* przycisk „Dodaj do ekranu głównego” na górze strony klienta (telefon, aplikacja jeszcze nie dodana); po kliknięciu:
    * Android z gotowym oknem systemowym – od razu okno instalacji, w innym przypadku instrukcja tuż pod przyciskiem */

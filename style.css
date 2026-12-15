@@ -1032,3 +1032,12 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .rqfilmbtn{display:block;margin:10px auto 0;font-size:15px}
 .rqline .rqfilmbtn{display:inline;margin:0}
 .rqfilm{margin:12px auto 0;max-width:260px}
+.adtile{margin:0 0 14px}
+.adbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);text-align:left;cursor:pointer;font:inherit}
+.adbtn img{flex:none;width:54px;height:96px;object-fit:cover;border-radius:10px;background:#000}
+.adt{flex:1;display:flex;flex-direction:column;gap:4px}
+.adt b{font-size:15px;line-height:1.3}
+.adt small{font-size:13px;color:var(--muted)}
+.adplay{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px;box-sizing:border-box}
+.adbtn:hover .adplay,.adbtn:focus-visible .adplay{transform:scale(1.07)}
+.adtile .promovid{max-width:260px}
