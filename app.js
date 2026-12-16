@@ -208,6 +208,9 @@
  "Pokaż salonowi": "Show it to the salon",
  "Wyślij link": "Send link",
  "Zgłoś nam salon": "Report a salon to us",
+ "Twój salon też musi tu być": "Your salon should be here too",
+ "Zobacz film i pokaż go w swoim salonie": "Watch the video and show it at your salon",
+ "Film: dlaczego warto dodać salon": "Video: why add your salon",
  "Last Minute Radomsko": "Last Minute Radomsko",
  "Zobacz aplikację z wolnymi terminami: fryzjer, uroda i zdrowie w Radomsku i okolicach. Może dodasz w niej swój salon?": "Check out this app with free appointments for hair, beauty and health in Radomsko and nearby. Maybe you would like to add your salon?",
  "Link skopiowany. Wklej go w wiadomości do salonu.": "Link copied. Paste it in a message to the salon.",
@@ -2602,10 +2605,20 @@
   function inviteHtml(){
     /* bez kafelka (wyglądał jak kolejny salon na liście) – zostaje tylko link do zgłoszenia salonu */
     var h='<p class="hint" style="text-align:center;margin-top:22px">'+tr("Nie ma Twojego salonu na liście?")+' <button class="link" type="button" id="reportBtn">'+tr("Zgłoś nam salon")+'</button></p>';
+    h+=zgTileHtml();
     if(pitchOpen)return h+pitchHtml();
     if(!contactOpen)return h;
     return h+reqBoxHtml();
   }
+  /* kafelek z filmem „Twój salon też musi tu być” pod „Zgłoś nam salon”: film odtwarza się dopiero po dotknięciu (jak reklama Kasi) */
+  function zgTileHtml(){
+    return '<div class="adtile zgtile"><button type="button" class="adbtn" data-zgfilm="1"><img src="film-zglos-salon.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Twój salon też musi tu być"))+'</b><small>'+esc(tr("Zobacz film i pokaż go w swoim salonie"))+' · 30 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-zgfilm]");if(!b)return;
+    var v=document.createElement("video");v.src="film-zglos-salon.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-zglos-salon.jpg";v.className="promovid";v.setAttribute("aria-label",tr("Film: dlaczego warto dodać salon"));
+    b.replaceWith(v);v.addEventListener("ended",function(){if(v.isConnected)v.replaceWith(b)});var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+  });
   async function shareApp(){
     var url=location.origin+location.pathname,data={title:tr("Last Minute Radomsko"),text:tr("Zobacz aplikację z wolnymi terminami: fryzjer, uroda i zdrowie w Radomsku i okolicach. Może dodasz w niej swój salon?"),url:url};
     try{
