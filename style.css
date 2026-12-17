@@ -1092,3 +1092,12 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .forgot summary{cursor:pointer;color:var(--accent-ink);text-decoration:underline}
 .forgot>p{margin-top:6px}
 .nttx small .ichs{margin-top:5px}
+
+/* v155: administrator dodaje terminy za salon */
+.actbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 12px;padding:10px 14px;border-radius:var(--r);background:var(--warn-bg);color:var(--fg);font-size:15px;line-height:1.4}
+.actbar>svg{width:20px;height:20px;flex:none;color:var(--warn)}
+.actbar>span{flex:1 1 200px}
+.actseg{margin:0 0 14px}
+.actpick{margin-bottom:14px}
+.actpick label svg,[data-actfor] svg{width:17px;height:17px;margin-right:6px;vertical-align:-3px}
+.actpick select{flex:1 1 200px;min-width:0}

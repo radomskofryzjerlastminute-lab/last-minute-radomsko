@@ -1076,6 +1076,14 @@
    "Efekty Waszej pracy.": "Results of your work.",
    "Tylko własne zdjęcia. Klient na zdjęciu – tylko za jego zgodą.": "Your own photos only. A client in a photo – only with their consent."
   });
+  Object.assign(EN,{
+   "Dodajesz terminy za salon": "You're adding slots for",
+   "Panel admina": "Admin panel",
+   "Terminy salonu": "Salon slots",
+   "Dodaj termin za salon": "Add a slot for a salon",
+   "Salon przysyła Ci SMS-a z wolnym terminem, a Ty wpisujesz go tutaj. Klienci widzą termin i dzwonią prosto do salonu.": "The salon texts you a free slot and you enter it here. Clients see the slot and call the salon directly.",
+   "Dalej": "Next"
+  });
   function tr(k,a){var s=(LANG==="en"&&EN[k]!=null)?EN[k]:k;if(a)for(var i=0;i<a.length;i++)s=s.split("{"+i+"}").join(a[i]);return s}
   window.FLM_TR=tr;
   function lc(){return LANG==="en"?"en-GB":"pl-PL"}
@@ -1211,6 +1219,10 @@
   /* ---------- stan ---------- */
   var db=null, canWrite=null, dbMissing=false, loadSlow=false, loadErr=false;
   var salons={}, slots={}, ready={s:false,t:false}, slotsFirst=true;
+  /* v155: administrator działa za salon (actFor = id salonu, actView = add|mine); sid() = salon, którego terminy edytujemy */
+  var actFor=null, actView="add";
+  function sid(){return (isAdmin&&actFor&&salons[actFor])?actFor:curId}
+  function acting(){return !!(isAdmin&&actFor&&salons[actFor])}
   var mode="client", sview="add", curId=null, loginMode="login", profDirty=false, profSaving=null, isAdmin=false, adminChecked=null, adminReports={}, adminReq=[], adminRepT=0, reported={};
   var user=null, locState="idle";
   var cview="find", catF="all", catQ="", catOpen={};
@@ -1370,7 +1382,7 @@
   function minsUntil(x){return slotOff(x)*1440+toMin(x.time)-nowMin()}
   function eff(x){return x.promo!=null?x.promo:x.price}
   function allSlots(){return Object.keys(slots).map(function(k){return slots[k]})}
-  function ownSlots(){return allSlots().filter(function(x){return x.salonId===curId})}
+  function ownSlots(){var id=sid();return allSlots().filter(function(x){return x.salonId===id})}
   function sortSlots(a,b){return a.date<b.date?-1:a.date>b.date?1:toMin(a.time)-toMin(b.time)}
   function priceHtml(x){
     var m=modeOf(x);
@@ -2604,6 +2616,15 @@
   var IC2_OK='<path d="M20 6 9 17l-5-5"/>';
   var IC2_BELL='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
   var IC2_SEND='<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>';
+  var IC2_STORE2='<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-5h4v5"/>';
+  document.addEventListener("click",function(e){
+    var t=e.target.closest&&e.target.closest("[data-actfor],[data-actgo],[data-actexit],[data-actv]");if(!t||!isAdmin)return;
+    if(t.dataset.actexit){actFor=null;editState=null;sview="adm-ok";render();try{window.scrollTo(0,0)}catch(x){}return}
+    if(t.dataset.actv){actView=t.dataset.actv;editState=null;render();return}
+    var id=t.dataset.actfor||($("actSel")&&$("actSel").value);if(!id||!salons[id])return;
+    actFor=id;actView="add";editState=null;addState.time="";addState.to="";addState.promo="";addState.svc="";addState.last=null;
+    render();try{window.scrollTo(0,0)}catch(x){}
+  });
   function tipB(t){return '<button type="button" class="tipb" aria-label="'+esc(tr("Więcej informacji"))+'" aria-expanded="false" data-tip="'+esc(t)+'">i</button>'}
   function ich(p,t){return '<span class="ich">'+ic(p)+'<span>'+esc(t)+'</span></span>'}
   function ichs(a){return '<span class="ichs">'+a.join("")+'</span>'}
@@ -2900,6 +2921,14 @@
         return '<button role="tab" data-snav="'+t[0]+'" aria-selected="'+(sview===t[0]||(t[0]==="help"&&sview==="kontakt"))+'">'+t[1]+'</button>';
       }).join("")+'</nav><div id="sbanner">'+approvalHtml(s)+'</div><section id="sview"></section>'+addHomeHtml();
     var v=$("sview");
+    if(acting()){
+      var as=salons[actFor];
+      $("sbanner").innerHTML='<div class="actbar" role="status">'+ic(IC2_STORE2)+'<span>'+tr("Dodajesz terminy za salon")+' <b>'+esc(as.name)+'</b>'+(as.phone?' · '+esc(as.phone):'')+'</span><button class="btn ghost sm" type="button" data-actexit="1">← '+tr("Panel admina")+'</button></div>'+
+        '<div class="seg actseg" role="group" aria-label="'+tr("Terminy salonu")+'">'+[["add",tr("Dodaj termin")],["mine",tr("Terminy salonu")]].map(function(k){return '<button type="button" data-actv="'+k[0]+'" aria-pressed="'+(actView===k[0])+'">'+k[1]+'</button>'}).join("")+'</div>';
+      var nv=document.querySelector("#app nav.tabs");if(nv)nv.hidden=true;
+      if(actView==="mine")renderMine(v);else renderAdd(v,as);
+      return;
+    }
     if(!isAdmin){loadSalBk();loadSalReq();ctUnreadCheck()}
     if(!isAdmin&&sview.indexOf("adm-")===0)sview="add";
     if(isAdmin&&sview.indexOf("adm-")!==0)sview="adm-pend";
@@ -3278,9 +3307,11 @@
     }else if(sview==="adm-act"){
       h+=actHtml(L.ok,phone);
     }else if(sview==="adm-ok"){
+      if(L.ok.length)h+='<div class="card pad actpick"><label class="f" for="actSel">'+ic(IC2_CAL)+tr("Dodaj termin za salon")+tipB(tr("Salon przysyła Ci SMS-a z wolnym terminem, a Ty wpisujesz go tutaj. Klienci widzą termin i dzwonią prosto do salonu."))+'</label><div class="btn-row"><select id="actSel">'+L.ok.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join("")+'</select><button class="btn sm" type="button" data-actgo="1">'+tr("Dalej")+'</button></div></div>';
       h+=L.ok.length?L.ok.map(function(x){
         var n=nrep(x);
         return '<div class="card pad" style="margin-bottom:10px"><h3>'+esc(x.name)+(x.hidden?' <span class="pill booked">'+tr("ukryty")+'</span>':'')+'</h3><div class="meta">'+esc(x.address?withCity(x.address):tr("brak adresu"))+' · '+tr("terminów:")+' '+slotCount(x.id)+'</div>'+
+          '<div class="btn-row" style="margin:8px 0 4px"><button class="btn sm" type="button" data-actfor="'+esc(x.id)+'">'+ic(IC2_CAL)+tr("Dodaj termin za salon")+'</button></div>'+
           '<p style="margin:8px 0">'+tr("Telefon:")+' '+phone(x)+(n?' · <span class="pill booked">'+tr("Zgłoszenia:")+' '+n+'</span>':'')+'</p>'+adminPhotos(x)+
           '<table style="border-collapse:collapse;margin:2px 0 10px;font-size:14px"><tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Widoczność dla klientów:")+'</td><td style="padding:3px 0"><span class="pill '+(x.hidden?'booked':'free')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px">'+(x.hidden?tr("UKRYTY – tylko przez link / QR"):tr("PUBLICZNY – widzą go wszyscy"))+'</span></td></tr>'+
           '<tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Zgoda na ukrycie:")+'</td><td style="padding:3px 0"><span class="pill'+(x.hideAllowed?' booked':'')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px'+(x.hideAllowed?'':';background:rgba(127,127,127,.14);color:inherit')+'">'+(x.hideAllowed?tr("NADANA – salon może sam wybrać"):tr("BRAK – salon nie może się ukryć"))+'</span></td></tr></table>'+
@@ -3645,7 +3676,7 @@
     var selDate=dateOf(addState.day),closed=closedOn(s,selDate),hol=holidayName(selDate),inWin=addState.day<NDAYS;
     var dayInfo='<div class="selday"><b>'+esc(dayDate(addState.day))+'</b>'+(hol?' <span class="tag holtag">'+esc(hol)+'</span>':'')+'</div>';
     var wk=weeklyClosed(s,selDate),wkOnly=closed&&wk&&!closedManual(s,selDate);
-    var closeBtn='<button class="btn ghost sm" type="button" data-closeday="1">'+(wkOnly?tr("Otwórz salon tego dnia"):closed?tr("Otwórz ten dzień"):tr("Zamknięte (święto, urlop)"))+'</button>';
+    var closeBtn=acting()?'':'<button class="btn ghost sm" type="button" data-closeday="1">'+(wkOnly?tr("Otwórz salon tego dnia"):closed?tr("Otwórz ten dzień"):tr("Zamknięte (święto, urlop)"))+'</button>';
     if(closed||!inWin){
       v.innerHTML='<h2>'+tr("Dodaj termin last minute")+'</h2><p class="sub">'+tr("Wybierz dzień w kalendarzu")+'</p><div class="card pad addcard">'+calHtml(s)+dayInfo+
         '<p class="note'+(closed?' warn':'')+'">'+(wkOnly?tr("W profilu salonu ten dzień tygodnia jest zamknięty. Jeśli wyjątkowo pracujesz, otwórz salon tego dnia."):closed?tr("Salon jest tego dnia zamknięty. Klienci nie zobaczą terminów z tego dnia."):tr("Terminy last minute dodajesz na najbliższe 14 dni. Ten dzień możesz już teraz oznaczyć jako zamknięty."))+'</p><div class="btn-row">'+closeBtn+'</div></div>';
@@ -3704,7 +3735,7 @@
   }
   async function submitAdd(){
     if(!needWrite())return;
-    var s=salons[curId],err=$("aerr"),t=addState.time,range=addState.kind==="range";
+    var s=salons[sid()],err=$("aerr"),t=addState.time,range=addState.kind==="range";
     function bad(m){err.textContent=m;err.hidden=false}
     if(!t)return bad(tr("Wpisz godzinę rozpoczęcia."));
     if(!(addState.day>=0&&addState.day<NDAYS))return bad(tr("Wybierz dzień z najbliższych 14 dni."));
@@ -3727,9 +3758,9 @@
     if(ov)return bad(tr("Ten czas nachodzi na termin {0}–{1} ({2}). Wybierz inną godzinę.",[ov.time,endOf(ov),slotLabel(ov)]));
     try{
       var rec;
-      if(range)rec={salonId:curId,date:date,time:t,dur:b-a,service:"",price:null,promo:null,taken:false,priceMode:"ask"};
+      if(range)rec={salonId:sid(),date:date,time:t,dur:b-a,service:"",price:null,promo:null,taken:false,priceMode:"ask"};
       else{
-        rec={salonId:curId,date:date,time:t,dur:sv.dur,service:sv.name,price:sv.price==null?null:sv.price,promo:pc.promo,taken:false};
+        rec={salonId:sid(),date:date,time:t,dur:sv.dur,service:sv.name,price:sv.price==null?null:sv.price,promo:pc.promo,taken:false};
         if(modeOf(sv)!=="exact")rec.priceMode=modeOf(sv);
         if(pc.pct!=null)rec.promoPct=pc.pct;
         if(noPrice(s)){rec.price=null;rec.promo=null;rec.priceMode="ask";delete rec.promoPct}
@@ -3751,10 +3782,10 @@
     html+='<p class="hint" style="margin:-8px 0 0">'+tr("Widoczne dla klientów teraz:")+' <b>'+free+'</b></p>';
     DAYS.forEach(function(_,d){
       var rows=list.filter(function(x){return slotOff(x)===d});if(!rows.length)return;
-      html+='<div class="daylab free d'+d+'">'+dayHead(d)+(closedOn(salons[curId],dateOf(d))?' <span class="pill booked">'+tr("zamknięte")+'</span>':'')+'</div><div class="card pad" style="padding-top:4px;padding-bottom:4px">'+rows.map(function(x){
+      html+='<div class="daylab free d'+d+'">'+dayHead(d)+(closedOn(salons[sid()],dateOf(d))?' <span class="pill booked">'+tr("zamknięte")+'</span>':'')+'</div><div class="card pad" style="padding-top:4px;padding-bottom:4px">'+rows.map(function(x){
         var st=stateOf(x);
         if(editState&&editState.id===x.id&&st!=="past")return editHtml(x);
-        return '<div class="srow'+(st==="past"?' dim':'')+'"><div class="t">'+esc(x.time)+'</div><div class="sv">'+(isRange(x)?'<div>'+tr("Wolne godziny")+' <span class="meta">· '+esc(x.time)+'–'+endOf(x)+'</span></div><div class="meta">'+(noPrice(salons[curId])?tr("bez usługi"):tr("bez usługi i ceny"))+'</div>':'<div>'+esc(svcName(x.service))+' <span class="meta">· '+x.dur+' min</span></div>'+(noPrice(salons[curId])?'':'<div class="meta price">'+priceHtml(x)+(modeOf(x)==="ask"&&x.promoPct?'<span class="off">−'+x.promoPct+'%</span>':'')+'</div>'))+'</div>'+
+        return '<div class="srow'+(st==="past"?' dim':'')+'"><div class="t">'+esc(x.time)+'</div><div class="sv">'+(isRange(x)?'<div>'+tr("Wolne godziny")+' <span class="meta">· '+esc(x.time)+'–'+endOf(x)+'</span></div><div class="meta">'+(noPrice(salons[sid()])?tr("bez usługi"):tr("bez usługi i ceny"))+'</div>':'<div>'+esc(svcName(x.service))+' <span class="meta">· '+x.dur+' min</span></div>'+(noPrice(salons[curId])?'':'<div class="meta price">'+priceHtml(x)+(modeOf(x)==="ask"&&x.promoPct?'<span class="off">−'+x.promoPct+'%</span>':'')+'</div>'))+'</div>'+
           '<div class="act btn-row">'+pill(st)+(slotBooking(x.id)?'<span class="pill bkp">'+esc(tr("rezerwacja: {0}",[slotBooking(x.id).nick]))+'</span>':'')+(st==="free"?'<button class="btn sm" data-stake="'+esc(x.id)+'" type="button">'+tr("Zajęty")+'</button><button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button><button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':st==="taken"?'<button class="btn ghost sm" data-sfree="'+esc(x.id)+'" type="button">'+tr("Znów wolny")+'</button><button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button><button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':'')+'</div></div>';
       }).join("")+'</div>';
     });
@@ -3763,7 +3794,7 @@
 
   /* --- edycja terminu --- */
   function editSvcOpts(x,sel){
-    var s=salons[curId],o='<option value="cur"'+(sel==="cur"?" selected":"")+'>'+tr("Bez zmiany:")+' '+esc(svcName(x.service))+(noPrice(s)?'':' ('+priceLabel(x)+')')+'</option>';
+    var s=salons[sid()],o='<option value="cur"'+(sel==="cur"?" selected":"")+'>'+tr("Bez zmiany:")+' '+esc(svcName(x.service))+(noPrice(s)?'':' ('+priceLabel(x)+')')+'</option>';
     allSvc(s).forEach(function(v){o+='<option value="'+esc(v.id)+'"'+(String(v.id)===String(sel)?" selected":"")+'>'+esc(svcName(v.name))+(noPrice(s)?'':' ('+priceLabel(v)+')')+'</option>'});
     return o;
   }
@@ -3777,18 +3808,18 @@
   }
   function editHtml(x){
     var e=editState;if(e.range)return rangeEditHtml(e);
-    var em=e.svc==="cur"?modeOf(x):modeOf(allSvc(salons[curId]).filter(function(v){return String(v.id)===String(e.svc)})[0]);
+    var em=e.svc==="cur"?modeOf(x):modeOf(allSvc(salons[sid()]).filter(function(v){return String(v.id)===String(e.svc)})[0]);
     return '<div class="srow" style="grid-template-columns:minmax(0,1fr)"><form id="editForm" class="book" novalidate><h3 style="font-size:16px;margin-bottom:10px">'+tr("Edytuj termin")+'</h3>'+
       '<div class="field"><span style="display:block;font-weight:500;font-size:14px;margin-bottom:4px">'+tr("Dzień")+'</span><div class="seg days" id="edaySeg" role="group" aria-label="'+tr("Dzień")+'">'+
       DAYS.map(function(d,i){return '<button type="button" data-eday="'+i+'" aria-pressed="'+(e.day===i)+'">'+d+'</button>'}).join("")+'</div></div>'+
-      '<div class="'+(noPrice(salons[curId])?'two':'row3')+'"><div class="field"><label class="f" for="et">'+tr("Godzina")+'</label><select id="et">'+timeOpts(e.time)+'</select></div>'+
+      '<div class="'+(noPrice(salons[sid()])?'two':'row3')+'"><div class="field"><label class="f" for="et">'+tr("Godzina")+'</label><select id="et">'+timeOpts(e.time)+'</select></div>'+
       '<div class="field"><label class="f" for="es">'+tr("Usługa")+'</label><select id="es">'+editSvcOpts(x,e.svc)+'</select></div>'+
-      (noPrice(salons[curId])?'':'<div class="field"><label class="f" for="ep">'+(em==="ask"?tr("Zniżka (%)"):tr("Cena promocyjna (zł)"))+'</label><input id="ep" inputmode="decimal" placeholder="'+(em==="ask"?tr("brak zniżki"):tr("brak promocji"))+'" value="'+esc(e.promo)+'"></div>')+'</div>'+
+      (noPrice(salons[sid()])?'':'<div class="field"><label class="f" for="ep">'+(em==="ask"?tr("Zniżka (%)"):tr("Cena promocyjna (zł)"))+'</label><input id="ep" inputmode="decimal" placeholder="'+(em==="ask"?tr("brak zniżki"):tr("brak promocji"))+'" value="'+esc(e.promo)+'"></div>')+'</div>'+
       '<p class="err" id="eerr" hidden></p><div class="btn-row"><button class="btn sm" type="submit">'+tr("Zapisz zmiany")+'</button><button class="btn ghost sm" type="button" data-secancel="1">'+tr("Anuluj")+'</button></div></form></div>';
   }
   async function submitEdit(){
     if(!needWrite())return;
-    var e=editState,x=e&&slots[e.id],s=salons[curId],err=$("eerr");
+    var e=editState,x=e&&slots[e.id],s=salons[sid()],err=$("eerr");
     function bad(m){err.textContent=m;err.hidden=false}
     if(!x){editState=null;render();return}
     if(e.range){
@@ -4301,7 +4332,7 @@
     }
     if(t.closest("#closePitch")){pitchOpen=false;render();return}
     if(t.closest("#shareBtn")){shareApp();return}
-    if(t.id==="logout"){guardLeave(function(){me={st:"none",nick:""};salBk=null;salBkT=0;micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";if(window.FLM_AUTH)remUnlink(oldId).then(function(){window.FLM_AUTH.signOut()});render()});return}
+    if(t.id==="logout"){actFor=null;guardLeave(function(){me={st:"none",nick:""};salBk=null;salBkT=0;micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";if(window.FLM_AUTH)remUnlink(oldId).then(function(){window.FLM_AUTH.signOut()});render()});return}
     if(t.id==="switchMode"){loginMode=loginMode==="register"?"login":"register";renderLogin();return}
     if((b=t.closest("[data-snav]"))){var nv=b.dataset.snav;if(nv===sview)return;if(nv.indexOf("adm-")===0)adminRepT=0;guardLeave(function(){micStop();sview=nv;editState=null;render();if(nv==="kontakt")ctLoad();if(nv==="adm-msg")admLoadList(true)});return}
     if((b=t.closest("[data-sedit]"))){
