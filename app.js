@@ -1041,6 +1041,7 @@
    "Bezpłatna": "Free",
    "Bez reklam": "No ads",
    "Bez śledzenia": "No tracking",
+   "Bez podawania danych": "No personal details needed",
    "Dane zbieramy dopiero, gdy założysz konto, włączysz powiadomienia albo wyślesz zgłoszenie.": "We collect data only when you create an account, turn on notifications or send a request.",
    "max 1/h z salonu": "max 1/h per salon",
    "Wizyty": "Visits",
@@ -4713,7 +4714,7 @@
     var src=document.querySelector('#priv [data-l="'+LANG+'"]')||document.querySelector('#priv [data-l="pl"]');
     el.innerHTML='<div class="bkback"></div><div class="bkbox card pad termsbox" role="dialog" aria-modal="true" aria-labelledby="termsTitle" aria-describedby="termsTxt">'+
       '<div class="bktop"><h2 id="termsTitle">'+tr("Witaj w Last Minute Radomsko")+'</h2><div class="seg langsw" role="group" aria-label="Język / Language"><button type="button" data-lang="pl" aria-pressed="'+(LANG==="pl")+'" lang="pl">PL</button><button type="button" data-lang="en" aria-pressed="'+(LANG==="en")+'" lang="en">EN</button></div></div>'+
-      '<p id="termsTxt">'+ichs([ich(IC2_OK,tr("Bezpłatna")),ich(IC2_OK,tr("Bez reklam")),ich(IC2_OK,tr("Bez śledzenia"))])+'<span class="tline">'+tr("Dane zbieramy dopiero, gdy założysz konto, włączysz powiadomienia albo wyślesz zgłoszenie.")+'</span></p>'+
+      '<p id="termsTxt">'+ichs([ich(IC2_OK,tr("Bezpłatna")),ich(IC2_OK,tr("Bez reklam")),ich(IC2_OK,tr("Bez podawania danych"))])+'</p>'+
       '<p><button class="link" type="button" id="termsRead" aria-expanded="'+termsRead+'" aria-controls="termsBody">'+(termsRead?tr("Ukryj informację o prywatności i zasady korzystania"):tr("Przeczytaj informację o prywatności i zasady korzystania"))+'</button></p>'+
       '<div id="termsBody" class="termsbody priv"'+(termsRead?'':' hidden')+' tabindex="0">'+(src?src.innerHTML:'')+'</div>'+
       (mode==="client"&&(ntPerm()==="default"||ntPerm()==="granted")?'<label class="chk ntchk" for="termsNtf"><input type="checkbox" id="termsNtf"'+(termsNtf?' checked':'')+'> '+tr("Powiadamiaj mnie o wolnych terminach i odpowiedziach salonów")+'</label>':'')+
