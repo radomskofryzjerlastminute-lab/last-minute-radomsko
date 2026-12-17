@@ -1084,6 +1084,164 @@
    "Salon przysyła Ci SMS-a z wolnym terminem, a Ty wpisujesz go tutaj. Klienci widzą termin i dzwonią prosto do salonu.": "The salon texts you a free slot and you enter it here. Clients see the slot and call the salon directly.",
    "Dalej": "Next"
   });
+  Object.assign(EN,{
+   "Ten szybki link już nie działa. Poproś o nowy.": "This quick link no longer works. Ask for a new one.",
+   "Nie udało się otworzyć szybkiego linku. Sprawdź internet.": "Couldn't open the quick link. Check your connection.",
+   "Spróbuj ponownie": "Try again",
+   "Szybkie dodawanie": "Quick add",
+   "Ten link otwiera dodawanie terminów bez logowania. Nie udostępniaj go – kto go ma, może zmieniać terminy salonu.": "This link opens slot adding without signing in. Don't share it – anyone who has it can change the salon's slots.",
+   "Zamknij": "Close",
+   "Szybki link do dodawania terminów": "Quick link for adding slots",
+   "Link otwiera formularz dodawania terminów bez logowania – zapisz go w zakładkach telefonu. Nie udostępniaj go: kto go ma, może zmieniać terminy salonu. Nowy link wyłącza poprzedni.": "The link opens the add-slot form without signing in – save it as a bookmark on your phone. Don't share it: anyone who has it can change your slots. A new link disables the previous one.",
+   "Funkcja niedostępna – uruchom w Supabase plik supabase-szybki-link.sql.": "Not available – run supabase-szybki-link.sql in Supabase.",
+   "zapisz go teraz – pokażemy go tylko raz": "save it now – we show it only once",
+   "aktywny od {0}": "active since {0}",
+   "użyty {0}": "used {0}",
+   "Wymień link": "Replace link",
+   "Utwórz link": "Create link",
+   "Wyłącz": "Turn off",
+   "Link do dodawania wolnych terminów w Last Minute Radomsko (bez logowania): {0} Zapisz go w telefonie i nie udostępniaj.": "Link for adding free slots in Last Minute Radomsko (no sign-in): {0} Save it on your phone and don't share it.",
+   "Wyślij SMS do salonu": "Text it to the salon",
+   "pokazujemy go tylko teraz": "shown only now",
+   "Szybki link": "Quick link",
+   "Tworzy link do dodawania terminów bez logowania i pozwala wysłać go salonowi SMS-em. Poprzedni link salonu przestaje działać.": "Creates a link for adding slots without signing in and lets you text it to the salon. The salon's previous link stops working.",
+   "Ten czas nachodzi na inny termin. Wybierz inną godzinę.": "This time overlaps another slot. Pick a different time.",
+   "Dziś dodano już dużo terminów z tego linku. Spróbuj jutro albo zaloguj się.": "Many slots were already added from this link today. Try tomorrow or sign in.",
+   "Tego terminu już nie ma.": "This slot no longer exists.",
+   "Link skopiowany.": "Link copied.",
+   "Szybki link zamknięty na tym telefonie.": "Quick link closed on this phone.",
+   "Szybki link wyłączony.": "Quick link turned off."
+  });
+  /* v156: brakujące tłumaczenia EN (głównie „Szukam terminu”, statystyki admina) */
+  Object.assign(EN,{
+   "Możesz mieć naraz najwyżej 2 rezerwacje w jednej branży (np. u fryzjera) i 4 łącznie. Odwołaj jedną w „Moje rezerwacje”.": "You can have at most 2 bookings in one category (e.g. at a hairdresser) and 4 in total at a time. Cancel one in “My bookings”.",
+   "Dowolna pora": "Any time",
+   "Rano (do 12)": "Morning (until 12)",
+   "Po południu (12–17)": "Afternoon (12–5 pm)",
+   "Wieczorem (od 17)": "Evening (from 5 pm)",
+   "o dowolnej porze": "at any time",
+   "rano": "morning",
+   "po południu": "afternoon",
+   "wieczorem": "evening",
+   "pon–pt": "Mon–Fri",
+   "weekend": "weekend",
+   "jak najszybciej": "as soon as possible",
+   "lub": "or",
+   "w ciągu {0} dni": "within {0} days",
+   "PILNE": "URGENT",
+   "Nie ma terminu dla Ciebie?": "No slot for you?",
+   "Napisz, czego szukasz, np. „strzyżenie męskie, dziś po 16”. Salony z tej branży dostaną powiadomienie i zaproponują godzinę.": "Write what you're looking for, e.g. “men's haircut, today after 4 pm”. Salons in this category get a notification and suggest a time.",
+   "Załóż konto albo zaloguj się (pseudonim i hasło), żeby wysłać prośbę do salonów. Salony zobaczą tylko pseudonim.": "Create an account or sign in (nickname and password) to send a request to salons. Salons will only see your nickname.",
+   "Salony z wybranej branży dostaną powiadomienie i zaproponują godzinę.": "Salons in the chosen category get a notification and suggest a time.",
+   "Usługa w branży": "Service category",
+   "Czego szukasz?": "What are you looking for?",
+   "np. ": "e.g. ",
+   "Kiedy?": "When?",
+   "Pilne": "Urgent",
+   "jak najszybciej: dziś lub jutro": "as soon as possible: today or tomorrow",
+   "Konkretny dzień": "Specific day",
+   "wybierasz dzień i porę": "you pick the day and time of day",
+   "Elastycznie": "Flexible",
+   "mogę poczekać, podaję zakres": "I can wait, I give a range",
+   "Salony z branży dostaną powiadomienie z oznaczeniem PILNE. Szukamy dziś i jutro, o dowolnej porze.": "Salons in the category get a notification marked URGENT. We look for today and tomorrow, at any time.",
+   "Pora dnia": "Time of day",
+   "W ciągu": "Within",
+   "3 dni": "3 days",
+   "tygodnia": "a week",
+   "2 tygodni": "2 weeks",
+   "Dni tygodnia": "Days of the week",
+   "nic nie zaznaczone = każdy dzień": "nothing selected = any day",
+   "każdy dzień": "any day",
+   "nic nie zaznaczone = dowolna": "nothing selected = any",
+   "Uwagi (nieobowiązkowe)": "Notes (optional)",
+   "np. krótkie włosy, mogę od 16:30": "e.g. short hair, I can come from 4:30 pm",
+   "Salony zobaczą Twój pseudonim, usługę i termin. Propozycje zobaczysz w „Moje rezerwacje”. Prośba wygaśnie po ostatnim dniu, o który pytasz.": "Salons will see your nickname, the service and the time. You'll see offers in “My bookings”. The request expires after the last day you ask about.",
+   "Wysyłam…": "Sending…",
+   "Wyślij do salonów": "Send to salons",
+   "Wpisz, jakiej usługi szukasz.": "Enter the service you're looking for.",
+   "Nie udało się wysłać. Spróbuj ponownie za chwilę.": "Couldn't send. Try again in a moment.",
+   "W wybranym zakresie nie ma zaznaczonych dni tygodnia. Wydłuż zakres albo zaznacz inne dni.": "The chosen range has none of the selected weekdays. Extend the range or select other days.",
+   "Prośba wysłana. Propozycje salonów zobaczysz w „Moje rezerwacje”.": "Request sent. You'll see salon offers in “My bookings”.",
+   "Masz już 2 aktywne prośby w tej branży (albo 4 łącznie). Zamknij jedną w „Moje rezerwacje” i spróbuj ponownie.": "You already have 2 active requests in this category (or 4 in total). Close one in “My bookings” and try again.",
+   "Odczekaj minutę i spróbuj ponownie.": "Wait a minute and try again.",
+   "Wysłano już 5 próśb w ciągu doby. Spróbuj jutro.": "5 requests were already sent in the last 24 hours. Try tomorrow.",
+   "Sprawdź usługę i termin (po 21:00 wybierz jutro).": "Check the service and the time (after 9 pm choose tomorrow).",
+   "Twoje konto jest zablokowane.": "Your account is blocked.",
+   "Zaloguj się na konto klienta.": "Sign in to a customer account.",
+   "Nie widzisz pasującego terminu? Napisz, czego szukasz – salony z branży dostaną powiadomienie.": "Can't see a suitable slot? Write what you need – salons in the category get a notification.",
+   "aktywna": "active",
+   "umówiona": "booked",
+   "zamknięta": "closed",
+   "wygasła": "expired",
+   "Przyjęte:": "Accepted:",
+   "proponuje": "suggests",
+   "Wizyta jest w Twoich rezerwacjach poniżej – tam napiszesz do salonu albo ją odwołasz.": "The visit is in your bookings below – you can message the salon or cancel it there.",
+   "Salon wie, że przyjdziesz. Jeśli coś się zmieni, zadzwoń.": "The salon knows you're coming. If anything changes, call them.",
+   "Przyjmuję": "Accept",
+   "Czekamy na propozycje salonów. Gdy włączysz powiadomienia, dostaniesz informację na telefon.": "Waiting for salon offers. With notifications on, you'll get an alert on your phone.",
+   "Zamknij prośbę": "Close request",
+   "nowa prośba": "new request",
+   "Przyjąć propozycję: {0}? Salon dostanie powiadomienie, a inne salony przestaną widzieć Twoją prośbę. Jeśli salon przyjmuje rezerwacje w aplikacji, wizyta od razu pojawi się w „Moje rezerwacje”.": "Accept the offer: {0}? The salon gets a notification and other salons stop seeing your request. If the salon takes in-app bookings, the visit appears in “My bookings” right away.",
+   "Umówione! Wizyta jest w „Moje rezerwacje” – możesz tam pisać z salonem albo ją odwołać.": "Booked! The visit is in “My bookings” – you can message the salon or cancel it there.",
+   "Przyjęte. Salon dostanie powiadomienie. Jeśli coś się zmieni, zadzwoń.": "Accepted. The salon gets a notification. If anything changes, call them.",
+   "Ta godzina już minęła albo jest za blisko.": "This time has passed or is too soon.",
+   "Ta propozycja jest już nieaktualna.": "This offer is no longer valid.",
+   "Masz już 2 aktywne rezerwacje w tej branży (albo 4 łącznie). Odwołaj jedną albo zadzwoń do salonu.": "You already have 2 active bookings in this category (or 4 in total). Cancel one or call the salon.",
+   "Nie możesz przyjąć tej propozycji.": "You can't accept this offer.",
+   "Zamknąć tę prośbę? Salony przestaną ją widzieć.": "Close this request? Salons will stop seeing it.",
+   "Prośba zamknięta.": "Request closed.",
+   "Ta funkcja jest chwilowo niedostępna.": "This feature is temporarily unavailable.",
+   "Wczytuję…": "Loading…",
+   "Masz wyłączone rezerwacje w aplikacji – gdy klient przyjmie Twoją propozycję, zadzwoni do Ciebie.": "In-app bookings are off – when a client accepts your offer, they'll call you.",
+   "– wtedy przyjęta propozycja od razu stanie się rezerwacją z czatem i przypomnieniami.": "– then an accepted offer instantly becomes a booking with chat and reminders.",
+   "Brak pilnych próśb.": "No urgent requests.",
+   "przyjęta": "accepted",
+   "przyjął(-ęła) Twoją propozycję:": "accepted your offer:",
+   "Wizyta jest w zakładce „Rezerwacje” – tam masz czat z klientem i możesz ją odwołać.": "The visit is in the “Bookings” tab – there you can chat with the client and cancel it.",
+   "Przejdź do rezerwacji": "Go to bookings",
+   "Zarezerwuj ten czas dla klienta. Klient przyjdzie albo zadzwoni, jeśli coś się zmieni.": "Keep this time for the client. The client will come or call if anything changes.",
+   "rano do 12, po południu 12–17, wieczorem od 17": "morning until 12, afternoon 12–5 pm, evening from 5 pm",
+   "Poza Twoimi godzinami otwarcia w tym zakresie – możesz mimo to zaproponować godzinę.": "Outside your opening hours in this range – you can still suggest a time.",
+   "Twoja propozycja:": "Your offer:",
+   "Zmień": "Change",
+   "np. strzyżenie 50 zł (nieobowiązkowe)": "e.g. haircut 50 zł (optional)",
+   "Uwagi": "Notes",
+   "Wyślij propozycję": "Send offer",
+   "Propozycja wysłana. Klient dostanie powiadomienie.": "Offer sent. The client gets a notification.",
+   "Ta godzina już minęła albo jest niepoprawna.": "This time has passed or is invalid.",
+   "Limit propozycji na dziś został wyczerpany.": "Today's offer limit has been reached.",
+   "Nie możesz odpowiedzieć na tę prośbę.": "You can't respond to this request.",
+   "Ta godzina nie pasuje do zakresu klienta (dzień, dzień tygodnia albo pora dnia).": "This time doesn't match the client's range (day, weekday or time of day).",
+   "Salony": "Salons",
+   "Przyjmuje klientów od ręki": "Takes walk-in clients",
+   "SMS": "SMS",
+   "Nie udało się pobrać statystyk.": "Couldn't load statistics.",
+   "Uruchom w Supabase plik supabase-statystyki-klientow.sql.": "Run supabase-statystyki-klientow.sql in Supabase.",
+   "Jeszcze nikt nie wysłał prośby.": "Nobody has sent a request yet.",
+   "Konta klientów": "Client accounts",
+   "wszystkie konta": "all accounts",
+   "nowe w 7 dni": "new in 7 days",
+   "nowe w 30 dni": "new in 30 days",
+   "z powiadomieniami": "with notifications",
+   "Zablokowane konta:": "Blocked accounts:",
+   "aktywne teraz": "active now",
+   "wysłane dziś": "sent today",
+   "w 7 dni": "in 7 days",
+   "w 30 dni": "in 30 days",
+   "Z propozycją salonu (30 dni):": "With a salon offer (30 days):",
+   "Branże (30 dni)": "Categories (30 days)",
+   "Najczęściej szukane usługi (30 dni)": "Most requested services (30 days)",
+   "Od początku:": "Since the start:",
+   "próśb": "requests",
+   "Rezerwacje i salony": "Bookings and salons",
+   "rezerwacje w 30 dni": "bookings in 30 days",
+   "potwierdzone teraz": "confirmed now",
+   "zatwierdzone salony": "approved salons",
+   "salony z powiadomieniami": "salons with notifications",
+   "Stan na:": "As of:",
+   "Pora wybrana przez klienta:": "Time of day chosen by the client:",
+  "Konta klientów, rezerwacje i „Szukam terminu”. Same liczby, bez danych klientów.": "Client accounts, bookings and “Find me a slot”. Numbers only, no client data."
+  });
   function tr(k,a){var s=(LANG==="en"&&EN[k]!=null)?EN[k]:k;if(a)for(var i=0;i<a.length;i++)s=s.split("{"+i+"}").join(a[i]);return s}
   window.FLM_TR=tr;
   function lc(){return LANG==="en"?"en-GB":"pl-PL"}
@@ -1221,7 +1379,19 @@
   var salons={}, slots={}, ready={s:false,t:false}, slotsFirst=true;
   /* v155: administrator działa za salon (actFor = id salonu, actView = add|mine); sid() = salon, którego terminy edytujemy */
   var actFor=null, actView="add";
-  function sid(){return (isAdmin&&actFor&&salons[actFor])?actFor:curId}
+  function sid(){if(isAdmin&&actFor&&salons[actFor])return actFor;if(qmode())return qt.id;return curId}
+  /* v156: szybki link salonu #t/<kod> – dodawanie terminów bez logowania; kod zapamiętany w localStorage "flm_qt" */
+  var qt=null;try{var q0=localStorage.getItem("flm_qt");if(q0&&/^[a-f0-9]{64}$/.test(q0))qt={tok:q0,id:null,name:"",busy:false,err:false}}catch(e){}
+  function qmode(){return !!(mode==="salon"&&!curId&&qt&&qt.id&&salons[qt.id])}
+  function qSet(tok){if(qt&&qt.tok===tok)return;qt={tok:tok,id:null,name:"",busy:false,err:false};actView="add";try{localStorage.setItem("flm_qt",tok)}catch(e){}}
+  function qClear(){qt=null;try{localStorage.removeItem("flm_qt")}catch(e){}}
+  async function qOpen(){
+    if(!qt||qt.id||qt.busy||!window.FLM_QUICK)return;
+    qt.busy=true;qt.err=false;var q=qt;
+    try{var r=await window.FLM_QUICK.open(q.tok);if(!r||!r.salon_id)throw new Error("bad_link");q.id=r.salon_id;q.name=r.name||""}
+    catch(e){if(String(e&&e.message||"").indexOf("bad_link")>=0){if(qt===q)qClear();toast(tr("Ten szybki link już nie działa. Poproś o nowy."))}else q.err=true}
+    q.busy=false;render();
+  }
   function acting(){return !!(isAdmin&&actFor&&salons[actFor])}
   var mode="client", sview="add", curId=null, loginMode="login", profDirty=false, profSaving=null, isAdmin=false, adminChecked=null, adminReports={}, adminReq=[], adminRepT=0, reported={};
   var user=null, locState="idle";
@@ -1341,6 +1511,12 @@
     var c=e&&e.code;
     if(c==="name_taken")return tr("Salon o takiej nazwie już istnieje.");
     var em=String(e&&e.message||"");
+    if(em.indexOf("bad_link")>=0)return tr("Ten szybki link już nie działa. Poproś o nowy.");
+    if(em.indexOf("overlap")>=0)return tr("Ten czas nachodzi na inny termin. Wybierz inną godzinę.");
+    if(em.indexOf("bad_date")>=0)return tr("Wybierz dzień z najbliższych 14 dni.");
+    if(/\bpast\b/.test(em))return tr("Ta godzina już minęła. Wybierz późniejszą godzinę albo inny dzień.");
+    if(/\blimit\b/.test(em))return tr("Dziś dodano już dużo terminów z tego linku. Spróbuj jutro albo zaloguj się.");
+    if(em.indexOf("no_slot")>=0)return tr("Tego terminu już nie ma.");
     if(em.indexOf("too_many_slots")>=0)return tr("Masz już 300 przyszłych terminów – to maksimum. Usuń stare albo zajęte terminy.");
     if(em.indexOf("check constraint")>=0)return tr("Któreś pole jest za długie albo ma zły format. Skróć tekst i spróbuj ponownie.");
     if(c==="forbidden")return tr("Brak uprawnień. Zaloguj się ponownie jako ten salon.");
@@ -1431,7 +1607,7 @@
     renderBanner();
     maybeGeo();
     checkAdmin();
-    if(mode==="salon"&&!curId)return;
+    if(mode==="salon"&&!curId&&!qt)return;
     if(mode==="salon"&&sview==="profil")return;
     keepFocus(render);
   }
@@ -1452,7 +1628,7 @@
     setNames();
     $("modeC").setAttribute("aria-pressed",mode==="client");
     $("modeS").setAttribute("aria-pressed",mode==="salon");
-    var hero=$("hero");if(hero)hero.hidden=(mode==="salon"&&!!curId);
+    var hero=$("hero");if(hero)hero.hidden=(mode==="salon"&&(!!curId||!!qt));
     paintHero();
     renderBanner();
     if(dbMissing){$("app").innerHTML="";return}
@@ -1470,7 +1646,8 @@
   var branch="";
   function pubOk(s){if(!s||s.approved===false)return false;if(mySlug)return s.slug===mySlug;if(s.hidden)return false;return !branch||inGrp(s,branch)}
   function readSalonHash(){
-    var h=location.hash||"",m=/^#s\/([a-z0-9-]{1,60})$/.exec(h);
+    var h=location.hash||"",m=/^#s\/([a-z0-9-]{1,60})$/.exec(h),mq=/^#t\/([a-f0-9]{64})$/.exec(h);
+    if(mq){qSet(mq[1]);mode="salon";return true}
     if(m){setMySlug(m[1]);branch="";mode="client";cview="find";dayF="all";return true}
     if(h==="#wszystkie"){setMySlug("");branch="";mode="client";if(cview==="help")cview="find";return true}
     if(h==="#moje"){mode="client";cview="moje";return true}
@@ -2618,12 +2795,39 @@
   var IC2_SEND='<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>';
   var IC2_STORE2='<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-5h4v5"/>';
   document.addEventListener("click",function(e){
-    var t=e.target.closest&&e.target.closest("[data-actfor],[data-actgo],[data-actexit],[data-actv]");if(!t||!isAdmin)return;
+    var t=e.target.closest&&e.target.closest("[data-actfor],[data-actgo],[data-actexit],[data-actv]");if(!t)return;
+    if(t.dataset.actv&&qmode()){actView=t.dataset.actv;render();return}
+    if(!isAdmin)return;
     if(t.dataset.actexit){actFor=null;editState=null;sview="adm-ok";render();try{window.scrollTo(0,0)}catch(x){}return}
     if(t.dataset.actv){actView=t.dataset.actv;editState=null;render();return}
     var id=t.dataset.actfor||($("actSel")&&$("actSel").value);if(!id||!salons[id])return;
     actFor=id;actView="add";editState=null;addState.time="";addState.to="";addState.promo="";addState.svc="";addState.last=null;
     render();try{window.scrollTo(0,0)}catch(x){}
+  });
+  var IC2_BOLT='<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>';
+  document.addEventListener("click",function(e){
+    var t=e.target.closest&&e.target.closest('[data-snav="mine"],[data-snav="add"]');
+    if(t&&(acting()||qmode())){e.stopPropagation();e.preventDefault();actView=t.dataset.snav;render();try{window.scrollTo(0,0)}catch(x){}}
+  },true);
+  document.addEventListener("click",async function(e){
+    var t=e.target.closest&&e.target.closest("[data-qexit],[data-qretry],[data-qlnew],[data-qloff],[data-qlcopy],[data-qlshare],[data-qladm],[data-qlacopy]");if(!t)return;
+    if(t.dataset.qexit){qClear();actView="add";try{if(/^#t\//.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}catch(x){}toast(tr("Szybki link zamknięty na tym telefonie."));render();return}
+    if(t.dataset.qretry){if(qt)qt.err=false;render();return}
+    if(t.dataset.qlcopy||t.dataset.qlacopy){var u=t.dataset.qlacopy||qlUrl(ql.tok);try{await navigator.clipboard.writeText(u);toast(tr("Link skopiowany."))}catch(x){toast(u)}return}
+    if(t.dataset.qlshare){try{await navigator.share({title:"Last Minute Radomsko",url:qlUrl(ql.tok)})}catch(x){}return}
+    if(t.dataset.qladm){
+      var id=t.dataset.qladm;t.disabled=true;
+      try{admQl={id:id,tok:await window.FLM_QUICK.create(id)};render()}catch(x){toast(/function|42883|PGRST202/.test(String(x&&(x.message||x.code)))?tr("Funkcja niedostępna – uruchom w Supabase plik supabase-szybki-link.sql."):errMsg(x));t.disabled=false}
+      return;
+    }
+    if(t.dataset.qlnew||t.dataset.qloff){
+      if(!curId||ql.busy)return;ql.busy=true;qlPaint();
+      try{
+        if(t.dataset.qlnew){ql.tok=await window.FLM_QUICK.create(null);ql.info={created_at:new Date().toISOString(),used_at:null}}
+        else{await window.FLM_QUICK.revoke(null);ql.tok="";ql.info=null;toast(tr("Szybki link wyłączony."))}
+      }catch(x){toast(errMsg(x))}
+      ql.busy=false;qlPaint();
+    }
   });
   function tipB(t){return '<button type="button" class="tipb" aria-label="'+esc(tr("Więcej informacji"))+'" aria-expanded="false" data-tip="'+esc(t)+'">i</button>'}
   function ich(p,t){return '<span class="ich">'+ic(p)+'<span>'+esc(t)+'</span></span>'}
@@ -2911,7 +3115,7 @@
   /* ================= SALON ================= */
   function renderSalon(){
     var app=$("app");
-    if(!curId){renderLogin();return}
+    if(!curId){if(qt){renderQuick();return}renderLogin();return}
     if(!(ready.s&&ready.t)){app.innerHTML=loadingHtml();return}
     var s=salons[curId];
     if(!s){curId=null;renderLogin();return}
@@ -2935,6 +3139,43 @@
     if(pendingCt)setTimeout(ctPendingGo,0);
     if(isAdmin){renderAdmin(v);loadReports();admLoadList()}
     else if(sview==="add")renderAdd(v,s);else if(sview==="mine"){renderMine(v);loadStats()}else if(sview==="help"){v.innerHTML=helpHtml(HELP_S,tr("Jak korzystać z aplikacji – dla salonów"),ctCardHtml())}else if(sview==="rez"){v.innerHTML=rezHtml(s)}else if(sview==="szuk"){loadSalReq();v.innerHTML=szukHtml()}else if(sview==="kontakt"){v.innerHTML=ctSalonHtml();var cl=$("ctList");if(cl)cl.scrollTop=cl.scrollHeight}else{renderProfil(v,s);paintQrPrev(s)}
+  }
+  function renderQuick(){
+    var app=$("app");
+    if(!qt.id){qOpen();app.innerHTML=qt.err?'<div class="card pad"><p>'+tr("Nie udało się otworzyć szybkiego linku. Sprawdź internet.")+'</p><button class="btn sm" type="button" data-qretry="1">'+tr("Spróbuj ponownie")+'</button></div>':loadingHtml();return}
+    if(!(ready.s&&ready.t)||!salons[qt.id]){app.innerHTML=loadingHtml();return}
+    var s=salons[qt.id];
+    app.innerHTML='<div class="actbar qbar" role="status">'+ic(IC2_BOLT)+'<span>'+tr("Szybkie dodawanie")+': <b>'+esc(s.name)+'</b>'+tipB(tr("Ten link otwiera dodawanie terminów bez logowania. Nie udostępniaj go – kto go ma, może zmieniać terminy salonu."))+'</span><button class="btn ghost sm" type="button" data-qexit="1">'+tr("Zamknij")+'</button></div>'+
+      '<div class="seg actseg" role="group" aria-label="'+tr("Terminy salonu")+'">'+[["add",tr("Dodaj termin")],["mine",tr("Terminy salonu")]].map(function(k){return '<button type="button" data-actv="'+k[0]+'" aria-pressed="'+(actView===k[0])+'">'+k[1]+'</button>'}).join("")+'</div><section id="sview"></section>'+addHomeHtml();
+    var v=$("sview");
+    if(actView==="mine")renderMine(v);else renderAdd(v,s);
+  }
+  /* karta „Szybki link” w profilu salonu */
+  var ql={id:null,info:undefined,tok:"",busy:false,err:false};
+  function qlUrl(tok){return appUrl()+"#t/"+tok}
+  function qlCardHtml(){
+    var h='<div class="card pad" id="qlCard"><h3 style="margin-bottom:8px">'+ic(IC2_BOLT)+tr("Szybki link do dodawania terminów")+tipB(tr("Link otwiera formularz dodawania terminów bez logowania – zapisz go w zakładkach telefonu. Nie udostępniaj go: kto go ma, może zmieniać terminy salonu. Nowy link wyłącza poprzedni."))+'</h3>';
+    if(ql.err)return h+'<p class="note warn">'+tr("Funkcja niedostępna – uruchom w Supabase plik supabase-szybki-link.sql.")+'</p></div>';
+    if(ql.info===undefined)return h+'<p class="hint">…</p></div>';
+    if(ql.tok)h+='<input class="qlurl" id="qlUrl" readonly value="'+esc(qlUrl(ql.tok))+'"><div class="btn-row" style="margin-top:8px"><button class="btn sm" type="button" data-qlcopy="1">'+tr("Kopiuj link")+'</button>'+(navigator.share?'<button class="btn ghost sm" type="button" data-qlshare="1">'+tr("Udostępnij")+'</button>':'')+'</div><p class="hint">'+ich(IC2_LOCK,tr("zapisz go teraz – pokażemy go tylko raz"))+'</p>';
+    else if(ql.info)h+='<p class="hint" style="margin:0 0 8px">'+ich(IC2_OK,tr("aktywny od {0}",[shortDate(ql.info.created_at)]))+(ql.info.used_at?' '+ich(IC2_CLK,tr("użyty {0}",[shortDate(ql.info.used_at)])):'')+'</p>';
+    h+='<div class="btn-row" style="margin-top:8px"><button class="btn '+(ql.info?'ghost ':'')+'sm" type="button" data-qlnew="1"'+(ql.busy?' disabled':'')+'>'+(ql.info?tr("Wymień link"):tr("Utwórz link"))+'</button>'+(ql.info?'<button class="btn ghost sm" type="button" data-qloff="1">'+tr("Wyłącz")+'</button>':'')+'</div>';
+    return h+'</div>';
+  }
+  function shortDate(t){try{var d=new Date(t);return d.toLocaleDateString(lc(),{day:"numeric",month:"numeric"})}catch(e){return ""}}
+  function qlPaint(){var c=$("qlCard");if(c)c.outerHTML=qlCardHtml()}
+  async function qlLoad(id){
+    if(!window.FLM_QUICK)return;
+    if(ql.id!==id){ql={id:id,info:undefined,tok:"",busy:false,err:false}}else if(ql.info!==undefined)return;
+    try{ql.info=await window.FLM_QUICK.info(id===curId?null:id)}catch(e){ql.err=true}
+    qlPaint();
+  }
+  /* administrator: szybki link dla salonu z listy „Zatwierdzone” */
+  var admQl={id:null,tok:""};
+  function admQlHtml(x){
+    if(admQl.id!==x.id||!admQl.tok)return "";
+    var url=qlUrl(admQl.tok),body=tr("Link do dodawania wolnych terminów w Last Minute Radomsko (bez logowania): {0} Zapisz go w telefonie i nie udostępniaj.",[url]);
+    return '<div class="qladm"><input class="qlurl" readonly value="'+esc(url)+'"><div class="btn-row" style="margin-top:8px"><button class="btn sm" type="button" data-qlacopy="'+esc(url)+'">'+tr("Kopiuj link")+'</button>'+(x.phone?'<a class="btn ghost sm" href="'+esc(smsHref(x.phone,body))+'">'+tr("Wyślij SMS do salonu")+'</a>':'')+'</div><p class="hint">'+ich(IC2_LOCK,tr("pokazujemy go tylko teraz"))+'</p></div>';
   }
   /* --- administrator: zatwierdzanie salonów --- */
   function pendingCount(){return Object.keys(salons).filter(function(k){return salons[k].approved===false&&k!==curId}).length}
@@ -3311,7 +3552,7 @@
       h+=L.ok.length?L.ok.map(function(x){
         var n=nrep(x);
         return '<div class="card pad" style="margin-bottom:10px"><h3>'+esc(x.name)+(x.hidden?' <span class="pill booked">'+tr("ukryty")+'</span>':'')+'</h3><div class="meta">'+esc(x.address?withCity(x.address):tr("brak adresu"))+' · '+tr("terminów:")+' '+slotCount(x.id)+'</div>'+
-          '<div class="btn-row" style="margin:8px 0 4px"><button class="btn sm" type="button" data-actfor="'+esc(x.id)+'">'+ic(IC2_CAL)+tr("Dodaj termin za salon")+'</button></div>'+
+          '<div class="btn-row" style="margin:8px 0 4px"><button class="btn sm" type="button" data-actfor="'+esc(x.id)+'">'+ic(IC2_CAL)+tr("Dodaj termin za salon")+'</button><button class="btn ghost sm" type="button" data-qladm="'+esc(x.id)+'">'+ic(IC2_BOLT)+tr("Szybki link")+'</button>'+tipB(tr("Tworzy link do dodawania terminów bez logowania i pozwala wysłać go salonowi SMS-em. Poprzedni link salonu przestaje działać."))+'</div>'+admQlHtml(x)+
           '<p style="margin:8px 0">'+tr("Telefon:")+' '+phone(x)+(n?' · <span class="pill booked">'+tr("Zgłoszenia:")+' '+n+'</span>':'')+'</p>'+adminPhotos(x)+
           '<table style="border-collapse:collapse;margin:2px 0 10px;font-size:14px"><tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Widoczność dla klientów:")+'</td><td style="padding:3px 0"><span class="pill '+(x.hidden?'booked':'free')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px">'+(x.hidden?tr("UKRYTY – tylko przez link / QR"):tr("PUBLICZNY – widzą go wszyscy"))+'</span></td></tr>'+
           '<tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Zgoda na ukrycie:")+'</td><td style="padding:3px 0"><span class="pill'+(x.hideAllowed?' booked':'')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px'+(x.hideAllowed?'':';background:rgba(127,127,127,.14);color:inherit')+'">'+(x.hideAllowed?tr("NADANA – salon może sam wybrać"):tr("BRAK – salon nie może się ukryć"))+'</span></td></tr></table>'+
@@ -3484,7 +3725,7 @@
   function slLandHtml(){
     var ben=[
       ["chair",slT("Puste okienko zamienia się w zarobek","An empty slot turns into income"),slT("Wpisz wolne okienko – ktoś z okolicy weźmie je jeszcze dziś.","Add a free slot – someone nearby can take it today."),"sl-lista.jpg",slT("Lista wolnych terminów widziana przez klienta","The list of free slots as clients see it")],
-      ["clock",slT("30 sekund i gotowe","Done in 30 seconds"),slT("Usługa z ceną albo „wolne godziny”, do 14 dni naprzód.","A service with a price or “free hours”, up to 14 days ahead."),"sl-dodaj.jpg",slT("Formularz dodawania terminu","The add-slot form")],
+      ["clock",slT("30 sekund i gotowe","Done in 30 seconds"),slT("Usługa z ceną albo „wolne godziny”, do 14 dni naprzód.","A service with a price or “free hours”, up to 14 days ahead."),"sl-dodaj.jpg?v=2",slT("Formularz dodawania terminu","The add-slot form")],
       ["bell",slT("Klienci dostają powiadomienie","Clients get a notification"),slT("Obserwujący dostają powiadomienie w ok. minutę (8–21).","Followers get a notification in about a minute (8–21)."),"",""],
       ["qr",slT("Twoi klienci zostają u Ciebie","Your clients stay with you"),slT("Etykieta QR przy kasie – telefon klienta zapamięta Twój salon.","A QR label at the till – the client's phone remembers your salon."),"sl-etykieta.jpg",slT("Etykieta z kodem QR do druku","Printable QR label")],
       ["chat",slT("Rozmowa bez wymiany numerów","Chat without sharing numbers"),slT("Czat przy każdej rezerwacji – możesz też dyktować.","A chat with every booking – you can also dictate."),"sl-czat.jpg",slT("Czat z klientem z przyciskiem mikrofonu","Client chat with the microphone button")],
@@ -3676,7 +3917,7 @@
     var selDate=dateOf(addState.day),closed=closedOn(s,selDate),hol=holidayName(selDate),inWin=addState.day<NDAYS;
     var dayInfo='<div class="selday"><b>'+esc(dayDate(addState.day))+'</b>'+(hol?' <span class="tag holtag">'+esc(hol)+'</span>':'')+'</div>';
     var wk=weeklyClosed(s,selDate),wkOnly=closed&&wk&&!closedManual(s,selDate);
-    var closeBtn=acting()?'':'<button class="btn ghost sm" type="button" data-closeday="1">'+(wkOnly?tr("Otwórz salon tego dnia"):closed?tr("Otwórz ten dzień"):tr("Zamknięte (święto, urlop)"))+'</button>';
+    var closeBtn=(acting()||qmode())?'':'<button class="btn ghost sm" type="button" data-closeday="1">'+(wkOnly?tr("Otwórz salon tego dnia"):closed?tr("Otwórz ten dzień"):tr("Zamknięte (święto, urlop)"))+'</button>';
     if(closed||!inWin){
       v.innerHTML='<h2>'+tr("Dodaj termin last minute")+'</h2><p class="sub">'+tr("Wybierz dzień w kalendarzu")+'</p><div class="card pad addcard">'+calHtml(s)+dayInfo+
         '<p class="note'+(closed?' warn':'')+'">'+(wkOnly?tr("W profilu salonu ten dzień tygodnia jest zamknięty. Jeśli wyjątkowo pracujesz, otwórz salon tego dnia."):closed?tr("Salon jest tego dnia zamknięty. Klienci nie zobaczą terminów z tego dnia."):tr("Terminy last minute dodajesz na najbliższe 14 dni. Ten dzień możesz już teraz oznaczyć jako zamknięty."))+'</p><div class="btn-row">'+closeBtn+'</div></div>';
@@ -3765,7 +4006,8 @@
         if(pc.pct!=null)rec.promoPct=pc.pct;
         if(noPrice(s)){rec.price=null;rec.promo=null;rec.priceMode="ask";delete rec.promoPct}
       }
-      await db.collection("slots").doc().set(rec);
+      if(qmode()){var nid=await window.FLM_QUICK.add(qt.tok,rec);slots[nid]=Object.assign({id:nid},rec)}
+      else await db.collection("slots").doc().set(rec);
       addState.last={date:date,time:t,dur:rec.dur,end:fromMin(a+rec.dur),label:range?tr("Wolne godziny"):svcName(sv.name),ts:Date.now()};
       toast(tr("Termin opublikowany: {0} {1}.",[DAYS[addState.day].toLowerCase(),t+(range?"–"+addState.to:"")]));
       addState.time="";addState.to="";addState.promo="";renderSalon();
@@ -3786,7 +4028,7 @@
         var st=stateOf(x);
         if(editState&&editState.id===x.id&&st!=="past")return editHtml(x);
         return '<div class="srow'+(st==="past"?' dim':'')+'"><div class="t">'+esc(x.time)+'</div><div class="sv">'+(isRange(x)?'<div>'+tr("Wolne godziny")+' <span class="meta">· '+esc(x.time)+'–'+endOf(x)+'</span></div><div class="meta">'+(noPrice(salons[sid()])?tr("bez usługi"):tr("bez usługi i ceny"))+'</div>':'<div>'+esc(svcName(x.service))+' <span class="meta">· '+x.dur+' min</span></div>'+(noPrice(salons[curId])?'':'<div class="meta price">'+priceHtml(x)+(modeOf(x)==="ask"&&x.promoPct?'<span class="off">−'+x.promoPct+'%</span>':'')+'</div>'))+'</div>'+
-          '<div class="act btn-row">'+pill(st)+(slotBooking(x.id)?'<span class="pill bkp">'+esc(tr("rezerwacja: {0}",[slotBooking(x.id).nick]))+'</span>':'')+(st==="free"?'<button class="btn sm" data-stake="'+esc(x.id)+'" type="button">'+tr("Zajęty")+'</button><button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button><button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':st==="taken"?'<button class="btn ghost sm" data-sfree="'+esc(x.id)+'" type="button">'+tr("Znów wolny")+'</button><button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button><button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':'')+'</div></div>';
+          '<div class="act btn-row">'+pill(st)+(slotBooking(x.id)?'<span class="pill bkp">'+esc(tr("rezerwacja: {0}",[slotBooking(x.id).nick]))+'</span>':'')+(st==="free"?'<button class="btn sm" data-stake="'+esc(x.id)+'" type="button">'+tr("Zajęty")+'</button>'+(qmode()?'':'<button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button>')+'<button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':st==="taken"?'<button class="btn ghost sm" data-sfree="'+esc(x.id)+'" type="button">'+tr("Znów wolny")+'</button>'+(qmode()?'':'<button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button>')+'<button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':'')+'</div></div>';
       }).join("")+'</div>';
     });
     v.innerHTML=html;
@@ -3882,7 +4124,8 @@
   function renderProfil(v,s){
     var hrs=s.hours&&s.hours.length===7?s.hours:WD.map(function(_,i){return {closed:i>=6,from:"09:00",to:"17:00"}});
     hrsManual={};for(var q=1;q<=4;q++){if(!sameHrs(hrs[q],hrs[0]))hrsManual[q]=true}
-    v.innerHTML='<h2>'+tr("Profil salonu")+'</h2><p class="sub">'+tr("To widzą klienci.")+'</p><div class="list">'+'<div id="linkCard">'+linkCardHtml(s)+'</div>'+logoBoxHtml(s)+photoBoxHtml(s)+
+    setTimeout(function(){if($("qlCard"))qlLoad(curId)},0);
+    v.innerHTML='<h2>'+tr("Profil salonu")+'</h2><p class="sub">'+tr("To widzą klienci.")+'</p><div class="list">'+'<div id="linkCard">'+linkCardHtml(s)+'</div>'+(s.approved===false?'':qlCardHtml())+logoBoxHtml(s)+photoBoxHtml(s)+
     '<form id="profForm" class="card pad" novalidate><h3 style="margin-bottom:12px">'+tr("Dane salonu")+'</h3>'+
       '<div class="field"><label class="f" for="pn">'+tr("Nazwa salonu")+'</label><input id="pn" value="'+esc(s.name)+'"></div>'+catPick("pc_",catsOf(s))+
       '<div class="two"><div class="field"><label class="f" for="pa">'+tr("Adres")+tipB(tr("Ulica, numer i miejscowość po przecinku. Bez miejscowości przyjmujemy Radomsko."))+'</label><input id="pa" maxlength="200" value="'+esc(s.address)+'" placeholder="'+tr("Główna 5, Gidle")+'"></div>'+
@@ -4332,7 +4575,7 @@
     }
     if(t.closest("#closePitch")){pitchOpen=false;render();return}
     if(t.closest("#shareBtn")){shareApp();return}
-    if(t.id==="logout"){actFor=null;guardLeave(function(){me={st:"none",nick:""};salBk=null;salBkT=0;micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";if(window.FLM_AUTH)remUnlink(oldId).then(function(){window.FLM_AUTH.signOut()});render()});return}
+    if(t.id==="logout"){actFor=null;ql={id:null,info:undefined,tok:"",busy:false,err:false};admQl={id:null,tok:""};guardLeave(function(){me={st:"none",nick:""};salBk=null;salBkT=0;micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";if(window.FLM_AUTH)remUnlink(oldId).then(function(){window.FLM_AUTH.signOut()});render()});return}
     if(t.id==="switchMode"){loginMode=loginMode==="register"?"login":"register";renderLogin();return}
     if((b=t.closest("[data-snav]"))){var nv=b.dataset.snav;if(nv===sview)return;if(nv.indexOf("adm-")===0)adminRepT=0;guardLeave(function(){micStop();sview=nv;editState=null;render();if(nv==="kontakt")ctLoad();if(nv==="adm-msg")admLoadList(true)});return}
     if((b=t.closest("[data-sedit]"))){
@@ -4344,11 +4587,11 @@
     if((b=t.closest("[data-sday]"))){addState.day=parseInt(b.dataset.sday,10);document.querySelectorAll("#daySeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});addPrev(salons[curId]);return}
     if((b=t.closest("[data-sdel]"))){
       if(!needWrite())return;var sid=b.dataset.sdel,x=slots[sid];if(!bkGuardSlot(sid))return;
-      db.doc("slots/"+sid).delete().then(function(){delete slots[sid];toast(tr("Termin usunięty z oferty."));render()}).catch(function(er){toast(errMsg(er))});return;
+      (qmode()?window.FLM_QUICK.remove(qt.tok,sid):db.doc("slots/"+sid).delete()).then(function(){delete slots[sid];toast(tr("Termin usunięty z oferty."));render()}).catch(function(er){toast(errMsg(er))});return;
     }
     if((b=t.closest("[data-stake]"))||(b=t.closest("[data-sfree]"))){
       if(!needWrite())return;var tk=!!b.dataset.stake,tid=b.dataset.stake||b.dataset.sfree;if(!tk&&!bkGuardSlot(tid))return;
-      db.doc("slots/"+tid).update({taken:tk,booked:null}).then(function(){slots[tid]=Object.assign({},slots[tid],{taken:tk,booked:null});toast(tk?tr("Termin oznaczony jako zajęty i zniknął z oferty."):tr("Termin znów jest widoczny dla klientów."));render()}).catch(function(er){toast(errMsg(er))});return;
+      (qmode()?window.FLM_QUICK.setTaken(qt.tok,tid,tk):db.doc("slots/"+tid).update({taken:tk,booked:null})).then(function(){slots[tid]=Object.assign({},slots[tid],{taken:tk,booked:null});toast(tk?tr("Termin oznaczony jako zajęty i zniknął z oferty."):tr("Termin znów jest widoczny dla klientów."));render()}).catch(function(er){toast(errMsg(er))});return;
     }
     if((b=t.closest("[data-hcopy]"))){hrsCopy(0,parseInt(b.dataset.hcopy,10));setDirty(true);return}
     if(t.id==="mapGen"){var a=$("pa").value.trim();if(!a){toast(tr("Najpierw wpisz adres."));return}$("pm").value=mapLink(a);setDirty(true);toast(tr("Link do mapy utworzony."));return}
@@ -4463,7 +4706,7 @@
   }
   /* --- pierwsze otwarcie: akceptacja informacji o prywatności i zasad korzystania.
      Zmiana TERMS_VER (np. po zmianie zasad) pokaże okno ponownie wszystkim. --- */
-  var TERMS_VER="2026-11-27",termsRead=false;
+  var TERMS_VER="2026-12-17",termsRead=false;
   function termsOk(){try{return localStorage.getItem("flm_terms")===TERMS_VER}catch(e){return false}}
   function termsPaint(){
     var el=$("termsSheet");if(!el)return;

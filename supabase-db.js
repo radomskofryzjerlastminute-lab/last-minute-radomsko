@@ -154,6 +154,21 @@
     }
   };
 
+  /* flm-v156: szybki link salonu – dodawanie terminów bez logowania (supabase-szybki-link.sql) */
+  window.FLM_QUICK = {
+    create: async function (salonId) { var r = await sb.rpc("quick_link_create", salonId ? { p_salon: salonId } : {}); if (r.error) throw r.error; return r.data; },
+    info: async function (salonId) { var r = await sb.rpc("quick_link_info", salonId ? { p_salon: salonId } : {}); if (r.error) throw r.error; return (r.data || [])[0] || null; },
+    revoke: async function (salonId) { var r = await sb.rpc("quick_link_revoke", salonId ? { p_salon: salonId } : {}); if (r.error) throw r.error; },
+    open: async function (tok) { var r = await sb.rpc("quick_open", { p_token: tok }); if (r.error) throw r.error; return (r.data || [])[0] || null; },
+    add: async function (tok, o) {
+      var r = await sb.rpc("quick_add_slot", { p_token: tok, p_date: o.date, p_time: o.time, p_dur: o.dur, p_service: o.service || "", p_price: o.price == null ? null : o.price,
+        p_price_mode: o.priceMode || "exact", p_promo: o.promo == null ? null : o.promo, p_promo_pct: o.promoPct == null ? null : o.promoPct });
+      if (r.error) throw r.error; return r.data;
+    },
+    setTaken: async function (tok, id, taken) { var r = await sb.rpc("quick_slot_set", { p_token: tok, p_slot: id, p_taken: !!taken }); if (r.error) throw r.error; },
+    remove: async function (tok, id) { var r = await sb.rpc("quick_slot_delete", { p_token: tok, p_slot: id }); if (r.error) throw r.error; }
+  };
+
   window.FLM_ADMIN = {
     isAdmin: async function () { var r = await sb.rpc("is_admin"); return !r.error && r.data === true; },
     reports: async function () {
