@@ -1069,3 +1069,26 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .ntchk{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;font-size:14px;line-height:1.4}
 .ntchk input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ntsw,.ntsw span{transition:none}}
+
+/* v154: mniej opisów – plakietki z ikoną (.ich), dymek ⓘ (.tipb/.tipbox), podgląd terminu (.aprev) */
+.ichs{display:inline-flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px;vertical-align:middle}
+.ich{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--soft);color:var(--fg);font:500 13px/1.35 var(--sans);vertical-align:middle;white-space:nowrap}
+.ich svg{width:15px;height:15px;flex:none;color:var(--accent-ink)}
+.tipb{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 7px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);color:var(--muted);font:italic 700 13px/1 Georgia,"Times New Roman",serif;vertical-align:middle;cursor:pointer;flex:none;text-transform:none;letter-spacing:0}
+.tipb::after{content:"";position:absolute;inset:-11px}
+.tipb:hover{color:var(--accent-ink);border-color:var(--accent-ink)}
+.tipb[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.tipbox{margin:6px 0 10px;padding:9px 12px;border-radius:var(--r);background:var(--accent-soft);color:var(--fg);font:400 14px/1.45 var(--sans);text-align:left;animation:tipin .15s ease-out}
+@keyframes tipin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tipbox{animation:none}}
+.weekhead .tipbox{flex-basis:100%;order:3;margin:8px 0 0}
+.weekhead{flex-wrap:wrap}
+.aprev{display:flex;gap:7px;align-items:flex-start;color:var(--fg)}
+.aprev svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--accent-ink)}
+.rqline .btn svg{width:17px;height:17px;margin-right:6px;vertical-align:-3px}
+.rqline .btn{display:inline-flex;align-items:center}
+.pill svg{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+.termsbox .tline{display:block;margin-top:8px}
+.forgot summary{cursor:pointer;color:var(--accent-ink);text-decoration:underline}
+.forgot>p{margin-top:6px}
+.nttx small .ichs{margin-top:5px}
