@@ -1,0 +1,42 @@
+# Co godzinę (7:07–22:07 czasu polskiego zimą) odświeża strony z wolnymi terminami:
+# /terminy/, /salon/<slug>/, /terminy.json, /llms.txt, sitemap.xml.
+# Używa tylko klucza publicznego z config.js – bez sekretów.
+# Commit powstaje tylko wtedy, gdy zmieniły się dane (sam znacznik czasu się nie liczy).
+# Ręczne uruchomienie: Actions → „Strony z wolnymi terminami” → Run workflow.
+name: Strony z wolnymi terminami
+
+on:
+  schedule:
+    - cron: "7 6-21,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: strony-terminow
+  cancel-in-progress: false
+
+jobs:
+  generuj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generuj strony
+        run: node narzedzia/strony-terminow.mjs
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "strony-terminow[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A terminy salon terminy.json llms.txt sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Bez zmian w danych."
+          else
+            git commit -m "Wolne terminy: odświeżenie $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
+            git pull --rebase --autostash
+            git push
+          fi
