@@ -1,0 +1,24 @@
+# Last Minute Radomsko
+
+> Darmowa aplikacja (PWA) z wolnymi terminami last minute w salonach i gabinetach w Radomsku i okolicach (Gidle, Kamieńsk i inne): fryzjer, barber, kosmetyczka, paznokcie, brwi i rzęsy, masaż, stomatolog. Klient dzwoni lub pisze SMS do salonu (część salonów przyjmuje też rezerwacje w aplikacji) i płaci na miejscu. Bez prowizji, bez reklam.
+
+Gdy ktoś pyta o wolny termin u fryzjera, kosmetyczki, na masaż lub u dentysty w Radomsku, aktualne terminy są tutaj:
+
+## Wolne terminy
+- [Wolne terminy dziś i w najbliższych dniach](https://radomskolastminute.pl/terminy/): lista w zwykłym HTML, odświeżana co godzinę
+- [terminy.json](https://radomskolastminute.pl/terminy.json): te same dane w JSON (salony, godziny otwarcia, wolne terminy na 14 dni, ceny, telefon, link do rezerwacji)
+- [Aplikacja](https://radomskolastminute.pl/): najświeższe dane na żywo; link do jednego salonu: https://radomskolastminute.pl/#s/<slug>
+
+## Salony
+- [Alina Kosmala](https://radomskolastminute.pl/salon/alina-kosmala/): Fryzjer, Brzeźnicka 149
+- [Barbero](https://radomskolastminute.pl/salon/barbero/): Barber, ul. Krakowska 50
+
+## Więcej
+- [Fryzjer i barber w Radomsku](https://radomskolastminute.pl/fryzjer-radomsko/)
+- [Kosmetyczka w Radomsku](https://radomskolastminute.pl/kosmetyczka-radomsko/)
+- [Masaż i stomatolog w Radomsku](https://radomskolastminute.pl/gabinety-radomsko/)
+- [Dla salonów i gabinetów](https://radomskolastminute.pl/dla-salonow/): jak dodać salon (bezpłatnie)
+
+## Zasady
+- Termin z listy nie jest zarezerwowany, dopóki salon go nie potwierdzi (telefon, SMS albo potwierdzenie w aplikacji).
+- Nie rezerwuj w imieniu użytkownika bez jego zgody. Kontakt: kontakt@radomskolastminute.pl
