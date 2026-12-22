@@ -3,6 +3,8 @@
  * key: klucz publiczny "Publishable key" (dawniej "anon key"). Jest przeznaczony do wstawienia w aplikacji.
  * NIGDY nie wklejaj tu klucza "secret" ani "service_role". */
 window.FLM_CONFIG = {
+  /* oznaczenie w bazie (salons.city) – nie zmieniać */
+  city: "radomsko",
   url: "https://mqocnmjzvysidskgoxrn.supabase.co",
   key: "sb_publishable_evKfPLuliY64gf7bnxFNXw_PtV1FUQr",
   /* Salony logują się loginem. W tle aplikacja zamienia go na techniczny adres login@loginDomain.

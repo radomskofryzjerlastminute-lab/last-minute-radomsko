@@ -10,6 +10,7 @@
   if (!cfg.url || !cfg.key || /WKLEJ/.test(cfg.key) || /WKLEJ/.test(cfg.url)) { window.FLM_STATUS = "placeholder"; return; } // brak klucza
   if (!(window.supabase && window.supabase.createClient)) { window.FLM_STATUS = "no-lib"; return; }  // biblioteka się nie wczytała
   window.FLM_STATUS = "ok";
+  var CITY = cfg.city || "radomsko", HOME = CITY === "radomsko";
   /* keepalive: zapis (np. profilu) dokończy się także wtedy, gdy użytkownik zamknie aplikację w trakcie wysyłania */
   function keepFetch(input, init) {
     init = init || {};
@@ -20,7 +21,7 @@
   var sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: keepFetch } });
 
   var MAP = {
-    salons: { table: "salons", cols: { name: "name", nameKey: "name_key", address: "address", phone: "phone", desc: "description", mapUrl: "map_url", placeKey: "place_key", lat: "lat", lng: "lng", hours: "hours", services: "services", approved: "approved", category: "category", logoUrl: "logo_url", closedDays: "closed_days", photos: "photos", hidden: "hidden", hideAllowed: "hide_allowed", slug: "slug", createdAt: "created_at", booking: "booking", walkin: "walkin" } },
+    salons: { table: "salons", cols: { name: "name", nameKey: "name_key", address: "address", phone: "phone", desc: "description", mapUrl: "map_url", placeKey: "place_key", lat: "lat", lng: "lng", hours: "hours", services: "services", approved: "approved", category: "category", logoUrl: "logo_url", closedDays: "closed_days", photos: "photos", hidden: "hidden", hideAllowed: "hide_allowed", slug: "slug", createdAt: "created_at", booking: "booking", walkin: "walkin", city: "city" } },
     slots:  { table: "slots",  cols: { salonId: "salon_id", date: "date", time: "time", dur: "dur", service: "service", price: "price", promo: "promo", taken: "taken", priceMode: "price_mode", promoPct: "promo_pct" } }
   };
   function toRow(m, obj) { var r = {}; Object.keys(obj).forEach(function (k) { if (m.cols[k]) r[m.cols[k]] = obj[k]; }); return r; }
@@ -57,6 +58,7 @@
     /* terminy: tylko od dziś (minione nie są potrzebne i tylko zwiększają transfer),
      * posortowane, żeby limit ewentualnie uciął najdalsze terminy, a nie losowe */
     if (m.table === "slots") q = q.gte("date", today()).order("date", { ascending: true }).order("time", { ascending: true });
+    if (m.table === "salons" && !this.filters.length) q = q.eq("city", CITY);
     q = q.limit(this.max || 1000);
     var res = check(await q), docs = (res.data || []).map(function (r) { return mkDoc(m, r); });
     return { docs: docs, empty: docs.length === 0, size: docs.length };
@@ -134,7 +136,7 @@
   window.FLM_STATS = {
     view: function () { try { sb.rpc("track_view").then(function () {}, function () {}); } catch (e) {} },
     submitRequest: async function (o) {
-      var r = await sb.rpc("submit_salon_request", { p_name: o.name, p_address: o.address, p_phone: o.phone, p_note: o.note });
+      var r = await sb.rpc(HOME ? "submit_salon_request" : "submit_salon_request_city", Object.assign(HOME ? {} : { p_city: CITY }, { p_name: o.name, p_address: o.address, p_phone: o.phone, p_note: o.note }));
       if (r.error) throw r.error;
     },
     report: async function (id) {
@@ -181,9 +183,9 @@
       return r.data || [];
     },
     requests: async function () {
-      var r = await sb.from("salon_requests").select("id,salon_name,address,phone,note,created_at").order("created_at", { ascending: false });
+      var r = await sb.from("salon_requests").select("*").order("created_at", { ascending: false });
       if (r.error) throw r.error;
-      return r.data || [];
+      return (r.data || []).filter(function (x) { return (x.city || "radomsko") === CITY; });
     },
     deleteRequest: async function (id) {
       var r = await sb.from("salon_requests").delete().eq("id", id);
@@ -227,7 +229,7 @@
     },
     /* klient (bez logowania): powiadomienia o nowych wolnych terminach jednego salonu albo wszystkich */
     saveClient: async function (o) {
-      var r = await sb.rpc("save_client_push", { p_endpoint: o.endpoint, p_p256dh: o.p256dh, p_auth: o.auth, p_salon: o.salon || null, p_categories: o.cats || [] });
+      var r = await sb.rpc(HOME ? "save_client_push" : "save_client_push_city", Object.assign(HOME ? {} : { p_city: CITY }, { p_endpoint: o.endpoint, p_p256dh: o.p256dh, p_auth: o.auth, p_salon: o.salon || null, p_categories: o.cats || [] }));
       if (r.error) throw r.error;
     },
     removeClient: async function (endpoint) {
@@ -352,13 +354,13 @@
     cancel: function (id) { return rpc("cancel_my_booking", { p_id: id }); },
     salonList: function () { return rpc("salon_bookings"); },
     /* „Szukam terminu” (supabase-szukam-terminu.sql) */
-    reqCreate: function (o) { return rpc("request_create", { p_grp: o.grp, p_service: o.service, p_day: o.day, p_part: o.part, p_note: o.note || null, p_mode: o.mode || "day", p_day_to: o.dayTo || null, p_wdays: o.wdays || null, p_parts: o.parts || null }); },
+    reqCreate: function (o) { return rpc(HOME ? "request_create" : "request_create_city", Object.assign(HOME ? {} : { p_city: CITY }, { p_grp: o.grp, p_service: o.service, p_day: o.day, p_part: o.part, p_note: o.note || null, p_mode: o.mode || "day", p_day_to: o.dayTo || null, p_wdays: o.wdays || null, p_parts: o.parts || null })); },
     reqMine: async function () { return (await rpc("request_mine")) || []; },
     reqClose: function (id) { return rpc("request_close", { p_id: id }); },
     salonReqs: async function () { return (await rpc("salon_requests")) || []; },
     salonOffer: function (id, day, time, note) { return rpc("salon_offer", { p_req: id, p_day: day, p_time: time, p_note: note || null }); },
     reqAccept: function (id, salonId) { return rpc("request_accept", { p_req: id, p_salon: salonId }); },
-    publicCounts: async function () { return (await rpc("public_request_counts")) || { d7: 0 }; },
+    publicCounts: async function () { if (!HOME) return { d7: 0 }; return (await rpc("public_request_counts")) || { d7: 0 }; },
     decide: function (id, accept) { return rpc("salon_decide", { p_id: id, p_accept: !!accept }); },
     salonCancel: function (id) { return rpc("salon_cancel_booking", { p_id: id }); },
     send: function (id, body) { return rpc("send_message", { p_booking: id, p_body: body }); },

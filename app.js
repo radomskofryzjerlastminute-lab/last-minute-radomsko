@@ -1598,9 +1598,10 @@
     db.collection("slots").onSnapshot(onSlots,onErr);
     render();
   }
+  var CITY=(window.FLM_CONFIG&&window.FLM_CONFIG.city)||"radomsko",FILMS=!(window.FLM_CONFIG&&window.FLM_CONFIG.films===false);
   function onSalons(snap){
     var m={};
-    snap.docs.forEach(function(d){if(d.exists){m[d.id]=Object.assign({id:d.id},d.data())}});
+    snap.docs.forEach(function(d){if(d.exists){var x=Object.assign({id:d.id},d.data());if((x.city||"radomsko")===CITY||d.id===curId||d.id===restoreId)m[d.id]=x}});
     if(curId&&!m[curId]&&salons[curId])m[curId]=salons[curId];
     salons=m;ready.s=true;
     if(restoreId&&salons[restoreId]&&!curId)curId=restoreId;
@@ -1696,7 +1697,7 @@
   }
   /* kafelek z reklamą (Kasia i Ania) na stronie głównej: film odtwarza się dopiero po dotknięciu */
   function adTileHtml(){
-    if(mySlug||mode!=="client")return "";
+    if(!FILMS||mySlug||mode!=="client")return "";
     return '<div class="adtile"><button type="button" class="adbtn" data-adfilm="1"><img src="film-szukam-terminu-reklama.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Kasia znalazła termin jednym dotknięciem"))+'</b><small>'+esc(tr("Zobacz, jak działa „Szukam terminu”"))+' · 36 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
   }
   document.addEventListener("click",function(e){
@@ -2274,7 +2275,7 @@
     return '<div class="rqcard"><b>'+tr("Nie ma terminu dla Ciebie?")+'</b><p>'+tr("Napisz, czego szukasz, np. „strzyżenie męskie, dziś po 16”. Salony z tej branży dostaną powiadomienie i zaproponują godzinę.")+'</p><button class="btn" type="button" data-rqopen="1">'+tr("Szukam terminu")+'</button>'+rqFilmBtn()+'</div>';
   }
   /* krótki film „Szukam terminu” (30 s): odtwarza się dopiero po dotknięciu */
-  function rqFilmBtn(){return '<button class="link rqfilmbtn" type="button" data-rqfilm="1"><span aria-hidden="true">▶</span> '+tr("Zobacz, jak to działa")+' <span class="meta">(30 s)</span></button>'}
+  function rqFilmBtn(){if(!FILMS)return "";return '<button class="link rqfilmbtn" type="button" data-rqfilm="1"><span aria-hidden="true">▶</span> '+tr("Zobacz, jak to działa")+' <span class="meta">(30 s)</span></button>'}
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-rqfilm]");if(!b)return;
     var host=b.closest(".rqcard,.rqline")||b.parentNode;
@@ -2924,7 +2925,7 @@
     var z=ZG_FILMS[k];
     return '<div class="adtile zgtile"><button type="button" class="adbtn" data-zgfilm="'+k+'"><img src="'+z.f+'.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr(z.t))+'</b><small>'+esc(tr(z.d))+' · '+z.s+'</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
   }
-  function zgTileHtml(){return zgTile("1")+zgTile("2")}
+  function zgTileHtml(){if(!FILMS)return "";return zgTile("1")+zgTile("2")}
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-zgfilm]");if(!b)return;
     var z=ZG_FILMS[b.getAttribute("data-zgfilm")];if(!z)return;
@@ -3814,6 +3815,7 @@
   }
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-slgo]");if(b)slGo(b.dataset.slgo)});
   function promoHtml(){
+    if(!FILMS)return "";
     return '<aside class="promo card pad"><h3>'+tr("Zobacz, jak to działa")+' <span class="meta">(25 s)</span></h3>'+
       '<button type="button" class="promobtn" id="promoPlay" aria-label="'+tr("Odtwórz film o aplikacji dla salonów")+'"><img src="film-dla-salonow.jpg?v=2" alt="" width="360" height="640" loading="lazy"><span class="promoplay" aria-hidden="true">▶</span></button>'+'</aside>';
   }
@@ -3856,6 +3858,7 @@
     if(n.length<2)n="Mój salon";
     var doc={name:n,nameKey:nameKey(n),address:"",phone:"",desc:"",mapUrl:"",placeKey:"centrum",lat:null,lng:null,services:[],category:(catsOpt&&catsOpt.length?catsOpt:["fryzjer"]).join(","),
       hours:WD.map(function(_,k){return {closed:k>=6,from:"09:00",to:"17:00"}})};
+    if(CITY!=="radomsko")doc.city=CITY;
     await db.doc("salons/"+user.id).set(doc);
     salons[user.id]=Object.assign({id:user.id,approved:false},doc);
     return true;
