@@ -143,10 +143,14 @@
     },
     call: function (id) { try { sb.rpc("track_call", { p_salon: id }).then(function () {}, function () {}); } catch (e) {} },
     sms: function (id) { try { sb.rpc("track_sms", { p_salon: id }).then(function () {}, function () {}); } catch (e) {} },
+    /* flm-v159: wyświetlenia kart salonów (supabase-wyswietlenia.sql); bez tej funkcji w bazie po cichu nic */
+    seen: function (ids) { try { if (ids && ids.length) sb.rpc("track_salon_views", { p_salons: ids }).then(function () {}, function () {}); } catch (e) {} },
     callsFor: async function (id) {
       var d = new Date(); d.setDate(d.getDate() - 29);
       var from = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-      var r = await sb.from("calls_daily").select("day,count,sms").eq("salon_id", id).gte("day", from);
+      var r = await sb.from("calls_daily").select("day,count,sms,views").eq("salon_id", id).gte("day", from);
+      /* baza bez kolumny views (nieuruchomiony supabase-wyswietlenia.sql): bez wyświetleń */
+      if (r.error) r = await sb.from("calls_daily").select("day,count,sms").eq("salon_id", id).gte("day", from);
       /* baza bez kolumny sms (nieuruchomiony supabase-sms.sql): same kliknięcia "Zadzwoń" */
       if (r.error) r = await sb.from("calls_daily").select("day,count").eq("salon_id", id).gte("day", from);
       if (r.error) throw r.error;
