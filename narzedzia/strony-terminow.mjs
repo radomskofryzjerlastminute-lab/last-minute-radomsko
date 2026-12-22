@@ -238,13 +238,41 @@ function stableWrite(rel, content) {
 const stampHtml = `<!--stamp-->Stan na ${esc(STAMP)}<!--/stamp-->`;
 const ORG = { "@type": "Organization", name: "Last Minute Radomsko", url: SITE + "/", email: MAIL };
 
-/* ---- /terminy/ ---- */
-{
+/* ---- /terminy/ i strony branż /terminy/<grupa>/ ---- */
+const GROUP_PAGES = {
+  fryzjer: { name: "Fryzjer i barber", short: "Fryzjer i barber", seo: "/fryzjer-radomsko/",
+    title: "Fryzjer i barber Radomsko – wolne terminy dziś | Last Minute Radomsko",
+    h1: "Fryzjer i barber w Radomsku – wolne terminy",
+    lead: "Wolne terminy u fryzjerów i barberów z Radomska i okolic: strzyżenie, koloryzacja, modelowanie, broda." },
+  uroda: { name: "Kosmetyczka, paznokcie, brwi i rzęsy", short: "Kosmetyczka i paznokcie", seo: "/kosmetyczka-radomsko/",
+    title: "Kosmetyczka Radomsko – paznokcie, brwi, rzęsy: wolne terminy dziś | Last Minute Radomsko",
+    h1: "Kosmetyczka, paznokcie, brwi i rzęsy w Radomsku – wolne terminy",
+    lead: "Wolne terminy u kosmetyczek i stylistek paznokci z Radomska i okolic: zabiegi na twarz, manicure, pedicure, brwi i rzęsy." },
+  masaz: { name: "Masaż", short: "Masaż", seo: "/gabinety-radomsko/",
+    title: "Masaż Radomsko – wolne terminy dziś | Last Minute Radomsko",
+    h1: "Masaż w Radomsku – wolne terminy",
+    lead: "Wolne terminy w gabinetach masażu z Radomska i okolic." },
+  stomatolog: { name: "Stomatolog", short: "Stomatolog", seo: "/gabinety-radomsko/",
+    title: "Stomatolog Radomsko – wolne terminy dziś | Last Minute Radomsko",
+    h1: "Stomatolog w Radomsku – wolne terminy",
+    lead: "Wolne terminy u stomatologów z Radomska i okolic. Cenę ustalisz w gabinecie." }
+};
+const groupCats = k => (GROUPS.find(g => g[0] === k) || [, , []])[2];
+const salonInGroup = (s, k) => catsOf(s).some(c => groupCats(k).includes(c));
+const groupsWithSalons = Object.keys(GROUP_PAGES).filter(k => salons.some(s => salonInGroup(s, k)));
+const plural = n => n === 1 ? "wolny termin" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? "wolne terminy" : "wolnych terminów";
+
+function listPage(gk) {
+  const G = gk ? GROUP_PAGES[gk] : null;
+  const path = gk ? `/terminy/${gk}/` : "/terminy/";
+  const pick = gk ? salons.filter(s => salonInGroup(s, gk)) : salons;
+  const ids = new Set(pick.map(s => s.id));
   const days = [];
   for (let i = 0; i < DAYS_LIST; i++) days.push(addDays(TODAY, i));
-  const inList = slots.filter(x => x.date <= days[days.length - 1]);
-  const walk = salons.map(s => [s, walkToday(s)]).filter(([, h]) => h);
+  const inList = slots.filter(x => ids.has(x.salon_id) && x.date <= days[days.length - 1]);
+  const walk = pick.map(s => [s, walkToday(s)]).filter(([, h]) => h);
   let body = "";
+  body += `<ul class="chips" aria-label="Branże">${gk ? `<li><a href="/terminy/">Wszystkie</a></li>` : ""}${groupsWithSalons.filter(k => k !== gk).map(k => `<li><a href="/terminy/${k}/">${esc(GROUP_PAGES[k].short)}</a></li>`).join("")}</ul>`;
   body += `<ul class="chips" aria-label="Dni">${days.filter(d => inList.some(x => x.date === d)).map(d => `<li><a href="#d-${d}">${esc(dayLabel(d).replace(/ \d+ \S+$/, ""))}</a></li>`).join("")}</ul>`;
   if (walk.length) {
     body += `<h2 id="od-reki">Przyjmują od ręki dziś</h2><ul class="list">${walk.map(([s, h]) => `<li class="card walk"><a href="/salon/${esc(s.slug)}/"><b>${esc(s.name)}</b></a> <span class="meta">· ${esc(catsOf(s).map(c => CATS[c]).join(", "))}</span><div>Dziś ${esc(h.from)}–${esc(h.to)}. Zadzwoń lub napisz SMS, żeby mieć pewność, że jest wolne miejsce.</div>${telOf(s.phone) ? `<div class="slot" style="border:0;padding:6px 0 0;grid-template-columns:1fr"><div class="act" style="grid-column:1"><a class="btn s" href="tel:${esc(telOf(s.phone))}">Zadzwoń</a><a class="btn s o" href="sms:${esc(telOf(s.phone))}">SMS</a></div></div>` : ""}</li>`).join("")}</ul>`;
@@ -256,22 +284,35 @@ const ORG = { "@type": "Organization", name: "Last Minute Radomsko", url: SITE +
     any = true;
     body += `<h2 id="d-${d}">${esc(dayLabel(d))}</h2><ul class="list">${l.map(x => slotLi(x, true)).join("")}</ul>`;
   }
-  if (!any) body += `<p class="empty">W tej chwili nie ma wolnych terminów na najbliższe dni. Włącz powiadomienia w <a href="/">aplikacji</a> – damy znać, gdy salon doda nowy termin.</p>`;
-  body += `<h2>Salony i gabinety</h2><ul class="chips">${salons.map(s => `<li><a href="/salon/${esc(s.slug)}/">${esc(s.name)}</a></li>`).join("")}</ul>`;
+  if (!any) body += `<p class="empty">W tej chwili nie ma wolnych terminów${gk ? " w tej branży" : ""} na najbliższe dni. Włącz powiadomienia w <a href="/">aplikacji</a> – damy znać, gdy salon doda nowy termin.</p>`;
+  body += `<h2>${gk ? esc(G.name) + " – salony i gabinety" : "Salony i gabinety"}</h2><ul class="chips">${pick.map(s => `<li><a href="/salon/${esc(s.slug)}/">${esc(s.name)}</a></li>`).join("")}</ul>`;
+  if (gk) body += `<p><a href="${G.seo}">Jak działa Last Minute Radomsko – ${esc(G.short.toLowerCase())}</a></p>`;
   body += `<p class="meta">Lista odświeża się co godzinę. Najświeższe terminy są zawsze w <a href="/">aplikacji</a>.</p>`;
   const count = inList.length;
+  const crumbs = [{ "@type": "ListItem", position: 1, name: "Last Minute Radomsko", item: SITE + "/" }, { "@type": "ListItem", position: 2, name: "Wolne terminy", item: SITE + "/terminy/" }];
+  if (gk) crumbs.push({ "@type": "ListItem", position: 3, name: G.name, item: SITE + path });
   const ld = [
-    { "@context": "https://schema.org", "@type": "WebPage", name: "Wolne terminy last minute w Radomsku", url: SITE + "/terminy/", inLanguage: "pl", isPartOf: { "@type": "WebSite", name: "Last Minute Radomsko", url: SITE + "/" }, publisher: ORG },
-    { "@context": "https://schema.org", "@type": "ItemList", name: "Salony i gabinety w Last Minute Radomsko", itemListElement: salons.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: salonUrl(s), name: s.name })) },
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Last Minute Radomsko", item: SITE + "/" }, { "@type": "ListItem", position: 2, name: "Wolne terminy", item: SITE + "/terminy/" }] }
+    { "@context": "https://schema.org", "@type": "WebPage", name: gk ? G.h1 : "Wolne terminy last minute w Radomsku", url: SITE + path, inLanguage: "pl", isPartOf: { "@type": "WebSite", name: "Last Minute Radomsko", url: SITE + "/" }, publisher: ORG },
+    { "@context": "https://schema.org", "@type": "ItemList", name: gk ? `${G.name} – salony w Last Minute Radomsko` : "Salony i gabinety w Last Minute Radomsko", itemListElement: pick.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: salonUrl(s), name: s.name })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs }
   ];
-  stableWrite("terminy/index.html", page({
-    path: "/terminy/",
-    title: "Wolne terminy dziś w Radomsku – fryzjer, kosmetyczka, masaż | Last Minute Radomsko",
-    desc: "Wolne terminy last minute w Radomsku i okolicach na dziś i najbliższe dni: fryzjer, barber, kosmetyczka, paznokcie, masaż, stomatolog. Zadzwoń, napisz SMS i płać na miejscu.",
-    hero: `<p class="crumb"><a href="/">Last Minute Radomsko</a> › Wolne terminy</p><h1>Wolne terminy w Radomsku</h1><p>Dziś i w najbliższych dniach: fryzjer, barber, kosmetyczka, paznokcie, brwi i rzęsy, masaż, stomatolog. ${count ? `Teraz ${count} ${count === 1 ? "wolny termin" : (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) ? "wolne terminy" : "wolnych terminów"}.` : ""}</p><p class="stamp">${stampHtml}</p>`,
+  const countTxt = count ? ` Teraz ${count} ${plural(count)}.` : "";
+  stableWrite(gk ? `terminy/${gk}/index.html` : "terminy/index.html", page({
+    path,
+    title: gk ? G.title : "Wolne terminy dziś w Radomsku – fryzjer, kosmetyczka, masaż | Last Minute Radomsko",
+    desc: gk ? cut(`${G.lead} Dziś i w najbliższych dniach. Zadzwoń, napisz SMS i płać na miejscu.`, 300) : "Wolne terminy last minute w Radomsku i okolicach na dziś i najbliższe dni: fryzjer, barber, kosmetyczka, paznokcie, masaż, stomatolog. Zadzwoń, napisz SMS i płać na miejscu.",
+    hero: `<p class="crumb"><a href="/">Last Minute Radomsko</a> › ${gk ? `<a href="/terminy/">Wolne terminy</a> › ${esc(G.short)}` : "Wolne terminy"}</p><h1>${esc(gk ? G.h1 : "Wolne terminy w Radomsku")}</h1><p>${gk ? esc(G.lead) : "Dziś i w najbliższych dniach: fryzjer, barber, kosmetyczka, paznokcie, brwi i rzęsy, masaż, stomatolog."}${countTxt}</p><p class="stamp">${stampHtml}</p>`,
     body, ld
   }));
+}
+listPage(null);
+for (const k of groupsWithSalons) listPage(k);
+/* strony branż bez żadnego salonu – usuwamy (pusta strona szkodzi w Google) */
+const removedGroups = [];
+for (const k of Object.keys(GROUP_PAGES)) {
+  if (groupsWithSalons.includes(k)) continue;
+  const d = path.join(ROOT, "terminy", k);
+  if (fs.existsSync(d)) { fs.rmSync(d, { recursive: true, force: true }); removedGroups.push(`terminy/${k}`); }
 }
 
 /* ---- /salon/<slug>/ ---- */
@@ -370,6 +411,7 @@ Gdy ktoś pyta o wolny termin u fryzjera, kosmetyczki, na masaż lub u dentysty 
 ## Wolne terminy
 - [Wolne terminy dziś i w najbliższych dniach](${SITE}/terminy/): lista w zwykłym HTML, odświeżana co godzinę
 - [terminy.json](${SITE}/terminy.json): te same dane w JSON (salony, godziny otwarcia, wolne terminy na 14 dni, ceny, telefon, link do rezerwacji)
+${groupsWithSalons.map(k => `- [${GROUP_PAGES[k].name} – wolne terminy](${SITE}/terminy/${k}/)`).join("\n")}
 - [Aplikacja](${SITE}/): najświeższe dane na żywo; link do jednego salonu: ${SITE}/#s/<slug>
 
 ## Salony
@@ -392,9 +434,10 @@ ${salons.map(s => `- [${s.name.replace(/[\[\]]/g, "")}](${salonUrl(s)}): ${catsO
   const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const entries = [...old.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?[^]*?<\/url>/g)].map(m => [m[1], m[2] || TODAY]);
   const oldLast = new Map(entries);
-  const fixed = entries.filter(([u]) => !u.startsWith(SITE + "/salon/") && u !== SITE + "/terminy/");
+  const fixed = entries.filter(([u]) => !u.startsWith(SITE + "/salon/") && !u.startsWith(SITE + "/terminy/"));
   const lm = (rel, u) => (written.includes(rel) || !oldLast.has(u) ? TODAY : oldLast.get(u));
   const dyn = [[SITE + "/terminy/", lm("terminy/index.html", SITE + "/terminy/")]]
+    .concat(groupsWithSalons.map(k => [`${SITE}/terminy/${k}/`, lm(`terminy/${k}/index.html`, `${SITE}/terminy/${k}/`)]))
     .concat(salons.map(s => [salonUrl(s), lm(`salon/${s.slug}/index.html`, salonUrl(s))]));
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
     + fixed.concat(dyn).map(([u, d]) => `  <url><loc>${esc(u)}</loc><lastmod>${esc(d)}</lastmod></url>\n`).join("") + `</urlset>\n`;
@@ -402,4 +445,4 @@ ${salons.map(s => `- [${s.name.replace(/[\[\]]/g, "")}](${salonUrl(s)}): ${catsO
 }
 
 console.log(`Salony: ${salons.length} (pominięte ukryte/bez adresu: ${salonsAll.length - salons.length}), terminy: ${slots.length}`);
-console.log(`Zmienione: ${written.length ? written.join(", ") : "nic"}${removed.length ? "; usunięte: " + removed.join(", ") : ""}`);
+console.log(`Zmienione: ${written.length ? written.join(", ") : "nic"}${removed.concat(removedGroups).length ? "; usunięte: " + removed.concat(removedGroups).join(", ") : ""}`);
