@@ -1,7 +1,7 @@
 {
  "name": "Last Minute Radomsko – wolne terminy",
  "description": "Wolne terminy last minute w salonach i gabinetach z Radomska i okolic. Umawianie: telefon lub SMS do salonu, albo rezerwacja w aplikacji (gdy booking_in_app = true). Płatność na miejscu.",
- "generated_at": "2026-12-22T03:50:52.750Z",
+ "generated_at": "2026-12-22T13:52:27.330Z",
  "timezone": "Europe/Warsaw",
  "refresh": "co godzinę; najświeższe dane w aplikacji https://radomskolastminute.pl/",
  "app": "https://radomskolastminute.pl/",
@@ -69,69 +69,6 @@
      "open": true,
      "from": "08:00",
      "to": "13:00"
-    },
-    {
-     "day": "Nd",
-     "open": false,
-     "from": null,
-     "to": null
-    }
-   ]
-  },
-  {
-   "slug": "barbero",
-   "name": "Barbero",
-   "categories": [
-    "barber"
-   ],
-   "address": "ul. Krakowska 50",
-   "phone": "200 200 211",
-   "page": "https://radomskolastminute.pl/salon/barbero/",
-   "app_url": "https://radomskolastminute.pl/#s/barbero",
-   "booking_in_app": true,
-   "walk_in": true,
-   "walk_in_today": {
-    "from": "09:00",
-    "to": "17:00"
-   },
-   "lat": 51.071061,
-   "lng": 19.4498464,
-   "opening_hours": [
-    {
-     "day": "Pn",
-     "open": true,
-     "from": "09:00",
-     "to": "17:00"
-    },
-    {
-     "day": "Wt",
-     "open": true,
-     "from": "09:00",
-     "to": "17:00"
-    },
-    {
-     "day": "Śr",
-     "open": false,
-     "from": null,
-     "to": null
-    },
-    {
-     "day": "Cz",
-     "open": true,
-     "from": "09:00",
-     "to": "16:00"
-    },
-    {
-     "day": "Pt",
-     "open": true,
-     "from": "09:00",
-     "to": "17:00"
-    },
-    {
-     "day": "Sb",
-     "open": true,
-     "from": "09:00",
-     "to": "17:00"
     },
     {
      "day": "Nd",
