@@ -211,6 +211,9 @@
  "Twój salon też musi tu być": "Your salon should be here too",
  "Zobacz film i pokaż go w swoim salonie": "Watch the video and show it at your salon",
  "Film: dlaczego warto dodać salon": "Video: why add your salon",
+ "Pokaż to swojej fryzjerce!": "Show this to your hairdresser!",
+ "Jedna rozmowa w fotelu i salon już wie": "One chat in the chair and your salon knows",
+ "Film: klientka pokazuje aplikację fryzjerce": "Video: a client shows the app to her hairdresser",
  "Last Minute Radomsko": "Last Minute Radomsko",
  "Zobacz aplikację z wolnymi terminami: fryzjer, uroda i zdrowie w Radomsku i okolicach. Może dodasz w niej swój salon?": "Check out this app with free appointments for hair, beauty and health in Radomsko and nearby. Maybe you would like to add your salon?",
  "Link skopiowany. Wklej go w wiadomości do salonu.": "Link copied. Paste it in a message to the salon.",
@@ -2912,13 +2915,21 @@
     if(!contactOpen)return h;
     return h+reqBoxHtml();
   }
-  /* kafelek z filmem „Twój salon też musi tu być” pod „Zgłoś nam salon”: film odtwarza się dopiero po dotknięciu (jak reklama Kasi) */
-  function zgTileHtml(){
-    return '<div class="adtile zgtile"><button type="button" class="adbtn" data-zgfilm="1"><img src="film-zglos-salon.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Twój salon też musi tu być"))+'</b><small>'+esc(tr("Zobacz film i pokaż go w swoim salonie"))+' · 30 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
+  /* kafelki z filmami „Twój salon też musi tu być” i „Pokaż to swojej fryzjerce!” pod „Zgłoś nam salon”: film odtwarza się dopiero po dotknięciu (jak reklama Kasi) */
+  var ZG_FILMS={
+    "1":{f:"film-zglos-salon",t:"Twój salon też musi tu być",d:"Zobacz film i pokaż go w swoim salonie",s:"30 s",a:"Film: dlaczego warto dodać salon"},
+    "2":{f:"film-pokaz-fryzjerce",t:"Pokaż to swojej fryzjerce!",d:"Jedna rozmowa w fotelu i salon już wie",s:"25 s",a:"Film: klientka pokazuje aplikację fryzjerce"}
+  };
+  function zgTile(k){
+    var z=ZG_FILMS[k];
+    return '<div class="adtile zgtile"><button type="button" class="adbtn" data-zgfilm="'+k+'"><img src="'+z.f+'.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr(z.t))+'</b><small>'+esc(tr(z.d))+' · '+z.s+'</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
   }
+  function zgTileHtml(){return zgTile("1")+zgTile("2")}
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-zgfilm]");if(!b)return;
-    var v=document.createElement("video");v.src="film-zglos-salon.mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-zglos-salon.jpg";v.className="promovid";v.setAttribute("aria-label",tr("Film: dlaczego warto dodać salon"));
+    var z=ZG_FILMS[b.getAttribute("data-zgfilm")];if(!z)return;
+    document.querySelectorAll(".zgtile video").forEach(function(o){o.pause()});
+    var v=document.createElement("video");v.src=z.f+".mp4";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster=z.f+".jpg";v.className="promovid";v.setAttribute("aria-label",tr(z.a));
     b.replaceWith(v);v.addEventListener("ended",function(){if(v.isConnected)v.replaceWith(b)});var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
   async function shareApp(){
