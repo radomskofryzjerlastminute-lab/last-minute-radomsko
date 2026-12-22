@@ -7,6 +7,7 @@ Gdy ktoś pyta o wolny termin u fryzjera, kosmetyczki, na masaż lub u dentysty 
 ## Wolne terminy
 - [Wolne terminy dziś i w najbliższych dniach](https://radomskolastminute.pl/terminy/): lista w zwykłym HTML, odświeżana co godzinę
 - [terminy.json](https://radomskolastminute.pl/terminy.json): te same dane w JSON (salony, godziny otwarcia, wolne terminy na 14 dni, ceny, telefon, link do rezerwacji)
+- [Fryzjer i barber – wolne terminy](https://radomskolastminute.pl/terminy/fryzjer/)
 - [Aplikacja](https://radomskolastminute.pl/): najświeższe dane na żywo; link do jednego salonu: https://radomskolastminute.pl/#s/<slug>
 
 ## Salony
