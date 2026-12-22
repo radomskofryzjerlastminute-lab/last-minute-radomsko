@@ -101,7 +101,9 @@ async function load() {
     return r.json();
   };
   const last = addDays(TODAY, DAYS_SALON - 1);
-  const salons = await get("salons?select=*&approved=eq.true&limit=1000");
+  /* tylko salony z miasta tej strony (config.js → city) */
+  const cityM = /city:\s*"([a-z-]+)"/.exec(fs.readFileSync(path.join(ROOT, "config.js"), "utf8")), CITY = cityM ? cityM[1] : "radomsko";
+  const salons = (await get("salons?select=*&approved=eq.true&limit=1000")).filter(s => (s.city || "radomsko") === CITY);
   const slots = await get(`slots?select=*&date=gte.${TODAY}&date=lte.${last}&taken=eq.false&order=date.asc,time.asc&limit=5000`);
   return { salons, slots };
 }
