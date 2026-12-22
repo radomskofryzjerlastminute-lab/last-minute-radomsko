@@ -258,7 +258,7 @@ const ORG = { "@type": "Organization", name: "Last Minute Radomsko", url: SITE +
   }
   if (!any) body += `<p class="empty">W tej chwili nie ma wolnych terminów na najbliższe dni. Włącz powiadomienia w <a href="/">aplikacji</a> – damy znać, gdy salon doda nowy termin.</p>`;
   body += `<h2>Salony i gabinety</h2><ul class="chips">${salons.map(s => `<li><a href="/salon/${esc(s.slug)}/">${esc(s.name)}</a></li>`).join("")}</ul>`;
-  body += `<p class="meta">Lista odświeża się co godzinę. Najświeższe terminy są zawsze w <a href="/">aplikacji</a>. Dane dla programów i asystentów AI: <a href="/terminy.json">terminy.json</a>.</p>`;
+  body += `<p class="meta">Lista odświeża się co godzinę. Najświeższe terminy są zawsze w <a href="/">aplikacji</a>.</p>`;
   const count = inList.length;
   const ld = [
     { "@context": "https://schema.org", "@type": "WebPage", name: "Wolne terminy last minute w Radomsku", url: SITE + "/terminy/", inLanguage: "pl", isPartOf: { "@type": "WebSite", name: "Last Minute Radomsko", url: SITE + "/" }, publisher: ORG },
