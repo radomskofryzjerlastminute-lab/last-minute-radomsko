@@ -228,6 +228,7 @@
  "Salon może mieć wolne miejsce, nawet jeśli go tu nie wpisał.": "A salon may have a free spot even if it has not listed it here.",
  "otwarte do {0}": "open until {0}",
  "otwiera: {0} {1}": "opens: {0} {1}",
+"Uwaga: poza godzinami otwarcia ({0}–{1}).": "Note: outside opening hours ({0}–{1}).",
  "Zobacz wszystkie salony": "See all salons",
  "Salony dopiero do nas dołączają, więc nie ma jeszcze wolnych terminów. Gdy salon zwolni miejsce, pojawi się tutaj.": "Salons are only just joining us, so there are no free appointments yet. When a salon has a free slot, it will appear here.",
  "Masz ulubiony salon?": "Do you have a favourite salon?",
@@ -1707,8 +1708,8 @@
   }
   function adTileHtml(){
     if(mySlug||mode!=="client")return "";
-    if(!FILMS)return minutekHtml();
-    return minutekHtml()+'<div class="adtile"><button type="button" class="adbtn" data-adfilm="1"><img src="film-szukam-terminu-reklama.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Kasia znalazła termin jednym dotknięciem"))+'</b><small>'+esc(tr("Zobacz, jak działa „Szukam terminu”"))+' · 36 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
+    if(!FILMS)return "";
+    return '<div class="adtile"><button type="button" class="adbtn" data-adfilm="1"><img src="film-szukam-terminu-reklama.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Kasia znalazła termin jednym dotknięciem"))+'</b><small>'+esc(tr("Zobacz, jak działa „Szukam terminu”"))+' · 36 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
   }
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-adfilm]");if(!b)return;
@@ -2777,7 +2778,7 @@
       cview="find";app.innerHTML=topInstallHtml()+whoBarHtml()+findHtml();return;
     }
     paintHero();
-    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml()+adTileHtml():''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml())+((branch==="uroda"||branch==="fryzjer")&&(cview==="find"||cview==="all")?tryonHtml(branch):'');
+    app.innerHTML=(cview==="find"||cview==="all"?topInstallHtml():'')+(branch?'<p class="bback"><a class="link" href="#wszystkie">← '+tr("Wszystkie usługi")+'</a></p>':(cview!=="help"?branchTilesHtml()+(mySlug?"":minutekHtml()):''))+whoBarHtml()+clientTabs()+(cview==="all"?catalogHtml():cview==="help"?helpHtml(HELP_C,tr("Jak korzystać z aplikacji"),ctCardHtml()):cview==="moje"?mojeHtml():findHtml())+((branch==="uroda"||branch==="fryzjer")&&(cview==="find"||cview==="all")?tryonHtml(branch):'');
   }
   /* przycisk „Dodaj do ekranu głównego” na górze strony klienta (telefon, aplikacja jeszcze nie dodana); po kliknięciu:
    * Android z gotowym oknem systemowym – od razu okno instalacji, w innym przypadku instrukcja tuż pod przyciskiem */
@@ -2830,7 +2831,7 @@
     if(t.dataset.actexit){actFor=null;editState=null;sview="adm-ok";render();try{window.scrollTo(0,0)}catch(x){}return}
     if(t.dataset.actv){actView=t.dataset.actv;editState=null;render();return}
     var id=t.dataset.actfor||($("actSel")&&$("actSel").value);if(!id||!salons[id])return;
-    actFor=id;actView="add";editState=null;addState.time="";addState.to="";addState.promo="";addState.svc="";addState.last=null;
+    actFor=id;actView="add";editState=null;addState.day=0;addState.picked=false;addState.touched=false;addState.time="";addState.to="";addState.promo="";addState.svc="";addState.last=null;
     render();try{window.scrollTo(0,0)}catch(x){}
   });
   var IC2_BOLT='<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>';
@@ -2990,7 +2991,7 @@
   }
   function emptyHtml(){
     if(dayF!=="all")return '<p class="empty">'+tr("Brak terminów na {0}. Wybierz „Wszystkie”.",[DAYS[parseInt(dayF,10)].toLowerCase()])+'</p>';
-    return reqCtaHtml(false)+openNowHtml()+'<div class="emptycard"><span class="ico big" aria-hidden="true">'+ic(IC_STORE)+'</span><h3>'+tr("Aplikacja dopiero się rozwija")+'</h3>'+
+    return openNowHtml()+reqCtaHtml(false)+'<div class="emptycard"><span class="ico big" aria-hidden="true">'+ic(IC_STORE)+'</span><h3>'+tr("Aplikacja dopiero się rozwija")+'</h3>'+
       '<p>'+tr("Salony dopiero do nas dołączają, więc nie ma jeszcze wolnych terminów. Gdy salon zwolni miejsce, pojawi się tutaj.")+'</p>'+
       '<p><b>'+tr("Masz ulubiony salon?")+'</b> '+tr("Zgłoś go albo pokaż mu aplikację.")+'</p>'+
       '<div class="btn-row" style="justify-content:center"><button class="btn" type="button" id="emptyReport">'+tr("Zgłoś salon")+'</button><button class="btn ghost" type="button" id="emptyPitch">'+tr("Pokaż salonowi")+'</button></div>'+
@@ -3012,11 +3013,11 @@
     else if(locState==="loading")loc='<p class="locline">'+pin+'<span>'+tr("Ustalam Twoją lokalizację…")+'</span></p>';
     else loc='<p class="locline">'+pin+'<span><button class="link" id="gps" type="button">'+tr("Pokaż odległość do salonów")+'</button></span></p>';
     function salonsWord(n){if(LANG==="en")return n===1?"salon":"salons";var t=n%10,h=n%100;return n===1?"salon":(t>=2&&t<=4&&(h<12||h>14))?"salony":"salonów"}
-    return '<div class="panel">'+loc+
-      '<div class="filters">'+dayBar()+
-      '</div></div>'+
+    var db_=dayBar(),ph=mySlug&&res.length&&res[0].s.phone?res[0].s:null;
+    return (ph?'<div class="topcall"><a class="btn" data-call="'+esc(ph.id)+'" href="'+esc(telHref(ph.phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń")+'</a>'+(canSms(ph.phone)?'<a class="btn ghost" data-sms="'+esc(ph.id)+'" href="'+esc(smsHref(ph.phone,smsBodyGeneral()))+'">'+ic(IC_MSG)+'SMS</a>':'')+'</div>':'')+
+      (db_?'<div class="panel">'+loc+'<div class="filters">'+db_+'</div></div>':loc)+
       '<div class="sortrow" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><p class="count" style="margin:0">'+(mySlug?(res.length&&!res[0].v.length&&!res[0].wk?tr("Brak wolnych terminów w najbliższych dniach. Zadzwoń do salonu, żeby zapytać o wizytę."):""):(res.length?res.length+" "+salonsWord(res.length)+" · "+tr("od najbliższych"):""))+'</p>'+'</div>'+
-      '<div class="list">'+(res.length?res.map(cardHtml).join(""):emptyHtml())+'</div>'+(res.length?reqCtaHtml(true):'')+(mySlug&&me.st==="client"?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="moje">'+tr("Moje rezerwacje")+'</button></p>':'')+(mySlug?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="help">'+tr("Pomoc – jak to działa")+'</button></p>'+((function(){var ms=mySalon();return ms&&!ms.hidden})()?'<p style="text-align:center;margin:26px 0 0;font-size:12px;opacity:.7"><button class="link" type="button" id="mySalonClear" style="font-size:12px;color:var(--muted)">'+tr("Zobacz też inne salony")+'</button></p>':''):inviteHtml())+addHomeHtml();
+      '<div class="list">'+(res.length?res.map(cardHtml).join(""):emptyHtml())+'</div>'+(res.length?reqCtaHtml(true):'')+(mySlug&&me.st==="client"?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="moje">'+tr("Moje rezerwacje")+'</button></p>':'')+(mySlug?'<p class="hint" style="text-align:center;margin-top:20px"><button class="link" type="button" data-cview="help">'+tr("Pomoc – jak to działa")+'</button></p>'+((function(){var ms=mySalon();return ms&&!ms.hidden})()?'<p style="text-align:center;margin:26px 0 0;font-size:12px;opacity:.7"><button class="link" type="button" id="mySalonClear" style="font-size:12px;color:var(--muted)">'+tr("Zobacz też inne salony")+'</button></p>':''):(branch?'':adTileHtml())+inviteHtml())+addHomeHtml();
   }
   function cardHtml(r){
     var s=r.s,h=(s.hours||[])[todayIdx()],html="",last="";
@@ -3950,9 +3951,31 @@
     }
     return h+'</div></div>';
   }
+  /* godziny otwarcia salonu danego dnia w minutach (null = brak godzin w profilu) */
+  function hoursOn(s,ds){
+    if(!s||!Array.isArray(s.hours)||s.hours.length!==7)return null;
+    var p=String(ds).split("-"),h=s.hours[(new Date(+p[0],+p[1]-1,+p[2]).getDay()+6)%7];
+    return h&&h.from&&h.to&&toMin(h.to)>toMin(h.from)?{a:toMin(h.from),b:toMin(h.to)}:null;
+  }
+  /* podpowiadany czas: w godzinach otwarcia, dziś najwcześniej za godzinę, z pominięciem już dodanych terminów */
+  function defTimes(s,day){
+    var ds=dateOf(day),h=hoursOn(s,ds)||{a:540,b:1080},now=nowMin(),a=Math.ceil((day===0?Math.max(h.a,now+60):h.a)/15)*15,b=Math.floor(h.b/15)*15;
+    var own=ownSlots().filter(function(x){return x.date===ds}).sort(sortSlots);
+    own.forEach(function(x){var p=toMin(x.time),k=p+(+x.dur||0);if(a<k&&p<a+30)a=Math.ceil(k/15)*15});
+    if(b-a<30){a=day===0?Math.max(360,Math.ceil((now+15)/15)*15):h.a;b=a+120}
+    own.forEach(function(x){var p=toMin(x.time);if(p>=a+30&&p<b)b=Math.floor(p/15)*15});
+    a=Math.min(a,23*60+15);b=Math.min(b,a+120,23*60+45);
+    return {time:fromMin(a),to:fromMin(b)};
+  }
+  /* po zamknięciu salonu (albo w dzień wolny) formularz otwiera się od razu na najbliższym dniu pracy */
+  function autoDay(s){
+    for(var o=0;o<NDAYS;o++){var ds=dateOf(o),h=hoursOn(s,ds);if(closedOn(s,ds))continue;if(!h)return o;if(o>0||nowMin()<=h.b-60)return o}
+    return 0;
+  }
   function renderAdd(v,s){
     var hasSvc=true;
     if(!(addState.day>=0))addState.day=0;
+    if(!addState.picked&&addState.day===0)addState.day=autoDay(s);
     var selDate=dateOf(addState.day),closed=closedOn(s,selDate),hol=holidayName(selDate),inWin=addState.day<NDAYS;
     var dayInfo='<div class="selday"><b>'+esc(dayDate(addState.day))+'</b>'+(hol?' <span class="tag holtag">'+esc(hol)+'</span>':'')+'</div>';
     var wk=weeklyClosed(s,selDate),wkOnly=closed&&wk&&!closedManual(s,selDate);
@@ -3973,7 +3996,7 @@
       (last?'<p class="pubok">✓ '+tr("Termin {0}–{1} został opublikowany. Klienci już go widzą.",[esc(last.time),esc(last.end)])+'</p>':'')+
       (rows.length?rows.join(""):'<p class="meta" style="margin:0">'+tr("Na ten dzień nie masz jeszcze terminów.")+'</p>')+
       '<p style="margin:10px 0 0"><button class="link" type="button" data-snav="mine">'+tr("Wszystkie moje terminy")+' →</button></p></div>';
-    if(!addState.time)addState.time=fromMin(Math.min(Math.ceil((nowMin()+60)/15)*15,23*60+45));
+    if(!addState.time){var dt=defTimes(s,addState.day);addState.time=dt.time;addState.to=dt.to}
     if(!addState.to||toMin(addState.to)<=toMin(addState.time))addState.to=fromMin(Math.min(toMin(addState.time)+120,23*60+45));
     var range=addState.kind==="range",lab='<span style="display:block;font-weight:500;font-size:14px;margin-bottom:4px">';
     var html='<h2>'+tr("Dodaj termin last minute")+tipB(tr("Termin znika sam po godzinie lub gdy oznaczysz go jako zajęty. Liczba w kółku to Twoje wolne terminy tego dnia, a dni zamknięte klienci widzą jako nieczynne."))+'</h2>'+
@@ -4001,7 +4024,9 @@
   function addPrev(s){
     var el0=$("aprev"); if(!el0)return;
     /* podgląd z ikoną oka: „tak zobaczy klient” */
-    var el={set textContent(t){el0.title=tr("Tak zobaczy klient");el0.innerHTML=t?ic(IC2_EYE)+'<span>'+esc(t)+'</span>':""}};
+    var el={set textContent(t){el0.title=tr("Tak zobaczy klient");el0.innerHTML=t?ic(IC2_EYE)+'<span>'+esc(t)+(outH?' <b class="outh">'+tr("Uwaga: poza godzinami otwarcia ({0}–{1}).",[fromMin(oh.a),fromMin(oh.b)])+'</b>':'')+'</span>':""}};
+    var oh=hoursOn(s,dateOf(addState.day)),osv=addState.kind==="range"?null:allSvc(s).filter(function(x){return String(x.id)===String(addState.svc)})[0];
+    var outH=!!(oh&&addState.time&&(toMin(addState.time)<oh.a||(osv?toMin(addState.time)+(+osv.dur||0):toMin(addState.to))>oh.b));
     if(addState.kind==="range"){
       if(!addState.time||!addState.to){el.textContent="";return}
       el.textContent=noPrice(s)?tr("{0} {1}–{2} · wolne godziny · usługa przez telefon",[DAYS[addState.day],addState.time,addState.to]):tr("{0} {1}–{2} · wolne godziny · usługa i cena przez telefon",[DAYS[addState.day],addState.time,addState.to]);
@@ -4049,7 +4074,7 @@
       else await db.collection("slots").doc().set(rec);
       addState.last={date:date,time:t,dur:rec.dur,end:fromMin(a+rec.dur),label:range?tr("Wolne godziny"):svcName(sv.name),ts:Date.now()};
       toast(tr("Termin opublikowany: {0} {1}.",[DAYS[addState.day].toLowerCase(),t+(range?"–"+addState.to:"")]));
-      addState.time="";addState.to="";addState.promo="";renderSalon();
+      addState.time="";addState.to="";addState.promo="";addState.touched=false;addState.picked=true;renderSalon();
     }catch(e){toast(errMsg(e))}
   }
 
@@ -4614,7 +4639,7 @@
     if((b=t.closest("[data-areqok]"))){deleteReq(b.dataset.areqok,true);return}
     if((b=t.closest("[data-areqno]"))){if(window.confirm(tr("Odrzucić to zgłoszenie? Zostanie usunięte z listy.")))deleteReq(b.dataset.areqno,false);return}
     if((b=t.closest("[data-akind]"))){addState.kind=b.dataset.akind;renderSalon();return}
-    if((b=t.closest("[data-cal]"))){if(b.disabled)return;addState.day=offsetOf(b.dataset.cal);renderSalon();return}
+    if((b=t.closest("[data-cal]"))){if(b.disabled)return;addState.day=offsetOf(b.dataset.cal);addState.picked=true;if(!addState.touched){addState.time="";addState.to=""}renderSalon();return}
     if((b=t.closest("[data-calnav]"))){addState.calM=Math.max(0,Math.min(CAL_MONTHS-1,(addState.calM||0)+parseInt(b.dataset.calnav,10)));renderSalon();return}
     if(t.closest("[data-closeday]")){toggleClosed(dateOf(addState.day));return}
     if(t.closest("#logoDel")){removeLogo();return}
@@ -4639,7 +4664,7 @@
     }
     if(t.closest("[data-secancel]")){editState=null;render();return}
     if((b=t.closest("[data-eday]"))&&editState){editState.day=parseInt(b.dataset.eday,10);document.querySelectorAll("#edaySeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});return}
-    if((b=t.closest("[data-sday]"))){addState.day=parseInt(b.dataset.sday,10);document.querySelectorAll("#daySeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});addPrev(salons[curId]);return}
+    if((b=t.closest("[data-sday]"))){addState.day=parseInt(b.dataset.sday,10);document.querySelectorAll("#daySeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});addPrev(salons[sid()]);return}
     if((b=t.closest("[data-sdel]"))){
       if(!needWrite())return;var sid=b.dataset.sdel,x=slots[sid];if(!bkGuardSlot(sid))return;
       (qmode()?window.FLM_QUICK.remove(qt.tok,sid):db.doc("slots/"+sid).delete()).then(function(){delete slots[sid];toast(tr("Termin usunięty z oferty."));render()}).catch(function(er){toast(errMsg(er))});return;
@@ -4690,24 +4715,24 @@
     }
     if(editState&&id==="et2"){editState.to=e.target.value;return}
     if(editState&&id==="es"){
-      var xe=slots[editState.id],se=allSvc(salons[curId]);
+      var xe=slots[editState.id],se=allSvc(salons[sid()]);
       function mo(v){return v==="cur"?modeOf(xe):modeOf(se.filter(function(y){return String(y.id)===String(v)})[0])}
       if(mo(editState.svc)!==mo(e.target.value))editState.promo="";
       editState.svc=e.target.value;render();return;
     }
     if(editState&&id==="ep"){editState.promo=e.target.value;return}
     if(id==="at"){
-      addState.time=e.target.value;
+      addState.touched=true;addState.time=e.target.value;
       if(addState.kind==="range"&&toMin(addState.to)<=toMin(addState.time)){addState.to=fromMin(Math.min(toMin(addState.time)+60,23*60+45));renderSalon();return}
-      addPrev(salons[curId]);return;
+      addPrev(salons[sid()]);return;
     }
-    if(id==="at2"){addState.to=e.target.value;addPrev(salons[curId]);return}
+    if(id==="at2"){addState.touched=true;addState.to=e.target.value;addPrev(salons[sid()]);return}
     if(id==="as"){
-      var sa=allSvc(salons[curId]),oa=sa.filter(function(x){return String(x.id)===String(addState.svc)})[0],na=sa.filter(function(x){return String(x.id)===String(e.target.value)})[0];
+      var sa=allSvc(salons[sid()]),oa=sa.filter(function(x){return String(x.id)===String(addState.svc)})[0],na=sa.filter(function(x){return String(x.id)===String(e.target.value)})[0];
       if(modeOf(oa)!==modeOf(na))addState.promo="";
       addState.svc=e.target.value;renderSalon();return;
     }
-    if(id==="ap"){addState.promo=e.target.value;addPrev(salons[curId])}
+    if(id==="ap"){addState.promo=e.target.value;addPrev(salons[sid()])}
   });
   document.addEventListener("submit",function(e){
     var f=e.target;e.preventDefault();
