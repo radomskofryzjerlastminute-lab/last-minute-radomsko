@@ -370,16 +370,17 @@
     contactUnread: async function () { return (await rpc("contact_admin_unread")) || 0; },
     adminList: async function () { return (await rpc("admin_threads_list")) || []; },
     /* komunikaty administratora */
-    annGet: async function (key) { return (await rpc("ann_get", { p_key: key })) || []; },
+    annGet: async function (key) { return (await rpc("ann_get_city", { p_city: CITY, p_key: key })) || []; },
     annSeen: function (id, key) { return rpc("ann_seen", { p_id: id, p_key: key }); },
-    annCreate: async function (o) { var st = await rpc("ann_create", { p_title: o.title, p_body: o.body, p_to_salons: !!o.toSalons, p_to_clients: !!o.toClients, p_cats: o.cats || [], p_salon: o.salon || null, p_nick: o.nick || null, p_expires: o.expires || null }); if (st !== "ok") throw codeErr(st); return true; },
-    annList: async function () { return (await rpc("ann_list")) || []; },
+    annCreate: async function (o) { var st = await rpc("ann_create_city", { p_city: o.city || null, p_title: o.title, p_body: o.body, p_to_salons: !!o.toSalons, p_to_clients: !!o.toClients, p_cats: o.cats || [], p_salon: o.salon || null, p_nick: o.nick || null, p_expires: o.expires || null }); if (st !== "ok") throw codeErr(st); return true; },
+    annList: async function () { return (await rpc("ann_list_city")) || []; },
+    annCities: async function () { return (await rpc("ann_cities")) || []; },
     annDelete: function (id) { return rpc("ann_delete", { p_id: id }); },
     adminGet: async function (uid) { var r = await rpc("admin_thread_get", { p_user: uid }); return (r || []).slice().reverse(); },
     adminReply: async function (uid, body) { var st = await rpc("admin_reply", { p_user: uid, p_body: body }); if (st !== "ok") throw codeErr(st); return true; },
     messages: function (id, after) { return rpc("get_messages", { p_booking: id, p_after: after || 0 }); },
     block: function (id, on) { return rpc("salon_block", { p_booking: id, p_block: !!on }); },
-    savePush: function (sub) { return rpc("save_account_push", { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth }); },
+    savePush: function (sub) { return rpc("save_account_push_city", { p_city: CITY, p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth }); },
     /* flm-v151: wyłączenie powiadomień o rezerwacjach na tym telefonie (supabase-powiadomienia-v151.sql) */
     removePush: function (endpoint) { return rpc("remove_account_push", { p_endpoint: endpoint }); },
     /* przypomnienia o wizycie: "off" | "once" | "twice" */
