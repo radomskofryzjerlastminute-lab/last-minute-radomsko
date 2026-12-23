@@ -477,6 +477,9 @@
  "Gdy nie ma wolnych terminów": "When there are no free slots",
  "Jeśli w danej chwili żaden salon nie ma wolnego terminu, pod przyciskiem „Szukam terminu” zobaczysz listę salonów z godzinami otwarcia i przyciskiem „Zadzwoń”: najpierw te otwarte teraz, potem te, które otwierają się najwcześniej. Wystarczy zapytać, czy znajdą dla Ciebie miejsce.": "If no salon has a free slot right now, below the “Looking for an appointment” button you will see a list of salons with their opening hours and a “Call” button: first those open now, then those opening soonest. Just ask whether they can fit you in.",
  "Film: jak działa „Szukam terminu”": "Video: how “Looking for an appointment” works",
+ "Kotek Minutek – dotknij, podskoczy": "Minutek the cat – tap to make him jump",
+ "Cześć, tu Minutek!": "Hi, I’m Minutek!",
+ "Włącz dzwonek 🔔, a dam Ci znać o wolnym terminie.": "Turn on the bell 🔔 and I’ll tell you about free slots.",
  "Kasia znalazła termin jednym dotknięciem": "Kasia found an appointment with one tap",
  "Zobacz, jak działa „Szukam terminu”": "See how “Looking for an appointment” works",
  "Rezerwacja w aplikacji": "Booking in the app",
@@ -1698,9 +1701,14 @@
     return '<a class="tryon" href="przymierz/'+(f?'#wlosy':'')+'"><span class="tryic" aria-hidden="true">'+(f?'💇🧔':'💄💅')+'</span><span class="tryt"><b>'+esc(tr(f?"Przymierz kolor włosów i brodę":"Przymierz makijaż i paznokcie"))+'</b><small>'+esc(tr(f?"Sprawdź nowy kolor włosów, brodę albo wąsy w kamerze telefonu":"Sprawdź kolor szminki i lakieru w kamerze telefonu"))+'</small></span><span class="tryarr" aria-hidden="true">→</span></a>';
   }
   /* kafelek z reklamą (Kasia i Ania) na stronie głównej: film odtwarza się dopiero po dotknięciu */
+  /* maskotka: kotek Minutek na stronie głównej (style: .minutek w style.css) */
+  function minutekHtml(){
+    return '<div class="powitanie"><button class="minutek" type="button" aria-label="'+esc(tr("Kotek Minutek – dotknij, podskoczy"))+'" onclick="var m=this;m.classList.remove(\'hop\');void m.offsetWidth;m.classList.add(\'hop\')"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button><p class="dymek">'+esc(tr("Cześć, tu Minutek!"))+'<br>'+esc(tr("Włącz dzwonek 🔔, a dam Ci znać o wolnym terminie."))+'</p></div>';
+  }
   function adTileHtml(){
-    if(!FILMS||mySlug||mode!=="client")return "";
-    return '<div class="adtile"><button type="button" class="adbtn" data-adfilm="1"><img src="film-szukam-terminu-reklama.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Kasia znalazła termin jednym dotknięciem"))+'</b><small>'+esc(tr("Zobacz, jak działa „Szukam terminu”"))+' · 36 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
+    if(mySlug||mode!=="client")return "";
+    if(!FILMS)return minutekHtml();
+    return minutekHtml()+'<div class="adtile"><button type="button" class="adbtn" data-adfilm="1"><img src="film-szukam-terminu-reklama.jpg" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Kasia znalazła termin jednym dotknięciem"))+'</b><small>'+esc(tr("Zobacz, jak działa „Szukam terminu”"))+' · 36 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>';
   }
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-adfilm]");if(!b)return;
