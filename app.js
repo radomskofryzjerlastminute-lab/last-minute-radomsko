@@ -1647,6 +1647,7 @@
     var hero=$("hero");if(hero)hero.hidden=(mode==="salon"&&(!!curId||!!qt));
     paintHero();
     renderBanner();
+    var kh=$("kotSalon");if(kh)kh.hidden=!(mode==="salon"&&LANG==="pl"&&!isAdmin&&!qmode()&&!dbMissing);
     if(dbMissing){$("app").innerHTML="";return}
     if(mode==="client")renderClient();else renderSalon();
     try{if(seenIO)seenIO.disconnect();if(mode==="client")setTimeout(seenObserve,0)}catch(e){}
@@ -1704,6 +1705,7 @@
   /* kafelek z reklamą (Kasia i Ania) na stronie głównej: film odtwarza się dopiero po dotknięciu */
   /* maskotka: kotek Minutek na stronie głównej (style: .minutek w style.css) */
   function minutekHtml(){
+    if(LANG==="pl")return '<div class="kotbox"><kotek-asystent></kotek-asystent></div>';
     return '<div class="powitanie"><button class="minutek" type="button" aria-label="'+esc(tr("Kotek Minutek – dotknij, podskoczy"))+'" onclick="var m=this;m.classList.remove(\'hop\');void m.offsetWidth;m.classList.add(\'hop\')"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button><p class="dymek">'+esc(tr("Cześć, tu Minutek!"))+'<br>'+esc(tr("Włącz dzwonek 🔔, a dam Ci znać o wolnym terminie."))+'</p></div>';
   }
   function adTileHtml(){
@@ -4071,7 +4073,7 @@
         if(noPrice(s)){rec.price=null;rec.promo=null;rec.priceMode="ask";delete rec.promoPct}
       }
       if(qmode()){var nid=await window.FLM_QUICK.add(qt.tok,rec);slots[nid]=Object.assign({id:nid},rec)}
-      else await db.collection("slots").doc().set(rec);
+      else{var nd=db.collection("slots").doc();await nd.set(rec);if(nd.id){slots[nd.id]=Object.assign({id:nd.id},rec)}}
       addState.last={date:date,time:t,dur:rec.dur,end:fromMin(a+rec.dur),label:range?tr("Wolne godziny"):svcName(sv.name),ts:Date.now()};
       toast(tr("Termin opublikowany: {0} {1}.",[DAYS[addState.day].toLowerCase(),t+(range?"–"+addState.to:"")]));
       addState.time="";addState.to="";addState.promo="";addState.touched=false;addState.picked=true;renderSalon();
@@ -4541,6 +4543,65 @@
       renderSvc(salons[curId]);toast(msg);
     }catch(e){toast(errMsg(e))}
   }
+
+  /* ---------- ASYSTENT (kotek Minutek, asystent.js) ----------
+     Łącznik: kotek używa tych samych funkcji co przyciski, więc obowiązują go te same zabezpieczenia i komunikaty.
+     Przed każdą zmianą pyta o potwierdzenie w swoim oknie, dlatego okienka window.confirm są tu pomijane. */
+  function kotTak(fn){var c=window.confirm;window.confirm=function(){return true};try{return fn()}finally{window.confirm=c}}
+  function kotErr(id){var e=$(id);return e&&!e.hidden&&e.textContent?e.textContent:($("toast")&&$("toast").classList.contains("on")?$("toast").textContent:tr("Nie udało się zapisać. Spróbuj ponownie."))}
+  async function kotGo(v){
+    if(mode==="salon"&&curId&&sview==="profil"&&profDirty){var ok=await saveProfile({auto:true,quiet:true});if(!ok)throw new Error(tr("Profil nie został zapisany."))}
+    mode="salon";sview=v;editState=null;render();if(v==="kontakt")ctLoad();
+  }
+  async function kotAdd(o){
+    var s=salons[curId],ds=dateOf(o.day);
+    if(!(o.day>=0&&o.day<NDAYS))return {err:tr("Wybierz dzień z najbliższych 14 dni.")};
+    if(closedOn(s,ds))return {err:tr("Salon jest tego dnia zamknięty. Wybierz inny dzień.")};
+    await kotGo("add");
+    addState.kind=o.to?"range":"svc";addState.day=o.day;addState.picked=true;addState.touched=true;addState.time=o.time;addState.to=o.to||"";addState.svc=o.svc!=null?String(o.svc):addState.svc;addState.promo=o.promo!=null?String(o.promo).replace(".",","):"";
+    renderSalon();var was=addState.last;await submitAdd();
+    return addState.last!==was?{ok:true}:{err:kotErr("aerr")};
+  }
+  async function kotEdit(id,o){
+    var x=slots[id];if(!x)return {err:tr("Tego terminu już nie ma.")};await kotGo("mine");
+    editState={id:id,range:isRange(x),to:o.to||(o.time&&isRange(x)?fromMin(toMin(o.time)+x.dur):endOf(x)),day:o.day!=null?o.day:slotOff(x),time:o.time||x.time,svc:o.svc!=null?String(o.svc):"cur",
+      promo:o.promo!=null?String(o.promo).replace(".",","):x.promoPct!=null?String(x.promoPct):x.promo!=null?String(x.promo).replace(".",","):""};
+    render();await submitEdit();if(!editState)return {ok:true};var r={err:kotErr("eerr")};editState=null;render();return r;
+  }
+  async function kotSalon(upd){try{await db.doc("salons/"+curId).update(upd);salons[curId]=Object.assign({},salons[curId],upd);render();return {ok:true}}catch(e){return {err:errMsg(e)}}}
+  window.FLM_KOT={
+    lang:function(){return LANG},rola:function(){return mode==="salon"?(curId?(isAdmin?"admin":"salon"):"login"):"klient"},gotowe:function(){return !!(ready.s&&ready.t)},
+    salon:function(){return curId?salons[curId]:null},pomoc:{s:HELP_S,k:HELP_C},ndays:NDAYS,foto:PHOTO_MAX,
+    esc:esc,dateOf:dateOf,offsetOf:offsetOf,toMin:toMin,fromMin:fromMin,nowMin:nowMin,svcName:svcName,priceLabel:priceLabel,priceText:priceText,modeOf:modeOf,noPrice:noPrice,allSvc:allSvc,promoCheck:promoCheck,
+    closedOn:closedOn,hoursOn:hoursOn,holidayName:holidayName,isTaken:isTaken,isRange:isRange,isPast:isPast,endOf:endOf,slotLabel:slotLabel,slotBooking:slotBooking,
+    moje:function(){return ownSlots().filter(function(x){var o=slotOff(x);return o>=0&&o<NDAYS&&!isPast(x)}).sort(sortSlots)},
+    rez:async function(force){if(force){salBkBusy=false;await loadSalBk(true)}return (salBk||[]).slice()},prosby:async function(){if(!window.FLM_KOT.pr){salReqBusy=false;window.FLM_KOT.pr=loadSalReq(true).finally(function(){window.FLM_KOT.pr=null})}await window.FLM_KOT.pr;return rqOff?null:(salReq||[]).slice()},prosbaKiedy:rqWhenTxt,
+    idz:kotGo,dodaj:kotAdd,zmien:kotEdit,
+    zajety:async function(id,tk){try{await db.doc("slots/"+id).update({taken:tk,booked:null});slots[id]=Object.assign({},slots[id],{taken:tk,booked:null});await kotGo("mine");if(!tk){salBkT=0;loadSalBk(true)}return {ok:true}}catch(e){return {err:errMsg(e)}}},
+    usun:async function(id){try{await db.doc("slots/"+id).delete();delete slots[id];if(sview==="add"||sview==="mine")render();return {ok:true}}catch(e){return {err:errMsg(e)}}},
+    znajdz:function(date,time){return ownSlots().filter(function(x){return x.date===date&&x.time===time})[0]},
+    decyzja:async function(id,ok){try{var r=await window.FLM_BOOK.decide(id,ok);salBkT=0;await loadSalBk(true);return r==="confirmed"||r==="rejected"?{ok:true}:{err:tr("Ta prośba jest już nieaktualna.")}}catch(e){return {err:tr("Nie udało się zapisać odpowiedzi. Spróbuj ponownie.")}}},
+    odwolaj:async function(id){try{await window.FLM_BOOK.salonCancel(id);salBkT=0;await loadSalBk(true);return {ok:true}}catch(e){return {err:tr("Nie udało się odwołać. Spróbuj ponownie.")}}},
+    wiadomosci:function(id){return window.FLM_BOOK.messages(id,0)},
+    napisz:async function(id,txt){try{await window.FLM_BOOK.send(id,txt);salBkT=0;loadSalBk(true);return {ok:true}}catch(e){return {err:chatErrMsg(e)}}},czat:function(id){openChat(id,"salon")},
+    propozycja:async function(id,d,t,n){var st;try{st=await window.FLM_BOOK.salonOffer(id,d,t,n)}catch(e){st="error"}loadSalReq(true);return st==="ok"?{ok:true}:{err:{closed:tr("Ta prośba jest już nieaktualna."),invalid:tr("Ta godzina już minęła albo jest niepoprawna."),limit:tr("Limit propozycji na dziś został wyczerpany."),outside:tr("Ta godzina nie pasuje do zakresu klienta (dzień, dzień tygodnia albo pora dnia).")}[st]||tr("Nie udało się wysłać. Spróbuj ponownie.")}},
+    dzien:async function(ds,zamknij){if(closedOn(salons[curId],ds)===zamknij)return {ok:true};await kotGo("add");await kotTak(function(){return toggleClosed(ds)});return closedOn(salons[curId],ds)===zamknij?{ok:true}:{err:kotErr("aerr")}},
+    zapisz:async function(upd,v){try{await kotGo(v||sview)}catch(e){return {err:e.message}}return kotSalon(upd)},
+    staty:async function(){return await window.FLM_STATS.callsFor(curId)},
+    doAdmina:async function(txt){try{await window.FLM_BOOK.contactSend(txt);ct.msgs=null;return {ok:true}}catch(e){return {err:ctErrMsg(e)}}},
+    /* klient */
+    wolne:function(){return allSlots().filter(function(x){var s=salons[x.salonId],o=slotOff(x);return s&&s.approved!==false&&!s.hidden&&pubOk(s)&&!isTaken(x)&&!isPast(x)&&!closedOn(s,x.date)&&o>=0&&o<NDAYS}).sort(sortSlots)},
+    salony:function(){return Object.keys(salons).map(function(k){return salons[k]}).filter(function(s){return s.approved!==false&&!s.hidden})},salonId:function(id){return salons[id]},kategorie:catsOf,katNazwa:catName,moznaRez:canBook,rezerwuj:function(id){bkOpen(id)},tel:telHref,
+    zalogowany:function(){return me.st==="client"},nick:function(){return me.nick},loguj:function(){bk={open:true,slot:null,step:"auth",mode:"register",err:"",busy:false};paintBk()},
+    mojeBk:async function(){myBkBusy=false;await loadMyBk(true);return (myBk||[]).slice()},mojePr:async function(){myReqBusy=false;await loadMyReq(true);return rqOff?null:(myReq||[]).slice()},czatK:function(id){openChat(id,"client")},
+    wyborGodzin:function(id){var x=slots[id],s=x&&salons[x.salonId];return s?rangeChoices(s,x).map(function(v){return {v:v,g:rangeStarts(x,+v.dur)}}):[]},
+    rezerwujK:async function(id,svc,time){var x=slots[id];try{if(x&&isRange(x))await window.FLM_BOOK.bookRange(id,svc||"default",time);else{await window.FLM_BOOK.book(id);if(x)slots[id]=Object.assign({},x,{taken:true})}myBkT=0;loadMyBk(true);if(mode==="client")render();return {ok:true}}catch(e){return {err:bkErrMsg(e)}}},
+    odwolajK:async function(id){try{await window.FLM_BOOK.cancel(id);myBkT=0;loadMyBk(true);return {ok:true}}catch(e){return {err:e&&e.code==="too_late"?tr("Tej wizyty nie można już odwołać w aplikacji – zadzwoń do salonu."):tr("Nie udało się odwołać. Spróbuj ponownie.")}}},
+    prosbaNowa:async function(v){var st;try{st=await window.FLM_BOOK.reqCreate(v)}catch(e){st="error"}if(st==="ok"){myReqT=0;loadMyReq(true);return {ok:true}}return {err:{too_many:tr("Masz już 2 aktywne prośby w tej branży (albo 4 łącznie). Zamknij jedną w „Moje rezerwacje” i spróbuj ponownie."),too_fast:tr("Odczekaj minutę i spróbuj ponownie."),limit:tr("Wysłano już 5 próśb w ciągu doby. Spróbuj jutro."),invalid:tr("Sprawdź usługę i termin (po 21:00 wybierz jutro)."),blocked:tr("Twoje konto jest zablokowane."),not_client:tr("Zaloguj się na konto klienta.")}[st]||tr("Nie udało się wysłać. Spróbuj ponownie za chwilę.")}},
+    prosbaZamknij:async function(id){try{await window.FLM_BOOK.reqClose(id);loadMyReq(true);return {ok:true}}catch(e){return {err:tr("Nie udało się. Spróbuj ponownie.")}}},
+    przyjmijK:async function(id,sid){var st;try{st=await window.FLM_BOOK.reqAccept(id,sid)}catch(e){st="error"}loadMyReq(true);if(st==="booked"){myBkT=0;loadMyBk(true)}return st==="booked"||st==="ok"?{ok:true,rez:st==="booked"}:{err:{closed:tr("Ta prośba jest już nieaktualna."),invalid:tr("Ta godzina już minęła albo jest za blisko."),no_offer:tr("Ta propozycja jest już nieaktualna."),limit:tr("Masz już 2 aktywne rezerwacje w tej branży (albo 4 łącznie). Odwołaj jedną albo zadzwoń do salonu."),blocked:tr("Nie możesz przyjąć tej propozycji.")}[st]||tr("Nie udało się. Spróbuj ponownie.")}},
+    klient:function(v){mode="client";cview=v;render()},szukam:function(){mode="client";render();rqOpen()},dzwonek:function(){ntOpen()},trybSalon:function(){mode="salon";render()},instaluj:function(){showInstallCard(true)}
+  };
 
   /* ---------- zdarzenia ---------- */
   /* po wyjściu z aplikacji (ukrycie karty, zablokowanie ekranu, zamknięcie) zapisujemy profil od razu, bez ustalania położenia */

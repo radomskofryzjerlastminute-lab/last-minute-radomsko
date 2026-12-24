@@ -46,6 +46,7 @@
   </header>
   <div id="banner"></div>
   <section class="hero" id="hero" data-ia="herolab" aria-label="Opis"><div class="herotxt"><h1 class="big" data-i="big">Wolne terminy&nbsp;–<br><span class="hl">uroda i&nbsp;zdrowie</span></h1><p class="small" data-i="small">Radomsko i okolice. Wybierz usługę, zadzwoń do salonu i płać na miejscu.</p></div><div class="heroart" id="heroArt" aria-hidden="true"></div></section>
+  <div id="kotSalon" hidden><kotek-asystent salon></kotek-asystent></div>
   <div id="app"></div>
   <noscript><section class="card pad" style="padding:16px"><h2>Last Minute Radomsko</h2><p>Darmowa aplikacja z wolnymi terminami last minute w salonach i gabinetach w Radomsku i okolicach: fryzjer, barber, kosmetyczka, paznokcie, brwi i rzęsy, masaż, stomatolog. Zadzwoń do salonu i płać na miejscu. Do działania aplikacji potrzebny jest JavaScript.</p><ul><li><a href="/terminy/">Wolne terminy dziś w Radomsku</a></li><li><a href="/fryzjer-radomsko/">Fryzjer i barber w Radomsku</a></li><li><a href="/kosmetyczka-radomsko/">Kosmetyczka w Radomsku</a></li><li><a href="/gabinety-radomsko/">Masaż i stomatolog w Radomsku</a></li><li><a href="/dla-salonow/">Dla salonów i gabinetów</a></li></ul><p>Kontakt: <a href="mailto:kontakt@radomskolastminute.pl">kontakt@radomskolastminute.pl</a></p></section></noscript>
 <details class="priv" id="priv"><summary data-i="privsum">Informacja o prywatności i zasady korzystania</summary>
@@ -122,6 +123,7 @@
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>')</script>
 <script src="supabase-db.js"></script>
 <script src="app.js"></script>
+<script src="asystent.js"></script>
 <script>
 /* service worker + samoczynne aktualizacje: po wgraniu nowej wersji aplikacja przeładuje się sama,
    gdy zejdzie z ekranu (np. przełączenie na inną aplikację), albo od razu po dotknięciu „Odśwież” */
