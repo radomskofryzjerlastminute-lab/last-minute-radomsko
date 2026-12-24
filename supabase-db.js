@@ -388,6 +388,9 @@
     remindSet: function (mode) { return rpc("set_reminder_mode", { p_mode: mode }); }
   };
 
+  /* pomoc AI dla kotka: Edge Function „kotek-ai” (klucz jest tylko w sekretach Supabase) */
+  window.FLM_AI = async function (o) { var s = o.stan ? null : (await sb.auth.getSession()).data.session, r = await sb.functions.invoke("kotek-ai", { headers: { Authorization: "Bearer " + cfg.key }, body: s ? Object.assign({ token: s.access_token }, o) : o }); if (r.error) throw r.error; return r.data; };
+
   window.FLM_AUTH = {
     current: async function () { var r = await sb.auth.getSession(); return r && r.data && r.data.session ? r.data.session.user : null; },
     signUp: async function (email, password, name, captchaToken) {
