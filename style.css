@@ -1126,3 +1126,9 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 
 /* flm-v167: kotek Minutek – asystent (asystent.js, własne style) */
 kotek-asystent{display:block;min-height:126px}#kotSalon,#kotAdmin{margin:6px 0 12px}#kotSalon[hidden],#kotAdmin[hidden]{display:none}.kotbox{margin:14px 0}
+
+/* v175: logo prowadzi na ekran główny, okno zmiany terminu */
+a.brand{color:inherit;text-decoration:none;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.mvg{display:grid;grid-template-columns:1.3fr 1fr;gap:0 12px}.mvg>*{min-width:0}.mvg input{width:100%;min-width:0}
+.bkc .btn,.chatbox .btn-row .btn{display:inline-flex;align-items:center;gap:6px}.bkc .btn svg,.chatbox .btn-row .btn svg{margin:0;flex:none}
+@media (max-width:340px){.brand .wm>span{font-size:16px}.toprow{gap:4px}}

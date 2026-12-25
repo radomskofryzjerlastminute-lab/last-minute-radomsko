@@ -365,6 +365,8 @@
     publicCounts: async function () { if (!HOME) return { d7: 0 }; return (await rpc("public_request_counts")) || { d7: 0 }; },
     decide: function (id, accept) { return rpc("salon_decide", { p_id: id, p_accept: !!accept }); },
     salonCancel: function (id) { return rpc("salon_cancel_booking", { p_id: id }); },
+    /* zmiana terminu potwierdzonej wizyty (zmiana-terminu.sql, flm-v175): ok | busy | past | invalid | closed */
+    salonMove: function (id, day, time, force) { return rpc("salon_move_booking", { p_id: id, p_date: day, p_time: time, p_force: !!force }); },
     send: function (id, body) { return rpc("send_message", { p_booking: id, p_body: body }); },
     /* kontakt z administratorem (salon i klient; administrator: adminList/adminGet/adminReply) */
     contactSend: async function (body) { var st = await rpc("contact_admin_send", { p_body: body }); if (st !== "ok") throw codeErr(st); return true; },

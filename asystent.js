@@ -184,7 +184,8 @@
     var b = l.map(function (x) { return A.slotBooking(x.id); }).filter(Boolean);
     return potw(l.length > 1 ? "Usunąć " + pl(l.length, "termin", "terminy", "terminów") + "?" : "Usunąć termin?", l.slice(0, 10).map(kartaT).concat(b.length ? ['<li class="mk-uw">Rezerwacja: ' + e(b.map(function (x) { return x.nick; }).join(", ")) + ". Klient dostanie powiadomienie o odwołaniu.</li>"] : []), "Tak, usuń", async function () { var n = 0, bl = ""; for (var i = 0; i < l.length; i++) { var x = await A.usun(l[i].id); if (x.ok) n++; else bl = x.err; } return o((n ? "Usunąłem " + pl(n, "termin", "terminy", "terminów") + "." : "") + (bl ? " " + e(bl) : ""), [], idz("mine", "Moje terminy")); });
   }
-  function przesun(q) {
+  async function przesun(q) {
+    try { var pw = pewne(await A.rez(true)); if (pw.length && (/wizyt|rezerw|klient/.test(norm(q)) || osoba(q, pw).length)) return przesunW(q); } catch (x) { }
     var a = cyfry(bez(q)), x = /^(.*?)\s(?:na|do)\s(.*)$/.exec(a.replace(/^(przesun|przenies|zmien|przeloz)\s*/, " ").replace(/\bna na\b/, "na")), lewa = x ? x[1] : a, prawa = x ? x[2] : "";
     var r = szukajTerminow(lewa || ""), l = r.l; if (!l.length) return o("Nie widzę takiego terminu.", [], idz("mine", "Moje terminy"));
     if (l.length > 1) return wybor(l, "przesuń" + (prawa ? "" : ""), "Który termin zmienić? Powiedz na przykład „przesuń termin jutro o 15 na 16”.");
@@ -225,6 +226,14 @@
     var w = pewne(await A.rez(true)), l = zawez(q, w); if (!w.length) return o("Nie masz potwierdzonych wizyt do odwołania.", [], idz("rez", "Rezerwacje"), czek(await A.rez()).length ? ["Odrzuć rezerwację"] : []); if (!l.length) l = w;
     if (l.length > 1) return o("Którą wizytę odwołać?", [], "", l.slice(0, 7).map(function (b) { return { t: b.nick + ", " + kiedyB(b), q: "odwołaj wizytę " + b.nick + " " + b.time }; }));
     return potw("Odwołać wizytę?", [kartaB(l[0]), '<li class="mk-uw">Klient dostanie powiadomienie, a termin wróci na listę.</li>'], "Tak, odwołaj", async function () { var r = await A.odwolaj(l[0].id); return r.ok ? o("Wizyta odwołana. Termin znowu jest wolny. Jeśli tego dnia nie pracujesz, usuń go.", [], idz("mine", "Moje terminy")) : o(e(r.err)); });
+  }
+  /* „przesuń wizytę Ani na jutro o 16”: tylko potwierdzone wizyty z aplikacji */
+  async function przesunW(q) {
+    var w = pewne(await A.rez(true)), a = String(q).replace(/^\s*(przesuń|przesun|przenieś|przenies|przełóż|przeloz|zmień|zmien)\s+(termin\s+)?/i, ""), x = /^(.*?)(?:^|\s)(?:na|do)\s+(.*)$/i.exec(a), lewa = x ? x[1] : a, prawa = x ? x[2] : ""; if (!w.length) return o("Nie masz potwierdzonych wizyt z aplikacji.", [], idz("rez", "Rezerwacje"));
+    var l = zawez(lewa, w); if (!l.length) l = w; if (l.length > 1) return o("Którą wizytę przesunąć?", [], "", l.slice(0, 7).map(function (b) { return { t: b.nick + ", " + kiedyB(b), q: "przesuń wizytę " + b.nick + " " + b.time + (prawa ? " na " + prawa : "") }; }));
+    var b = l[0], n = plan0(prawa), d = n.dni ? n.dni[0] : A.offsetOf(b.date), g = (n.l && n.l[0]) || n.od || (n.dni ? b.time : ""); if (!prawa || !g) return pytaj("Na kiedy przesunąć wizytę: " + e(b.nick) + ", " + kiedyB(b) + "?", { lewa: b.nick + " " + b.time }, "przesunW");
+    function zr(sila) { return async function () { var r = await A.przesunWizyte(b.id, A.dateOf(d), g, sila); return r.ok ? o("<b>Przesunięte na " + e(opisDnia(d)) + ", " + g + ".</b> Klient dostanie wiadomość.", [], idz("rez", "Rezerwacje")) : r.busy && !sila ? potw("O tej porze masz inną wizytę albo zajęty termin. Przesunąć mimo to?", [], "Tak, przesuń", zr(true)) : o(e(r.err), [], idz("rez", "Rezerwacje")); }; }
+    return potw("Przesunąć wizytę?", [k(b.nick, "", kiedyB(b) + " → " + opisDnia(d) + ", " + g), '<li class="mk-uw">Klient dostanie wiadomość z nowym terminem.</li>'], "Tak, przesuń", zr(false));
   }
   async function czytaj(q) {
     var w = (await A.rez(true)).filter(function (b) { return b.msgs > 0 || b.chat_open; }), n = osoba(q, w), l = n.length ? n : w.filter(function (b) { return b.unread; });
@@ -531,7 +540,7 @@
     if (!A.zalogowany()) return kLog(q); var wi = akt(await A.mojeBk()), pr = (await A.mojePr() || []).filter(function (r) { return r.status === "open"; });
     if (/prosb/.test(norm(q)) || !wi.length && pr.length) return pr.length ? o("Wysłanej prośby nie da się poprawić. Zamknij ją i wyślij nową.", [], "", pr.slice(0, 4).map(function (r) { return { t: "Zamknij: " + r.service, q: "zamknij prośbę " + r.service }; }).concat(["Szukam terminu"])) : o("Nie masz wysłanej prośby.", [], "", ["Szukam terminu"]);
     if (!wi.length) return o("Nie masz umówionej wizyty.", [], "", ["Fryzjer jutro", "Szukam terminu"]); var b = traf(wi, q, function (x) { return x.salon_name; })[0];
-    return o("Inną godzinę uzgodnij z salonem. Mogę napisać za Ciebie albo odwołać wizytę.", [kBk(b)], "", [{ t: "Napisz, że chcę zmienić godzinę", q: "napisz do salonu " + b.salon_name + " " + b.time + ": Czy mogę zmienić godzinę wizyty?" }]);
+    return o("Nową godzinę ustawia salon. Mogę do niego napisać za Ciebie albo odwołać wizytę.", [kBk(b)], "", [{ t: "Napisz, że chcę zmienić godzinę", q: "napisz do salonu " + b.salon_name + " " + b.time + ": Czy mogę zmienić godzinę wizyty?" }]);
   }
   async function czytajK(q) {
     if (!A.zalogowany()) return kLog(q); var w = (await A.mojeBk()).filter(function (b) { return b.chat_open || b.msgs > 0; }), c = w.length ? traf(w, q, function (b) { return b.salon_name; }) : [], n = c.filter(function (b) { return b.unread; }), b = n[0] || (c.length === 1 ? c[0] : null); if (!b) return o("Nie masz nowych wiadomości.", [], idz("moje", "Moje rezerwacje"));
@@ -632,7 +641,7 @@
     [/odwol\w* (mi )?(wszystk\w*|cal\w*)|(wszystk\w*|cal\w*) .*odwol/, odwolajWszystkie],
     [/(ile|jakie|ktore|czy) .*(mam|mamy|bedzie|jest) .*(wizyt|klient(ek|ow|ki|ke|a)\b|zapis\w*)|(o ktorej|kiedy) .*(pierwsz|nastepn|ostatni)\w* (klient|wizyt|osob)|kto (dzis|jutro|dzisiaj) (przychodzi|przyjdzie|jest zapisan)|^(dzisiejsze|jutrzejsze) wizyty/, function (q) { return /limit|naraz|moze miec/.test(q) ? null : wizytyS(q); }],
     [/^czy .*\bwoln|^(mam|jest) .*(cos )?woln\w*( \d.*)?$/, function (q) { return /doda|dzien wolny|dni wolne|szuka/.test(q) ? null : wolneO(q); }],
-    [/klient\w* .*(przeloz|przesun|zmienic|inn\w* (godzin|termin))|(jak|chce) .*(przeloz|przesun)\w* (rezerw|wizyt)/, "Klient umówiony przez telefon? Powiedz „przesuń termin z 15 na 16”. Rezerwacja z aplikacji? Uzgodnij nową godzinę w „Wiadomościach”, a potem odwołaj starą.", "rez", "Rezerwacje"],
+    [/klient\w* .*(przeloz|przesun|zmienic|inn\w* (godzin|termin))|(jak|chce) .*(przeloz|przesun)\w* (rezerw|wizyt)/, "Dotknij „Zmień termin” przy wizycie albo powiedz „przesuń wizytę Ani na jutro o 16”. Klient dostanie wiadomość. Umówiony przez telefon? Powiedz „przesuń termin z 15 na 16”.", "rez", "Rezerwacje"],
     [/(jak|gdzie|czy) .*(odwol|anul)\w* .*(wizyt|rezerw|klient)/, "Powiedz „odwołaj wizytę Ani” albo dotknij „Odwołaj” w „Rezerwacje”. Klient dostanie powiadomienie, a termin wróci na listę.", "rez", "Rezerwacje"],
     [/nie przychodzi|nie przychodza (klien|na wizyt)|nie przyszl|nie przyszed|nie pojawi|nie odwolal|wystawi\w* mnie/, "Zapytaj w „Wiadomościach”, co się stało. Jeśli to się powtarza, dotknij tam „Zablokuj tego klienta”: nie zarezerwuje już u Ciebie. Aplikacja nie liczy nieobecności.", "rez", "Rezerwacje"],
     [/(klient\w*|ktos) .*(niemil|chamsk|wulgar|obraza|wyzywa|grozi|natret|dziwn)/, "Nie musisz odpowiadać. Otwórz „Wiadomości” przy tej rezerwacji i dotknij „Zablokuj tego klienta”. Gdy ktoś grozi, zrób zrzut ekranu i napisz do administratora, a w pilnej sprawie dzwoń pod 112.", "rez", "Rezerwacje"],
@@ -672,7 +681,7 @@
     [/salon\w* (nie|dlugo|wciaz|ciagle) .*(odpowiad|odpis|potwierdz|odbier)|nie (dosta\w*|mam|ma|przyszlo) .*(potwierdz|odpowiedz)|(ile|jak dlugo) .*(czeka|potwierdz|odpowied)/, "Salon ma 30 minut na odpowiedź, a na prośby z wieczoru i nocy odpowiada rano. Gdy nie odpowie, prośba wygasa i możesz wybrać inny termin. Najszybciej jest zadzwonić.", "moje", "Moje rezerwacje"],
     [/(usun|skasow|wycof)\w* .*(rezerw|wizyt)/, function (q, t) { return PYT.test(q) || !A.zalogowany() ? odpowiedz(WIEDZA_K, "odwolac") : odwolajK(t); }],
     [/^(jakie sa |pokaz )?godziny( otwarcia)?$|^(ktor\w* |jaki\w* )?(salon\w* )?(jest |sa )?(teraz |dzis )?(otwart|czynn)/, "Godziny otwarcia, adres i telefon każdego salonu są w zakładce „Wszystkie salony”.", "all", "Wszystkie salony"],
-    [/(zmien|przeloz|przesun)\w* .*(wizyt|rezerw|godzin)|inn\w* godzin\w* wizyt/, function () { return A.zalogowany() ? null : o("Wizyty nie da się przesunąć jednym przyciskiem. Napisz do salonu w „Wiadomościach” albo odwołaj ją i zarezerwuj inną godzinę.", [], idz("moje", "Moje rezerwacje")); }],
+    [/(zmien|przeloz|przesun)\w* .*(wizyt|rezerw|godzin)|inn\w* godzin\w* wizyt/, function () { return A.zalogowany() ? null : o("Wizyty nie da się przesunąć jednym przyciskiem. Napisz do salonu w „Wiadomościach”, a salon ustawi nową godzinę.", [], idz("moje", "Moje rezerwacje")); }],
     [/zapomnial\w* .*(wizyt|kiedy|na ktora|o ktorej|termin)|(na ktora|o ktorej|kiedy) (ja )?mam (ta )?(wizyt|rezerw|termin|fryzj)/, wizytaK],
     [/nie ma (tu )?nic (dla mnie|ciekaw|woln)|nic (dla mnie|tu nie ma)|same (zajete|dalekie)/, function () { return odpowiedz(WIEDZA_K, "szukam termin"); }],
     [/^(kiedy|do ktorej|od ktorej|o ktorej|czy) .*(otwart|czynn|otwier|zamyka).*|^(adres|numer|telefon|nr|gdzie jest) .*(salon|gabinet|studio|barber)/, ktoreS],
@@ -734,7 +743,7 @@
     ["profil", function (q) { return /^(pokaz|otworz|idz do|przejdz do)?\s*(profil\w*|pomoc\w*|rezerwacje|moje terminy|kalendarz\w*)$/.test(q); }, async function (t) { var q = norm(t), v = /profil/.test(q) ? "profil" : /pomoc/.test(q) ? "help" : /rezerw/.test(q) ? "rez" : /termin/.test(q) ? "mine" : "add"; await A.idz(v); return o("Otworzyłem.", [], "", [], { zamknij: 1 }); }],
     ["dodaj2", function (q, a) { var D = dni(a); return (D.d.length > 0 && CZAS.test(D.t)) && q.split(" ").length < 10; }, dodaj]
   ];
-  var WZN = { dodaj: dodaj, przesun: function (q, st) { return przesun("przesuń " + st.lewa + " na " + q); }, napisz: napisz, zaproponuj: zaproponuj, zamknij: function (q) { return zamknij(q, true); }, otworz: function (q) { return zamknij(q, false); }, usluga: usluga };
+  var WZN = { dodaj: dodaj, przesun: function (q, st) { return przesun("przesuń " + st.lewa + " na " + q); }, przesunW: function (q, st) { return przesunW("przesuń wizytę " + st.lewa + " na " + q); }, napisz: napisz, zaproponuj: zaproponuj, zamknij: function (q) { return zamknij(q, true); }, otworz: function (q) { return zamknij(q, false); }, usluga: usluga };
   /* „tak”: tylko wyraźna zgoda albo dokładnie to słowo, które jest na przycisku (np. „opublikuj”) */
   var TAK = /^(tak|no tak|potwierdzam|zgadza sie|zgoda|jasne|dobrze|okej|ok|pewnie|zrob to|dawaj)( (tak|prosze|dobrze|zgadza sie|potwierdzam|opublikuj|wyslij|usun|zmien|dodaj|zamknij|odwolaj|wlacz|wylacz|zwolnij|zajety|odrzuc|otworz|potwierdz))*$/, NIE = /^(nie|anuluj|stop|zostaw|nic|rezygnuje|niewazne|nie nie|przerwij)( dziekuje| trzeba| chce| teraz)?$/;
   async function salon(t) {
