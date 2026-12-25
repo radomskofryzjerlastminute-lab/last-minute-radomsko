@@ -1132,3 +1132,17 @@ a.brand{color:inherit;text-decoration:none;border-radius:10px;-webkit-tap-highli
 .mvg{display:grid;grid-template-columns:1.3fr 1fr;gap:0 12px}.mvg>*{min-width:0}.mvg input{width:100%;min-width:0}
 .bkc .btn,.chatbox .btn-row .btn{display:inline-flex;align-items:center;gap:6px}.bkc .btn svg,.chatbox .btn-row .btn svg{margin:0;flex:none}
 @media (max-width:340px){.brand .wm>span{font-size:16px}.toprow{gap:4px}}
+/* v177: zakładki klienta i salonu wyglądają jak przyciski (wszystkie widoczne, bez przewijania w bok) */
+nav.tabs:not(.admtabs){display:flex;flex-wrap:wrap;gap:8px;border-bottom:0;overflow:visible;margin-bottom:18px}
+nav.tabs:not(.admtabs) button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:0;padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--fg);font:600 14px/1.2 var(--sans);text-align:center;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+nav.tabs:not(.admtabs) button:hover{border-color:var(--accent)}
+nav.tabs:not(.admtabs) button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+nav.tabs:not(.admtabs) button[aria-selected="true"]::after{display:none}
+nav.tabs:not(.admtabs) .badge{margin:0}
+nav.tabs button[aria-selected="true"] .badge{background:var(--accent-fg);color:var(--accent)}
+nav.tabs.admtabs button[aria-selected="true"]{color:var(--accent-fg)}
+[data-style="elegant"] nav.tabs:not(.admtabs) button{border-radius:4px}
+[data-style="barber"] nav.tabs:not(.admtabs) button{border-radius:3px;font-size:13px}
+[data-style] nav.tabs:not(.admtabs) button[aria-selected="true"]{border-width:1.5px;border-color:var(--accent)}
+@media (max-width:699px){nav.tabs:not(.admtabs):not(.ctabs){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav.tabs:not(.admtabs):not(.ctabs) button{flex-wrap:wrap;gap:3px;min-width:0;padding:6px 4px;font-size:13.5px;line-height:1.15;white-space:normal;border-radius:14px;letter-spacing:0}[data-style="barber"] nav.tabs:not(.admtabs):not(.ctabs) button{font-size:12px;border-radius:3px}[data-style="elegant"] nav.tabs:not(.admtabs):not(.ctabs) button{border-radius:4px}}
+@media (min-width:700px){nav.tabs:not(.admtabs) button{flex:0 1 auto;padding:8px 20px}}

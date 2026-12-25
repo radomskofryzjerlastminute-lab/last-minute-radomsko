@@ -418,6 +418,7 @@
  "Wyślij prośbę o rezerwację": "Send booking request",
  "Rezerwujesz jako": "Booking as",
  "Prośba wysłana.": "Request sent.",
+ "Zakładając konto, akceptujesz zasady korzystania i informację o prywatności (na dole strony).": "By creating an account you accept the terms of use and privacy information (at the bottom of the page).",
  "Salon odpowie najpóźniej w 30 minut (wieczorem i w nocy – rano). Status zobaczysz w „Moje rezerwacje”.": "The salon will reply within 30 minutes (evening and night – in the morning). You'll see the status in “My bookings”.",
  "Gotowe": "Done",
  "Konto klienta": "Customer account",
@@ -1215,14 +1216,12 @@
    "Czekamy na propozycje salonów. Gdy włączysz powiadomienia, dostaniesz informację na telefon.": "Waiting for salon offers. With notifications on, you'll get an alert on your phone.",
    "Zamknij prośbę": "Close request",
    "nowa prośba": "new request",
-   "Przyjąć propozycję: {0}? Salon dostanie powiadomienie, a inne salony przestaną widzieć Twoją prośbę. Jeśli salon przyjmuje rezerwacje w aplikacji, wizyta od razu pojawi się w „Moje rezerwacje”.": "Accept the offer: {0}? The salon gets a notification and other salons stop seeing your request. If the salon takes in-app bookings, the visit appears in “My bookings” right away.",
    "Umówione! Wizyta jest w „Moje rezerwacje” – możesz tam pisać z salonem albo ją odwołać.": "Booked! The visit is in “My bookings” – you can message the salon or cancel it there.",
    "Przyjęte. Salon dostanie powiadomienie. Jeśli coś się zmieni, zadzwoń.": "Accepted. The salon gets a notification. If anything changes, call them.",
    "Ta godzina już minęła albo jest za blisko.": "This time has passed or is too soon.",
    "Ta propozycja jest już nieaktualna.": "This offer is no longer valid.",
    "Masz już 2 aktywne rezerwacje w tej branży (albo 4 łącznie). Odwołaj jedną albo zadzwoń do salonu.": "You already have 2 active bookings in this category (or 4 in total). Cancel one or call the salon.",
    "Nie możesz przyjąć tej propozycji.": "You can't accept this offer.",
-   "Zamknąć tę prośbę? Salony przestaną ją widzieć.": "Close this request? Salons will stop seeing it.",
    "Prośba zamknięta.": "Request closed.",
    "Ta funkcja jest chwilowo niedostępna.": "This feature is temporarily unavailable.",
    "Wczytuję…": "Loading…",
@@ -1961,7 +1960,7 @@
       '<div class="field"><label class="f" for="bkNick">'+tr("Pseudonim")+'</label><input id="bkNick" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>'+
       '<div class="field"><label class="f" for="bkPass">'+tr("Hasło")+'</label><span class="pw"><input id="bkPass" type="password" autocomplete="'+(reg?"new-password":"current-password")+'"><button type="button" class="pwb" data-pw="bkPass" aria-pressed="false">'+tr("Pokaż")+'</button></span></div>'+
       (reg?'<div class="field"><label class="f" for="bkPass2">'+tr("Powtórz hasło")+'</label><span class="pw"><input id="bkPass2" type="password" autocomplete="new-password"><button type="button" class="pwb" data-pw="bkPass2" aria-pressed="false">'+tr("Pokaż")+'</button></span></div>'+
-        '<label class="chk" for="bkTerms" style="margin:2px 0 6px"><input type="checkbox" id="bkTerms"> '+tr("Akceptuję zasady korzystania i informację o prywatności (na dole strony).")+'</label>':'')+
+        (termsOk()?'<p class="hint">'+tr("Zakładając konto, akceptujesz zasady korzystania i informację o prywatności (na dole strony).")+'</p>':'<label class="chk" for="bkTerms" style="margin:2px 0 6px"><input type="checkbox" id="bkTerms"> '+tr("Akceptuję zasady korzystania i informację o prywatności (na dole strony).")+'</label>'):'')+
       err+'<div class="btn-row"><button class="btn" type="submit" id="bkAuthBtn">'+(bk.slot?(reg?tr("Załóż konto i dalej"):tr("Zaloguj i dalej")):(reg?tr("Załóż konto"):tr("Zaloguj")))+'</button><button class="link" type="button" id="bkSwitch">'+(reg?tr("Mam już konto"):tr("Załóż konto"))+'</button></div></form>'+
       (reg?'':forgotHtml("client"))+(reg?'<p class="hint">'+tr("Pseudonim: 3–20 znaków (litery, cyfry, . _ -), musi być wolny. Hasło: min. 6 znaków. Zapamiętaj je – gdy je zapomnisz, napisz do nas, a nadamy nowe.")+'</p>':'');
     else if(bk.step==="confirm")body=pick+'<p class="sub">'+tr("Salon potwierdzi rezerwację w ciągu 30 minut (prośby z wieczoru i nocy – rano). Do tego czasu termin czeka na Ciebie.")+'</p>'+err+
@@ -2060,7 +2059,7 @@
     if(!NICK_RE.test(n))return bkShowErr(tr("Pseudonim: 3–20 znaków – litery, cyfry oraz . _ - (bez spacji)."));
     if(p.length<6)return bkShowErr(tr("Hasło musi mieć co najmniej 6 znaków."));
     if(reg&&p!==$("bkPass2").value)return bkShowErr(tr("Hasła nie są takie same."));
-    if(reg&&!$("bkTerms").checked)return bkShowErr(tr("Zaznacz akceptację zasad korzystania."));
+    if(reg&&$("bkTerms")&&!$("bkTerms").checked)return bkShowErr(tr("Zaznacz akceptację zasad korzystania."));
     var bz=busyBtn($("bkAuthBtn"),capKey()?tr("Sprawdzam zabezpieczenie…"):(reg?tr("Zakładam konto…"):tr("Loguję…")));
     try{
       if(reg&&devLimited()){var dl=new Error("dev_limit");dl.code="dev_limit";throw dl}
@@ -2092,7 +2091,11 @@
       var xs=slots[bk.slot];
       if(xs&&isRange(xs))await window.FLM_BOOK.bookRange(bk.slot,bk.svc||"default",bk.time);
       else{await window.FLM_BOOK.book(bk.slot);if(xs)slots[bk.slot]=Object.assign({},xs,{taken:true})}
-      myBk=null;myBkT=0;bk.step="done";bk.busy=false;refreshAcPush();paintBk();keepFocus(render);loadMyBk(true);
+      myBk=null;myBkT=0;bk.busy=false;refreshAcPush();
+      /* okno „Gotowe” tylko wtedy, gdy można w nim włączyć powiadomienia; inaczej od razu „Moje rezerwacje” */
+      if(acPushHtml().indexOf("data-ntf")>=0){bk.step="done";paintBk();keepFocus(render)}
+      else{bkClose();mode="client";cview="moje";render();window.scrollTo(0,($("app").offsetTop||0)-10);toast(tr("Prośba wysłana."))}
+      loadMyBk(true);
     }catch(e){bk.busy=false;bk.err=bkErrMsg(e);if(e&&e.code==="not_client"){me={st:"none",nick:""};bk.step="auth"}paintBk()}
   }
   async function clientLogout(){
@@ -2417,24 +2420,25 @@
         '<div class="meta">'+esc(catName(r.grp))+' · '+esc(rqWhenTxt(r))+(r.note?' · '+esc(r.note):'')+'</div>'+
         (offers.length?'<div class="rqoffers">'+offers.map(function(o){
           return '<div class="rqoff'+(o.accepted?' rqok':'')+'"><div><b>'+esc(o.name)+'</b><div>'+(o.accepted?tr("Przyjęte:"):tr("proponuje"))+' '+esc(rqDayTxt(o.day))+' '+tr("o")+' '+esc(o.time)+(o.note?' – '+esc(o.note):'')+'</div>'+(o.accepted?'<div class="meta">'+(o.booked?tr("Wizyta jest w Twoich rezerwacjach poniżej – tam napiszesz do salonu albo ją odwołasz."):tr("Salon wie, że przyjdziesz. Jeśli coś się zmieni, zadzwoń."))+'</div>':'')+'</div>'+
-            '<div class="btn-row">'+(open?'<button class="btn sm" type="button" data-rqacc="'+esc(r.id)+'|'+esc(o.salon_id)+'" data-rqaccn="'+esc(o.name)+' – '+esc(rqDayTxt(o.day))+' '+esc(o.time)+'">'+tr("Przyjmuję")+'</button>':'')+((o.phone||"").trim()?'<a class="btn sm" data-call="'+esc(o.salon_id)+'" href="'+esc(telHref(o.phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń")+'</a>':'')+(o.slug?'<a class="btn ghost sm" href="#s/'+esc(o.slug)+'">'+tr("Salon")+'</a>':'')+'</div></div>'}).join("")+'</div>'
+            '<div class="btn-row">'+(open?'<button class="btn sm" type="button" data-rqacc="'+esc(r.id)+'|'+esc(o.salon_id)+'">'+tr("Przyjmuję")+'</button>':'')+((o.phone||"").trim()?'<a class="btn sm" data-call="'+esc(o.salon_id)+'" href="'+esc(telHref(o.phone))+'">'+ic(IC_PHONE)+tr("Zadzwoń")+'</a>':'')+(o.slug?'<a class="btn ghost sm" href="#s/'+esc(o.slug)+'">'+tr("Salon")+'</a>':'')+'</div></div>'}).join("")+'</div>'
           :(open?'<p class="meta" style="margin:6px 0 0">'+tr("Czekamy na propozycje salonów. Gdy włączysz powiadomienia, dostaniesz informację na telefon.")+'</p>':''))+
         (open?'<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-rqclose="'+esc(r.id)+'">'+tr("Zamknij prośbę")+'</button></div>':'')+'</div>';
     }).join("");
     if(list.filter(function(r){return r.status==="open"}).length<2)h+='<p class="hint"><button class="link" type="button" data-rqopen="1">'+tr("Szukam terminu")+'</button> – '+tr("nowa prośba")+'</p>';
     return h+'</div>';
   }
-  async function rqAccept(v,label){
+  var rqBusy=false;
+  async function rqAccept(v){
     var p=String(v).split("|");
-    if(!window.confirm(tr("Przyjąć propozycję: {0}? Salon dostanie powiadomienie, a inne salony przestaną widzieć Twoją prośbę. Jeśli salon przyjmuje rezerwacje w aplikacji, wizyta od razu pojawi się w „Moje rezerwacje”.",[label])))return;
+    if(rqBusy)return;rqBusy=true;
     var st;try{st=await window.FLM_BOOK.reqAccept(p[0],p[1])}catch(e){st="error"}
+    rqBusy=false;
     if(st==="booked"){toast(tr("Umówione! Wizyta jest w „Moje rezerwacje” – możesz tam pisać z salonem albo ją odwołać."));myBkT=0;loadMyBk(true)}
     else if(st==="ok")toast(tr("Przyjęte. Salon dostanie powiadomienie. Jeśli coś się zmieni, zadzwoń."));
     else toast({closed:tr("Ta prośba jest już nieaktualna."),invalid:tr("Ta godzina już minęła albo jest za blisko."),no_offer:tr("Ta propozycja jest już nieaktualna."),limit:tr("Masz już 2 aktywne rezerwacje w tej branży (albo 4 łącznie). Odwołaj jedną albo zadzwoń do salonu."),blocked:tr("Nie możesz przyjąć tej propozycji.")}[st]||tr("Nie udało się. Spróbuj ponownie."));
     loadMyReq(true);
   }
   async function rqCloseReq(id){
-    if(!window.confirm(tr("Zamknąć tę prośbę? Salony przestaną ją widzieć.")))return;
     try{await window.FLM_BOOK.reqClose(id);toast(tr("Prośba zamknięta."))}catch(e){toast(tr("Nie udało się. Spróbuj ponownie."))}
     loadMyReq(true);
   }
@@ -4761,7 +4765,7 @@
     if((b=t.closest("[data-szukf]"))){szukF=b.dataset.szukf;keepFocus(render);return}
     if(t.closest("#rqSend")){rqSend();return}
     if((b=t.closest("[data-rqclose]"))){rqCloseReq(b.dataset.rqclose);return}
-    if((b=t.closest("[data-rqacc]"))){rqAccept(b.dataset.rqacc,b.dataset.rqaccn||"");return}
+    if((b=t.closest("[data-rqacc]"))){rqAccept(b.dataset.rqacc);return}
     if((b=t.closest("[data-rqedit]"))){rqEdit[b.dataset.rqedit]=true;keepFocus(render);return}
     if((b=t.closest("[data-rqoffer]"))){rqOffer(b.dataset.rqoffer);return}
     if(t.closest("#bkLoginOpen")){bk={open:true,slot:null,step:(me.st==="salon"||me.st==="other"||curId)?"salon":"auth",mode:"login",err:"",busy:false};paintBk();return}
