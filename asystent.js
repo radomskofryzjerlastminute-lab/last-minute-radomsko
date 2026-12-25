@@ -633,7 +633,7 @@
   }
   /* ---- pomoc AI: tylko dla zalogowanego salonu, za zgodą i tylko gdy automat nie zrozumiał ---- */
   var ZAI = false, STAI = null;
-  function nieWiem(p) { return o((p ? p + " " : "") + "Tego nie zrozumiałem. Powiedz krócej, na przykład „opublikuj jutro o 15 strzyżenie”, albo wybierz:", [], "", START(), { nw: 1 }); }
+  function nieWiem(p) { return o((p ? p + " " : "") + (A.rola() === "admin" ? "Tego nie zrozumiałem. Powiedz krócej albo wybierz:" : "Tego nie zrozumiałem. Powiedz krócej, na przykład „opublikuj jutro o 15 strzyżenie”, albo wybierz:"), [], "", START(), { nw: 1 }); }
   function zgodaAI(v) { try { if (v != null) localStorage.setItem("flm_kot_ai", v); return localStorage.getItem("flm_kot_ai") || ""; } catch (x) { return ""; } }
   async function pomocAI(t) {
     if (ZAI || !window.FLM_AI || zgodaAI() === "0" || norm(t).split(" ").length < 2) return nieWiem();
@@ -642,12 +642,12 @@
     return pytajAI(t);
   }
   async function pytajAI(t) {
-    var r; try { r = await Promise.race([window.FLM_AI({ q: t.slice(0, 300), uslugi: A.allSvc(A.salon()).map(function (v) { return A.svcName(v.name); }) }), new Promise(function (_, n) { setTimeout(n, 12000); })]); } catch (x) { r = null; }
+    var r; try { r = await Promise.race([window.FLM_AI(A.rola() === "admin" ? { q: t.slice(0, 300), rola: "admin" } : { q: t.slice(0, 300), uslugi: A.allSvc(A.salon()).map(function (v) { return A.svcName(v.name); }) }), new Promise(function (_, n) { setTimeout(n, 12000); })]); } catch (x) { r = null; }
     if (!r || !r.typ || r.typ === "blad" || r.typ === "wylaczone" || r.typ === "zaloguj") return nieWiem("AI teraz nie odpowiada."); if (r.typ === "limit") return nieWiem("Dzisiejszy limit pytań do AI się skończył.");
     var tx = String(r.tekst || "").trim(), q = norm(tx); if (r.typ === "odpowiedz" && tx) return o(e(tx) + '</p><p class="mk-pr">Odpowiedź AI, może się mylić.');
     /* AI nie może za nikogo powiedzieć „tak” ani cofnąć czegoś bez pytania */
     if (r.typ !== "polecenie" || !tx || /\[(telefon|e-mail)\]/.test(tx) || TAK.test(q) || NIE.test(q) || /^(cofnij|wycofaj|odwolaj to|wlacz ai|wylacz ai)/.test(q)) return nieWiem();
-    ZAI = true; STAN = null; try { var w = await salon(tx); } finally { ZAI = false; } if (w.nw) return nieWiem(); w.h = '<p class="mk-pr">AI rozumie to tak: „' + e(tx) + "”</p>" + w.h; return w;
+    ZAI = true; STAN = null; try { var w = await (A.rola() === "admin" ? admin(tx) : salon(tx)); } finally { ZAI = false; } if (w.nw) return nieWiem(); w.h = '<p class="mk-pr">AI rozumie to tak: „' + e(tx) + "”</p>" + w.h; return w;
   }
   async function klient(t) {
     var q = norm(t), a = cyfry(bez(t));
@@ -666,7 +666,71 @@
     if (kl && !PYT.test(q)) return o("Jesteś zalogowany jako klient <b>" + e(A.nick()) + "</b>, a to strona dla salonów. Twoje wizyty i prośby obsłużę na stronie dla klientów. Konto salonu jest osobne.", [], idz("trybKlient", "Dla klientów"), ["Jak założyć konto salonu?"]);
     if (!PYT.test(q) && !/hasl|konto|kosztuj/.test(q) && POLECENIA.some(function (p) { return p[1](q, aa); })) return o("Żebym mógł to zrobić, najpierw zaloguj się na konto salonu. O aplikację możesz pytać już teraz.", [], "", START());
     return odpowiedz(WIEDZA_S, q) || zPomocy(A.pomoc.s, q) || o("Żebym mógł dodawać terminy i potwierdzać rezerwacje, najpierw się zaloguj. O aplikację możesz pytać już teraz.", [], "", START()); }
-  function START() { var r = A.rola(); return r === "salon" ? ["Dodaj termin", "Kto czeka?", "Przeczytaj wiadomości", "Moje terminy", "Kto szuka terminu?", "Co potrafisz?"] : r === "login" ? ["Jak założyć konto salonu?", "Ile to kosztuje?", "Nie pamiętam hasła", "Jak działają rezerwacje?"] : A.zalogowany() ? ["Fryzjer jutro", "Szukam terminu", "Są propozycje?", "Moje wizyty", "Nowe wiadomości", "Co potrafisz?"] : ["Fryzjer jutro", "Paznokcie", "Szukam terminu", "Jak zarezerwować?", "Co potrafisz?"]; }
+  /* ================= ADMINISTRATOR: liczy tylko telefon, bez AI. Zatwierdzenie, wstrzymanie i odpowiedź zawsze po „tak”; odrzucanie i usuwanie tylko w panelu ================= */
+  var AS = null; /* ostatni salon, o którym była mowa */
+  var OGOLNE_AD = /^(salon\w*|studio|fryzj\w*|barber\w*|kosmet\w*|gabinet\w*|masaz\w*|uroda|paznok\w*|stomat\w*|telefon\w*|numer\w*|adres\w*|zatwierdz\w*|wstrzym\w*|pokaz|dodaj|termin\w*|odpisz|napisz|wiadomosc\w*|odpowiedz|dla|jest|kiedy|ile|info\w*|dane|znajdz|klient\w*|jaki|gdzie)$/;
+  function slowaAd(s) { return norm(s).split(" ").filter(function (x) { return x.length > 2 && !OGOLNE_AD.test(x); }); }
+  function szukajAd(t, L, nazwa) { var w = slowaAd(t), cale = " " + norm(t) + " ", m = 0, r = []; L.forEach(function (x) { var n = norm(nazwa(x)), p = n && cale.indexOf(" " + n + " ") >= 0 ? 10 : 0; slowaAd(nazwa(x)).forEach(function (a) { if (w.some(function (b) { return odmiana(a, b); })) p++; }); if (p > m) { m = p; r = [x]; } else if (p && p === m) r.push(x); }); return r; }
+  function telAd(p, t) { return p ? '<a class="mk-tel" href="' + e(A.tel(p)) + '">' + e(t || "Zadzwoń " + p) + "</a>" : ""; }
+  function guz(q, t) { return '<button type="button" class="mk-mini" data-q="' + e(q) + '">' + e(t) + "</button>"; }
+  function kiedyAd(d) { var x = d && new Date(d); return x && !isNaN(x) ? x.toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
+  function kartaAd(s) { var c = s.approved === false; return k(s.name, c ? "czeka" : s.hidden ? "ukryty" : "widoczny", [s.address, c ? (s.phone ? "" : "Brak numeru telefonu") : "Terminy: " + A.admin.terminy(s.id)].filter(Boolean).join(". "), telAd(s.phone) + (c && s.phone ? guz("zatwierdź " + s.name, "Zatwierdź") : ""), c ? "moze" : "tak"); }
+  function ktoryAd(r, co) { return o("Który salon?", [], "", r.slice(0, 6).map(function (s) { return { t: s.name, q: co + " " + s.name }; })); }
+  async function coNowego() {
+    var d = await A.admin.dane(), l = [], n = d.wiad.reduce(function (a, x) { return a + (+x.unread || 0); }, 0);
+    if (d.czeka.length) l.push(k("Salony do zatwierdzenia", String(d.czeka.length), d.czeka.slice(0, 3).map(function (s) { return s.name; }).join(", "), guz("kto czeka", "Pokaż"), "moze"));
+    if (n) l.push(k("Nowe wiadomości", String(n), d.wiad.filter(function (x) { return x.unread; }).slice(0, 3).map(function (x) { return x.who; }).join(", "), guz("przeczytaj wiadomości", "Przeczytaj"), "moze"));
+    if (d.naduz.length) l.push(k("Zgłoszenia nadużyć", String(d.naduz.length), d.naduz.map(function (s) { return s.name; }).slice(0, 3).join(", "), idz("adm-rep", "Sprawdź"), "nie"));
+    if (d.klienci.length) l.push(k("Salony polecone przez klientów", String(d.klienci.length), d.klienci.map(function (x) { return x.salon_name; }).slice(0, 3).join(", "), idz("adm-req", "Zobacz"), "moze"));
+    if (d.cicho.length) l.push(k("Salony bez zmian od kilku dni", String(d.cicho.length), d.cicho.slice(0, 3).map(function (x) { return x.s.name; }).join(", "), guz("kto nieaktywny", "Pokaż"), "moze"));
+    return l.length ? o("Czeka na Ciebie:", l, "", ["Statystyki", "Zużycie AI"]) : o("Wszystko załatwione, nic nie czeka. 🐾", [], "", ["Statystyki", "Zużycie AI", "Kto nieaktywny?"]);
+  }
+  async function czekajaAd() { var d = await A.admin.dane(); return d.czeka.length ? o("Do zatwierdzenia: <b>" + d.czeka.length + "</b>. Najpierw zadzwoń i potwierdź salon.", d.czeka.slice(0, 8).map(kartaAd), idz("adm-pend", "Otwórz listę")) : o("Żaden salon nie czeka na zatwierdzenie.", [], "", ["Co nowego?"]); }
+  async function zatwAd(t) {
+    var L = (await A.admin.dane()).czeka, r = szukajAd(t, L, function (s) { return s.name; }); if (!L.length) return o("Żaden salon nie czeka na zatwierdzenie."); if (!r.length && L.length === 1 && !slowaAd(t).length) r = L; if (!r.length) return slowaAd(t).length ? o("Nie widzę takiego salonu wśród czekających.", [], "", ["Kto czeka?"]) : ktoryAd(L, "zatwierdź"); if (r.length > 1) return ktoryAd(r, "zatwierdź");
+    var s = r[0]; if (!String(s.phone || "").trim()) return o("<b>" + e(s.name) + "</b> nie ma numeru telefonu, więc nie da się go sprawdzić.", [], idz("adm-pend", "Otwórz w panelu")); return potw("Zatwierdzić salon? Potwierdź, że numer jest sprawdzony telefonicznie.", [k(s.name, "", [s.address, s.phone].filter(Boolean).join(", "), telAd(s.phone))], "Tak, zatwierdź", async function () { return await A.admin.zatwierdz(s.id, true) ? o("<b>" + e(s.name) + "</b> zatwierdzony. Klienci już go widzą.", [], "", ["Co nowego?"]) : o("Nie udało się zatwierdzić. Spróbuj w panelu.", [], idz("adm-pend", "Do zatwierdzenia")); });
+  }
+  async function wstrzAd(t) {
+    var L = (await A.admin.dane()).ok, r = szukajAd(t, L, function (s) { return s.name; }); if (r.length !== 1) return r.length ? ktoryAd(r, "wstrzymaj") : o("Podaj nazwę salonu, na przykład „wstrzymaj Salon Ania”.", [], idz("adm-ok", "Zatwierdzone salony")); var s = r[0];
+    return potw("Wstrzymać salon? Zniknie z listy klientów.", [k(s.name, "", s.address || "")], "Tak, wstrzymaj", async function () { return await A.admin.zatwierdz(s.id, false) ? o("<b>" + e(s.name) + "</b> wstrzymany. Przywrócisz go słowami „zatwierdź " + e(s.name) + "”.") : o("Nie udało się. Spróbuj w panelu.", [], idz("adm-ok", "Zatwierdzone")); });
+  }
+  async function wiadAd() {
+    var L = (await A.admin.dane()).wiad, n = L.filter(function (x) { return x.unread; }), p = n.length ? n : L.slice(0, 3); if (!L.length) return o("Nie ma żadnych wiadomości."); return o(n.length ? "Nowe wiadomości:" : "Nowych nie ma. Ostatnie rozmowy:", p.slice(0, 6).map(function (x) { return k(x.who, x.kind === "salon" ? "salon" : "klient", (x.last_from_admin ? "Ty: " : "") + String(x.last_body || "").slice(0, 260) + " (" + kiedyAd(x.last_at) + ")", idz("czat:" + x.user_id, "Otwórz i odpisz")); }), "", n.length ? [] : ["Co nowego?"]);
+  }
+  async function odpiszAd(t) {
+    var m = /^\s*(?:odpisz|napisz|odpowiedz)(?:\s+(?:do|dla))?\s+([^:]+):\s*([\s\S]+)$/i.exec(t.replace(/odpowiedź|odpowiedz/i, "odpowiedz")), L = (await A.admin.dane()).wiad; if (!m) return o("Powiedz na przykład: „odpisz Salon Ania: już sprawdzam”.", [], idz("adm-msg", "Wiadomości")); var r = szukajAd(m[1], L, function (x) { return x.who; }), tx = m[2].trim().slice(0, 1000);
+    if (!r.length) return o("Nie mam rozmowy z „" + e(m[1].trim()) + "”. Mogę odpisać tylko komuś, kto już napisał.", [], idz("adm-msg", "Wiadomości")); if (r.length > 1) return o("Kilka rozmów pasuje. Otwórz właściwą:", r.slice(0, 5).map(function (x) { return k(x.who, x.kind === "salon" ? "salon" : "klient", "", idz("czat:" + x.user_id, "Otwórz")); }));
+    return potw("Wysłać odpowiedź?", [k("Do: " + r[0].who, "", tx)], "Tak, wyślij", async function () { return await A.admin.odpisz(r[0].user_id, tx) ? o("Wysłane.") : o("Nie udało się wysłać.", [], idz("czat:" + r[0].user_id, "Otwórz rozmowę")); });
+  }
+  async function statyAd() {
+    var d; try { d = await A.admin.staty(); } catch (x) { return o("Nie udało się pobrać statystyk.", [], idz("adm-stat", "Statystyki")); } var c = d.clients || {}, r = d.requests || {}, b = d.bookings || {}, s = d.salons || {};
+    return o("Tak to dziś wygląda:", [k("Klienci", String(c.total || 0), "Nowe konta: " + (c.d7 || 0) + " w 7 dni, " + (c.d30 || 0) + " w 30 dni"), k("Salony", String(s.approved || 0), "Z powiadomieniami: " + (s.push || 0)), k("Rezerwacje w 30 dni", String(b.d30 || 0), "Potwierdzone teraz: " + (b.confirmed || 0)), k("Szukam terminu w 30 dni", String(r.d30 || 0), "Aktywne teraz: " + (r.active || 0) + ". Z propozycją salonu: " + (r.offered_d30 || 0))], idz("adm-stat", "Pełne statystyki"), ["Zużycie AI"]);
+  }
+  async function kosztAd() {
+    var d; try { d = await A.admin.ai(); } catch (x) { d = null; } if (!d) return o("Nie udało się pobrać zużycia.", [], idz("adm-stat", "Statystyki")); var m = d.miesiac || {}, r = d.razem || {}, u = function (x) { var v = A.admin.usd(x); return v > 0 && v < .01 ? "poniżej 0,01 $" : v.toFixed(2).replace(".", ",") + " $"; };
+    return o("Klucz AI w tym miesiącu: <b>" + u(m) + "</b>, pytania: " + (m.pytania || 0) + ". Od początku: " + u(r) + ". Dziś pytań: " + (d.dzis || 0) + ".", d.blad && Date.now() - new Date(d.blad.kiedy) < 7 * 864e5 ? ['<li class="mk-uw">Ostatni błąd Google: ' + e(d.blad.kod) + ", " + e(kiedyAd(d.blad.kiedy)) + ".</li>"] : [], '<a class="mk-link" href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Ile zostało na koncie Google ↗</a>' + idz("adm-stat", "Statystyki"));
+  }
+  async function cichoAd() { var L = (await A.admin.dane()).cicho; return L.length ? o("Dawno nie zmieniały terminów:", L.slice(0, 8).map(function (x) { return k(x.s.name, x.dni + " dni", "", telAd(x.s.phone), "moze"); }), idz("adm-act", "Aktywność i SMS")) : o("Wszystkie salony są aktywne albo dostają przypomnienia.", [], idz("adm-act", "Aktywność")); }
+  function ktorySalonAd(t) { return szukajAd(t, A.admin.listy().ok.concat(A.admin.listy().pend), function (s) { return s.name; }); }
+  function salonAd(t, co) { var r = ktorySalonAd(t); if (!r.length && AS && !slowaAd(t).length) { var z = A.salonId(AS); if (z) r = [z]; } if (!r.length) return null; if (r.length > 1) return ktoryAd(r, co === "termin" ? "dodaj termin za" : "pokaż"); var s = r[0]; AS = s.id; return co === "termin" ? s.approved === false ? o("Najpierw zatwierdź <b>" + e(s.name) + "</b>.", [kartaAd(s)]) : o("Otworzę dodawanie terminu za <b>" + e(s.name) + "</b>.", [], idz("act:" + s.id, "Dodaj termin")) : o("", [kartaAd(s)], s.approved === false ? idz("adm-pend", "Otwórz w panelu") : idz("act:" + s.id, "Dodaj termin za salon")); }
+  var EKR_AD = [[/komunikat|ogloszen/, "adm-ann", "Komunikaty"], [/szkic/, "adm-draft", "Szkice salonów"], [/naduzy|zgloszen/, "adm-rep", "Nadużycia"], [/od klientow|polecon|zaproponowan/, "adm-req", "Od klientów"], [/haslo|hasla/, "adm-ok", "Zatwierdzone salony"], [/etykiet|kod qr|szybki link|ukry\w*|zgod[aey]/, "adm-ok", "Zatwierdzone salony"], [/aktywnosc|przypomn|sms/, "adm-act", "Aktywność"], [/zatwierdzone|lista salonow|wszystkie salony/, "adm-ok", "Zatwierdzone salony"]];
+  async function admin(t) {
+    var q = norm(t), i, w;
+    if (STAN && STAN.typ === "potw") { var S = STAN; STAN = null; if (TAK.test(q) || S.sl && q === S.sl) return S.fn(); if (NIE.test(q)) return o("Dobrze, nic nie zmieniam."); }
+    if (/^(dziekuj|dzieki|super|swietnie)/.test(q)) return o("Miau, do usług! 🐾"); if (/^(czesc|hej|dzien dobry|siema|witaj|miau|halo|minutku?)$/.test(q)) return coNowego(); if (NIE.test(q)) return o("Dobrze."); if (TAK.test(q)) return o("Teraz o nic nie pytam.", [], "", START());
+    if (/^(wlacz|wylacz) (ai|a i|sztuczna inteligencje)$/.test(q)) { zgodaAI(/^wl/.test(q) ? "1" : "0"); return o(/^wl/.test(q) ? "AI włączone. Zapytam ją tylko wtedy, gdy sam czegoś nie zrozumiem." : "AI wyłączone. Włączysz ją słowami „włącz AI”."); }
+    if (/co (umiesz|potrafisz)|pomoz|pomoc$/.test(q)) return o("Pomagam administratorowi:", [k("Codziennie", "", "„Co nowego?”, „kto czeka?”, „przeczytaj wiadomości”, „kto nieaktywny?”"), k("Salony", "", "„Zatwierdź Salon Ania”, „telefon do Salonu Ania”, „dodaj termin za Salon Ania”"), k("Wiadomości", "", "„Odpisz Salon Ania: już sprawdzam”"), k("Z pomocą AI", "", "„Odpisz Ani, jak zmienić logo”, „napisz komunikat do salonów o nowej funkcji”. Zdanie trafia do Google (Gemini), bez telefonów i e-maili."), k("Liczby", "", "„Statystyki”, „zużycie AI”")], "", START());
+    if (/^(odrzuc|usun|skasuj)\b/.test(q)) return o("Tego nie robię za Ciebie, bo nie da się cofnąć. Zrobisz to przyciskiem w panelu.", [], idz(/konto|zatwierdzon/.test(q) ? "adm-ok" : "adm-pend", "Otwórz panel"));
+    if (/komunikat/.test(q)) { if (q.split(" ").length > 4 && !ZAI) { w = await pomocAI(t); if (!w.nw) { w.h += w.czekam ? "" : idz("adm-ann", "Komunikaty"); return w; } } return o("Komunikat napiszesz i wyślesz tutaj:", [], idz("adm-ann", "Komunikaty")); } if (/^(odpisz|napisz|odpowiedz)\b/.test(q) && (/:/.test(t) || ZAI || q.split(" ").length < 4)) return odpiszAd(t); if (/^(odpisz|napisz|odpowiedz)\b/.test(q)) { w = await pomocAI(t); return w.nw ? odpiszAd(t) : w; } if (/^zatwierdz\b(?!on)/.test(q)) return zatwAd(t); if (/^(wstrzymaj|zawies|zablokuj)\b/.test(q)) return wstrzAd(t);
+    if (/(dodaj|opublikuj|wystaw|nowy).*(termin|wolne)|za salon/.test(q)) return salonAd(t, "termin") || o("Za który salon? Powiedz na przykład „dodaj termin za Salon Ania”.", [], idz("adm-ok", "Zatwierdzone salony"));
+    if (/zuzyci|\bai\b|klucz|gemini|ile .*(wydal|kosztuj)|koszt/.test(q)) return kosztAd(); if (/nieaktywn|dawno|cicho|uspion|nic nie dodal/.test(q)) return cichoAd();
+    if (/co (nowego|slychac|dzis|teraz|czeka|do zrobienia|jest do)|podsum|raport|do zrobienia/.test(q)) return coNowego(); if (/kto czeka|czekaj|do zatwierdzenia|nowe salony|niezatwierdzon/.test(q)) return czekajaAd(); if (/wiadomos|kto (na)?pisal|poczta/.test(q)) return wiadAd();
+    if (/statyst|ile (jest |mamy |mam )?(klient|kont|salon|rezerw|prosb)|liczby/.test(q)) return statyAd();
+    if (/^(polacz|zadzwon|telefon|numer|adres|pokaz|znajdz|info|dane|salon)/.test(q) || PYT.test(q)) { w = salonAd(t); if (w) return w; }
+    if (/^(jak|czy|dlaczego|po co)\b/.test(q) && (w = odpowiedz(WIEDZA_S, q))) return w; for (i = 0; i < EKR_AD.length; i++) if (EKR_AD[i][0].test(q)) return o("To jest tutaj:", [], idz(EKR_AD[i][1], EKR_AD[i][2]));
+    return salonAd(t) || odpowiedz(WIEDZA_S, q) || zPomocy(A.pomoc.s, q) || pomocAI(t);
+  }
+  function START() { var r = A.rola(); return r === "admin" ? ["Co nowego?", "Kto czeka?", "Przeczytaj wiadomości", "Statystyki", "Zużycie AI", "Co potrafisz?"] : r === "salon" ? ["Dodaj termin", "Kto czeka?", "Przeczytaj wiadomości", "Moje terminy", "Kto szuka terminu?", "Co potrafisz?"] : r === "login" ? ["Jak założyć konto salonu?", "Ile to kosztuje?", "Nie pamiętam hasła", "Jak działają rezerwacje?"] : A.zalogowany() ? ["Fryzjer jutro", "Szukam terminu", "Są propozycje?", "Moje wizyty", "Nowe wiadomości", "Co potrafisz?"] : ["Fryzjer jutro", "Paznokcie", "Szukam terminu", "Jak zarezerwować?", "Co potrafisz?"]; }
   /* ---- wspólne dla ról: grzeczności, bezokoliczniki i „zrób to za mnie” ---- */
   var BEZOK = { odwolac: "odwołaj", zrezygnowac: "zrezygnuj", anulowac: "anuluj", zamknac: "zamknij", usunac: "usuń", skasowac: "usuń", wycofac: "wycofaj", dodac: "dodaj", opublikowac: "opublikuj", wystawic: "wystaw", napisac: "napisz", odpisac: "odpisz", wyslac: "wyślij", przeczytac: "przeczytaj", przyjac: "przyjmij", potwierdzic: "potwierdź", zatwierdzic: "zatwierdź", odrzucic: "odrzuć", zarezerwowac: "zarezerwuj", umowic: "umów mnie", zapisac: "zapisz mnie", przesunac: "przesuń", przelozyc: "przełóż", przeniesc: "przesuń", zmienic: "zmień", zwolnic: "zwolnij", zajac: "zajmij", otworzyc: "otwórz", zaproponowac: "zaproponuj", wlaczyc: "włącz", wylaczyc: "wyłącz", pokazac: "pokaż", sprawdzic: "pokaż", znalezc: "szukam", szukac: "szukam" };
   function prosto(t, pyt) {
@@ -676,7 +740,7 @@
   }
   var OSTQ = "", DOK = "";
   async function rola0(t) {
-    var r = A.rola(); if (r === "klient") return klient(t); if (r === "login") return login(t); return salon(t);
+    var r = A.rola(); if (r === "klient") return klient(t); if (r === "login") return login(t); if (r === "admin") return admin(t); return salon(t);
   }
   async function zapytaj0(t) {
     if (STAN && STAN.typ === "pyt" || KST && KST.typ === "pyt") return rola0(t);
@@ -728,7 +792,7 @@
   function wys() { var v = window.visualViewport; if (v && otw && innerWidth < 640) { D.style.height = v.height + "px"; D.style.top = v.offsetTop + "px"; } else D.style.height = D.style.top = ""; }
   function otworz(pisz) {
     if (otw) return; otw = true; var ro = A.rola(); var kt = A.kto() + "|" + (A.zalogowany() ? A.nick() : ""), bylo = L.dataset.kto; L.dataset.kto = kt; if (rolaOkna !== ro || bylo && bylo !== kt && bylo.indexOf("nikt") !== 0) { L.innerHTML = ""; OSTQ = DOK = ""; KST = null; delete L.dataset.ps; delete L.dataset.of; STAN = OST = COFNIJ = null; rolaOkna = ro; } if (D.showModal) D.showModal(); else D.setAttribute("open", ""); document.documentElement.style.overflow = "hidden";
-    if (!L.firstChild) babel("<p>" + (ro === "salon" ? "Miau, " + e(A.salon() ? A.salon().name : "") + "! Powiedz, co zrobić, na przykład „opublikuj jutro o 15 strzyżenie”." : ro === "login" ? "Miau! Zapytaj o aplikację dla salonów i gabinetów." : A.zalogowany() ? "Miau, " + e(A.nick()) + "! Znajdę termin, sprawdzę Twoje wizyty i propozycje." : "Miau! Czego szukasz?") + "</p>" + chipy(START()), "on");
+    if (!L.firstChild) babel("<p>" + (ro === "admin" ? "Miau, szefie! Powiem, co czeka, i pomogę odpisać." : ro === "salon" ? "Miau, " + e(A.salon() ? A.salon().name : "") + "! Powiedz, co zrobić, na przykład „opublikuj jutro o 15 strzyżenie”." : ro === "login" ? "Miau! Zapytaj o aplikację dla salonów i gabinetów." : A.zalogowany() ? "Miau, " + e(A.nick()) + "! Znajdę termin, sprawdzę Twoje wizyty i propozycje." : "Miau! Czego szukasz?") + "</p>" + chipy(START()), "on");
     if (L.firstChild && ro === "klient" && bylo && bylo !== kt && A.zalogowany() && L.children.length > 1) { babel("<p>Miau, " + e(A.nick()) + "! To już Twoje konto.</p>" + chipy(DOK ? [{ t: "Dokończ: " + DOK, q: DOK }].concat(START()) : START()), "on"); DOK = ""; L.scrollTop = L.scrollHeight; }
     if (ro === "klient" && A.zalogowany()) A.mojePr().then(function (l) { var n = (l || []).filter(function (r) { return r.status === "open" && (r.offers || []).length; }), z = n.map(function (r) { return r.id + r.offers.length; }).join(); if (n.length && otw && L.dataset.of !== z) { L.dataset.of = z; babel("<p><b>Salony mają dla Ciebie propozycję:</b></p><ul>" + n.reduce(function (s, r) { return s.concat(kOf(r)); }, []).slice(0, 4).join("") + "</ul>", "on"); L.scrollTop = L.scrollHeight; } }).catch(function () { });
     if (ro === "salon" && !L.dataset.ps) { L.dataset.ps = 1; przyjete().then(function (m) { m = m.filter(kolPrz); if (m.length && otw && rolaOkna === "salon") { babel("<p><b>Klient przyjął Twoją propozycję:</b></p><ul>" + m.slice(0, 3).map(kartaPrz).join("") + "</ul>", "on"); L.scrollTop = L.scrollHeight; } }); pasujace().then(function (m) { if (m.length && otw && rolaOkna === "salon") { var d = babel("<p><b>" + (m.length === 1 ? "Ktoś szuka terminu, a Ty masz wolne okienko:" : "Szukają terminu, a Ty masz wolne okienka: " + m.length) + "</b></p><ul>" + m.slice(0, 3).map(kartaP).join("") + "</ul>", "on"); if (L.children.length === 2) L.insertBefore(d, L.firstChild), L.scrollTop = 0; } }); }
@@ -740,7 +804,7 @@
     if (x.target === D || x.target.closest("#zam")) return zamknijOkno(); var b;
     if ((b = x.target.closest("[data-q]"))) return void zapytaj(b.dataset.q);
     if ((b = x.target.closest("[data-czat]"))) { zamknijOkno(); return setTimeout(function () { (A.rola() === "klient" ? A.czatK : A.czat)(b.dataset.czat); }, 60); } if ((b = x.target.closest("[data-rez]"))) { zamknijOkno(); return setTimeout(function () { A.rezerwuj(b.dataset.rez); }, 60); }
-    if ((b = x.target.closest("[data-idz]"))) { var v = b.dataset.idz; zamknijOkno(); setTimeout(function () { if (v === "loguj") A.loguj(); else if (v === "trybSalon") A.trybSalon(); else if (v === "trybKlient") A.klient("find"); else if (v === "dzwonek") A.dzwonek(); else if (v === "szukam") A.szukam(); else if (/^(find|all|moje|help)$/.test(v) && A.rola() !== "salon") A.klient(v); else if (A.rola() === "salon") A.idz(v).catch(function () { }); var ap = document.getElementById("app"); if (ap) window.scrollTo(0, ap.offsetTop - 10); }, 60); }
+    if ((b = x.target.closest("[data-idz]"))) { var v = b.dataset.idz; zamknijOkno(); setTimeout(function () { if (A.rola() === "admin") return A.admin.idz(v); if (v === "loguj") A.loguj(); else if (v === "trybSalon") A.trybSalon(); else if (v === "trybKlient") A.klient("find"); else if (v === "dzwonek") A.dzwonek(); else if (v === "szukam") A.szukam(); else if (/^(find|all|moje|help)$/.test(v) && A.rola() !== "salon") A.klient(v); else if (A.rola() === "salon") A.idz(v).catch(function () { }); var ap = document.getElementById("app"); if (ap) window.scrollTo(0, ap.offsetTop - 10); }, 60); }
   });
   D.querySelector("form").addEventListener("submit", function (x) { x.preventDefault(); x.stopPropagation(); cisza(); var t = Q.value; Q.value = ""; zapytaj(t); });
   $("mkMik").addEventListener("click", function () { mow(); }); if (window.visualViewport) { visualViewport.addEventListener("resize", wys); visualViewport.addEventListener("scroll", wys); }
@@ -766,9 +830,9 @@
   }
   customElements.define("kotek-asystent", class extends HTMLElement {
     connectedCallback() {
-      if (this.shadowRoot) return; var s = this.attachShadow({ mode: "open" }), sal = this.hasAttribute("salon");
-      s.innerHTML = "<style>p{transition:opacity .25s}p.zn{opacity:0}" + KS + '</style><div class="w' + (sal ? " s" : "") + '"><button type="button" class="kot" aria-label="Porozmawiaj z Minutkiem"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button><div class="ch"><p></p><div class="r"><button type="button" class="pole">' + (sal ? "Powiedz, co zrobić…" : "Zapytaj…") + '</button><button type="button" class="mik" aria-label="Mów do Minutka">' + MIKR + "</button></div></div></div>";
-      s.querySelector("p").textContent = sal ? "Dodam termin, potwierdzę rezerwację, odpiszę klientowi." : "Cześć, tu Minutek! Znajdę wolny termin.";
+      if (this.shadowRoot) return; var s = this.attachShadow({ mode: "open" }), sal = this.hasAttribute("salon"), ad = this.hasAttribute("admin");
+      s.innerHTML = "<style>p{transition:opacity .25s}p.zn{opacity:0}" + KS + '</style><div class="w' + (sal || ad ? " s" : "") + '"><button type="button" class="kot" aria-label="Porozmawiaj z Minutkiem"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button><div class="ch"><p></p><div class="r"><button type="button" class="pole">' + (sal || ad ? "Powiedz, co zrobić…" : "Zapytaj…") + '</button><button type="button" class="mik" aria-label="Mów do Minutka">' + MIKR + "</button></div></div></div>";
+      s.querySelector("p").textContent = ad ? "Zapytaj: co nowego?" : sal ? "Dodam termin, potwierdzę rezerwację, odpiszę klientowi." : "Cześć, tu Minutek! Znajdę wolny termin.";
       s.querySelector(".pole").onclick = function () { otworz(true); }; s.querySelector(".mik").onclick = function () { otworz(false); mow(); };
       s.querySelector(".kot").onclick = function () { var m = this; m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); setTimeout(function () { otworz(false); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 450); };
       gadaj(this, s, s.querySelector("p").textContent);

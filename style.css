@@ -1125,4 +1125,4 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .aprev .outh{display:block;color:var(--accent);font-weight:600}
 
 /* flm-v167: kotek Minutek – asystent (asystent.js, własne style) */
-kotek-asystent{display:block;min-height:126px}#kotSalon{margin:6px 0 12px}#kotSalon[hidden]{display:none}.kotbox{margin:14px 0}
+kotek-asystent{display:block;min-height:126px}#kotSalon,#kotAdmin{margin:6px 0 12px}#kotSalon[hidden],#kotAdmin[hidden]{display:none}.kotbox{margin:14px 0}

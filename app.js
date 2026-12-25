@@ -1651,6 +1651,7 @@
     paintHero();
     renderBanner();
     var kh=$("kotSalon");if(kh)kh.hidden=!(mode==="salon"&&LANG==="pl"&&!isAdmin&&!qmode()&&!dbMissing);
+    var ka=$("kotAdmin");if(ka)ka.hidden=!(mode==="salon"&&LANG==="pl"&&isAdmin&&!acting()&&!dbMissing);
     if(dbMissing){$("app").innerHTML="";return}
     if(mode==="client")renderClient();else renderSalon();
     try{if(seenIO)seenIO.disconnect();if(mode==="client")setTimeout(seenObserve,0)}catch(e){}
@@ -4625,7 +4626,17 @@
     prosbaNowa:async function(v){var st;try{st=await window.FLM_BOOK.reqCreate(v)}catch(e){st="error"}if(st==="ok"){myReqT=0;loadMyReq(true);return {ok:true}}return {err:{too_many:tr("Masz już 2 aktywne prośby w tej branży (albo 4 łącznie). Zamknij jedną w „Moje rezerwacje” i spróbuj ponownie."),too_fast:tr("Odczekaj minutę i spróbuj ponownie."),limit:tr("Wysłano już 5 próśb w ciągu doby. Spróbuj jutro."),invalid:tr("Sprawdź usługę i termin (po 21:00 wybierz jutro)."),blocked:tr("Twoje konto jest zablokowane."),not_client:tr("Zaloguj się na konto klienta.")}[st]||tr("Nie udało się wysłać. Spróbuj ponownie za chwilę.")}},
     prosbaZamknij:async function(id){try{await window.FLM_BOOK.reqClose(id);loadMyReq(true);return {ok:true}}catch(e){return {err:tr("Nie udało się. Spróbuj ponownie.")}}},
     przyjmijK:async function(id,sid){var st;try{st=await window.FLM_BOOK.reqAccept(id,sid)}catch(e){st="error"}loadMyReq(true);if(st==="booked"){myBkT=0;loadMyBk(true)}return st==="booked"||st==="ok"?{ok:true,rez:st==="booked"}:{err:{closed:tr("Ta prośba jest już nieaktualna."),invalid:tr("Ta godzina już minęła albo jest za blisko."),no_offer:tr("Ta propozycja jest już nieaktualna."),limit:tr("Masz już 2 aktywne rezerwacje w tej branży (albo 4 łącznie). Odwołaj jedną albo zadzwoń do salonu."),blocked:tr("Nie możesz przyjąć tej propozycji.")}[st]||tr("Nie udało się. Spróbuj ponownie.")}},
-    klient:function(v){mode="client";cview=v;render()},szukam:function(){mode="client";render();rqOpen()},dzwonek:function(){ntOpen()},trybSalon:function(){mode="salon";render()},instaluj:function(){showInstallCard(true)}
+    klient:function(v){mode="client";cview=v;render()},szukam:function(){mode="client";render();rqOpen()},dzwonek:function(){ntOpen()},/* administrator */
+    admin:{
+      listy:adminLists,terminy:slotCount,usd:function(x){return ((x.tok_we||0)*AI_CENA[0]+(x.tok_wy||0)*AI_CENA[1])/1e6},
+      dane:async function(){adminRepT=0;await loadReports();adm.busy=false;await admLoadList(true);var l=adminLists();return {czeka:l.pend,ok:l.ok,naduz:l.rep,klienci:adminReq.slice(),wiad:(adm.list||[]).slice(),
+        cicho:l.ok.map(function(s){return {s:s,r:adminAct[s.id]}}).filter(function(x){return x.r&&actDays(x.r)>=3&&!(x.r.push_devices>0&&x.r.reminder_count<3)}).map(function(x){return {s:x.s,dni:actDays(x.r)}}).sort(function(a,b){return b.dni-a.dni})}},
+      staty:function(){return window.FLM_ADMIN.stats()},ai:function(){return window.FLM_ADMIN.ai()},
+      zatwierdz:async function(id,v){await setApproved(id,v);return !!(salons[id]&&salons[id].approved===v)},
+      odpisz:async function(uid,txt){try{await window.FLM_BOOK.adminReply(uid,txt);adm.msgs=null;admLoadList(true);return true}catch(e){return false}},
+      idz:function(v){var b;mode="salon";if(v.indexOf("act:")===0){b=document.createElement("button");b.dataset.actfor=v.slice(4);b.hidden=true;$("app").appendChild(b);b.click();b.remove();return}
+        actFor=null;adm.sel=null;adm.msgs=null;if(v.indexOf("czat:")===0){adm.sel=v.slice(5);adm.draft="";adm.err="";v="adm-msg"}sview=v;render();window.scrollTo(0,($("app").offsetTop||0)-10)}
+    },trybSalon:function(){mode="salon";render()},instaluj:function(){showInstallCard(true)}
   };
 
   /* ---------- zdarzenia ---------- */
