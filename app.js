@@ -5183,7 +5183,7 @@
     var on=ntOn(),lab=on?tr("Powiadomienia: włączone"):tr("Powiadomienia: wyłączone");
     var html=ic(on?IC_BELL:NTF_IC_OFF);
     if(b.innerHTML!==html)b.innerHTML=html;
-    b.setAttribute("aria-label",lab);b.title=lab;b.classList.toggle("ntoff",!on);
+    lab=on?lab:lab+" – "+tr("Włącz powiadomienia").toLowerCase();b.setAttribute("aria-label",lab);b.title=lab;b.classList.toggle("ntoff",!on);
   }
   function ntSw(kind,on,label){return '<button type="button" class="ntsw" role="switch" aria-checked="'+(on?"true":"false")+'" data-ntf="'+kind+'" aria-label="'+esc(label)+'"><span></span></button>'}
   function ntRow(kind,on,title,desc){return '<div class="ntrow"><div class="nttx"><b>'+esc(title)+'</b>'+(desc?'<small>'+desc+'</small>':'')+'</div>'+ntSw(kind,on,title)+'</div>'}
@@ -5228,6 +5228,14 @@
     el.innerHTML='<div class="bkback" data-ntfclose="1"></div><div class="bkbox card pad ntbox" role="dialog" aria-modal="true" aria-labelledby="ntfTitle"><div class="bktop"><h2 id="ntfTitle">'+tr("Powiadomienia")+'</h2><button class="bkx" type="button" data-ntfclose="1" aria-label="'+tr("Zamknij")+'">✕</button></div>'+h+'</div>';
   }
   function ntOpen(){nt.open=true;ntPaint();ntfSync();if(me.st==="client"&&acRem==="unknown")acRemLoad();var x=document.querySelector("#ntfSheet .bkx");if(x)try{x.focus({preventScroll:true})}catch(e){}}
+  /* dzwonek: wyłączony → od razu włącza (telefon pyta o zgodę); włączony → ustawienia; zablokowany lub iPhone bez aplikacji → podpowiedź, co zrobić */
+  async function ntBellTap(){
+    var pm=ntPerm();
+    if(ntOn()||(pm!=="default"&&pm!=="granted")){ntOpen();return}
+    if(nt.wl)return;nt.wl=true;
+    try{await ntfEnable()}finally{nt.wl=false}
+    if(ntPerm()==="denied")ntOpen();
+  }
   function ntClose(){nt.open=false;ntPaint();var b=$("ntfBtn");if(b)try{b.focus({preventScroll:true})}catch(e){}}
   /* jedno pytanie o zgodę (dotychczasowy klient, salon, administrator) */
   function ntAskMaybe(){
@@ -5257,7 +5265,7 @@
   }
   document.addEventListener("click",function(e){
     var t=e.target;if(!t||!t.closest)return;var b;
-    if(t.closest("#ntfBtn")){ntOpen();return}
+    if(t.closest("#ntfBtn")){ntBellTap();return}
     if(t.closest("[data-ntfclose]")){ntClose();return}
     if((b=t.closest("[data-ntask]"))){ntAskAnswer(b.dataset.ntask==="yes");return}
     if((b=t.closest("[data-ntscope]"))){ntScopeSet(b.dataset.ntscope);return}
