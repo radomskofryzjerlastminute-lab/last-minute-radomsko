@@ -3528,8 +3528,29 @@
     if(!force&&stat.data&&Date.now()-stat.t<60000)return;
     stat.busy=true;
     try{stat.data=await window.FLM_ADMIN.stats();stat.err=""}catch(e){stat.err=tr("Nie udało się pobrać statystyk.")+(/admin_stats|function/i.test(String(e&&e.message))?' '+tr("Uruchom w Supabase plik supabase-statystyki-klientow.sql."):'')}
+    if(window.FLM_ADMIN.ai){
+      try{stat.ai=await window.FLM_ADMIN.ai()}catch(e){stat.ai=null}
+      try{stat.aiOn=!!(window.FLM_AI&&(await window.FLM_AI({stan:1})).typ==="gotowe")}catch(e){stat.aiOn=null}
+    }
     stat.t=Date.now();stat.busy=false;
     if(mode==="salon"&&sview==="adm-stat")keepFocus(render);
+  }
+  /* zużycie klucza AI asystenta: koszt liczony z tokenów według cennika Google dla gemini-3.1-flash-lite (USD za milion) */
+  var AI_CENA=[0.25,1.5];
+  function stAiHtml(){
+    var a=stat.ai;if(!a)return "";
+    var m=a.miesiac||{},r=a.razem||{},b=a.blad;
+    function usd(x){var v=((x.tok_we||0)*AI_CENA[0]+(x.tok_wy||0)*AI_CENA[1])/1e6;return v>0&&v<0.01?"< 0,01 $":v.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" $"}
+    function aiKafel(v,l){return '<div class="sttile"><b>'+v+'</b><span>'+l+'</span></div>'}
+    function aiLiczba(v){return Number(v||0).toLocaleString(lc())}
+    var sr=r.pytania?((r.tok_we||0)*AI_CENA[0]+(r.tok_wy||0)*AI_CENA[1])/1e6/r.pytania:0;
+    var kod=b&&(b.kod===429?tr("skończyły się środki albo limit"):b.kod===400||b.kod===401||b.kod===403?tr("Google odrzuca klucz"):b.kod===404?tr("model AI jest niedostępny"):tr("chwilowy błąd Google"));
+    return '<div class="card pad stcard"><h3>'+tr("Asystent AI: zużycie klucza")+'</h3>'+
+      '<p style="margin:0 0 10px">'+(stat.aiOn?'<span class="pill free">'+tr("Klucz wpisany")+'</span>':stat.aiOn===false?'<span class="pill booked">'+tr("Brak klucza")+'</span>':'')+'</p>'+
+      '<div class="stgrid">'+aiKafel(usd(m),tr("koszt w tym miesiącu"))+aiKafel(usd(r),tr("koszt od początku"))+aiKafel(aiLiczba(m.pytania),tr("pytania w tym miesiącu"))+aiKafel(aiLiczba(a.dzis),tr("pytania dziś"))+'</div>'+
+      '<p class="meta" style="margin-top:8px">'+(sr?tr("5 $ wystarcza na ok.")+' '+aiLiczba(Math.floor(5/sr/100)*100||Math.floor(5/sr))+' '+tr("pytań")+'. ':'')+tr("Salony korzystające w 30 dni:")+' '+aiLiczba(a.salony)+'.</p>'+
+      (b&&b.kiedy&&Date.now()-new Date(b.kiedy).getTime()<7*864e5?'<p class="note warn">'+tr("Ostatni błąd:")+' '+kod+' ('+new Date(b.kiedy).toLocaleString(lc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+').</p>':'')+
+      '<div class="btn-row"><a class="btn ghost sm" href="https://aistudio.google.com/billing" target="_blank" rel="noopener">'+tr("Ile zostało na koncie Google")+'</a></div></div>';
   }
   function stHtml(){
     stLoad();
@@ -3548,6 +3569,7 @@
         '<h4 style="margin:12px 0 6px">'+tr("Najczęściej szukane usługi (30 dni)")+'</h4>'+top+
         '<p class="meta" style="margin-top:8px">'+tr("Od początku:")+' '+n(r.all)+' '+tr("próśb")+'.</p></div>'+
       '<div class="card pad stcard"><h3>'+tr("Rezerwacje i salony")+'</h3><div class="stgrid">'+tile(b.d30,tr("rezerwacje w 30 dni"))+tile(b.confirmed,tr("potwierdzone teraz"))+tile(s.approved,tr("zatwierdzone salony"))+tile(s.push,tr("salony z powiadomieniami"))+'</div></div>'+
+      stAiHtml()+
       '<p class="meta">'+tr("Stan na:")+' '+new Date(stat.t).toLocaleTimeString(lc(),{hour:"2-digit",minute:"2-digit"})+'</p>';
   }
   function renderAdmin(v){

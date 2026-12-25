@@ -176,6 +176,8 @@
   };
 
   window.FLM_ADMIN = {
+    /* zużycie klucza AI asystenta (supabase-kotek-ai-koszt.sql) */
+    ai: async function () { var r = await sb.rpc("admin_ai_uzycie"); if (r.error) throw r.error; return r.data; },
     isAdmin: async function () { var r = await sb.rpc("is_admin"); return !r.error && r.data === true; },
     reports: async function () {
       var r = await sb.from("salon_reports").select("salon_id,count,last_at");
