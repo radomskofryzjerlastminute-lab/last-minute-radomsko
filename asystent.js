@@ -347,6 +347,7 @@
 
   /* ================= WIEDZA: pytania o aplikację ================= */
   var S0 = "Profil", WIEDZA_S = [
+    [/^(?!.*\bnie\b).*((dlaczego|czemu|po co|czy|co) .*(warto (miec|korzyst|pobra|instal|uzyw|sciagn)|(mam|powinien\w*|powinnam) (to )?(korzyst|pobra|instal|uzyw|sciagn|miec))|dlaczego warto$|^po co (mi |nam )?(ta |wasza |taka )?aplikacj|\bzalet[ay]?\b|korzysci|co (mi )?(to|ta aplikacja) daje|co to (jest )?(radomsko )?last ?minute)|^(radomsko )?last ?minute( radomsko)?$/, function () { return o("Dlaczego warto?", [k("Zapełnisz puste okienka", "", "Klienci widzą wolny termin od razu po dodaniu"), k("0 zł prowizji", "", "Bez umowy i bez opłat"), k("Klienci sami piszą, czego szukają", "", "Zaproponujesz godzinę jednym dotknięciem"), k("Pomogę głosem", "", "Dodam termin, potwierdzę rezerwację, odpiszę klientowi")]); }],
     [/co (umiesz|potrafisz)|jak ci mowic|jakie polecenia|kim jestes|co mozesz|pomoz/, function () { return o("Jestem Minutek, Twój pomocnik w salonie. Mów do mnie albo pisz. Przed każdą zmianą zapytam, czy na pewno.", [k("Terminy", "", "„Opublikuj jutro o 15 strzyżenie męskie”, „Mam wolne w sobotę od 10 do 13”, „Zajmij 15”, „Przesuń termin z 15 na 16”, „Usuń termin jutro o 12”"), k("Rezerwacje", "", "„Kto czeka?”, „Potwierdź Anię”, „Odrzuć”, „Odwołaj wizytę Marka”"), k("Wiadomości", "", "„Przeczytaj wiadomości”, „Odpisz Ani, że zapraszam o 15”"), k("Klienci szukają", "", "„Czy ktoś szuka terminu na moje okienka?”, „Zaproponuj Kasi jutro 14”"), k("Salon", "", "„Zamknij jutro”, „Urlop od 2 do 5 stycznia”, „Dodaj usługę modelowanie 60 zł”, „W sobotę otwarte od 8 do 14”"), k("Pytania", "", "Na przykład „Jak zmienić logo?” albo „Ile mam czasu na potwierdzenie?”")]); }],
     [/zapomnial\w* hasl|nie pamiet\w* (hasl|login)|odzysk\w* hasl|reset\w* hasl/, "Napisz do nas na kontakt@radomskolastminute.pl. Podaj nazwę salonu i login, jeśli go pamiętasz. Oddzwonimy na numer z profilu salonu i nadamy hasło tymczasowe."],
     [/hasl/, "Hasło zmienisz sam: dotknij „Zmień hasło” obok „Wyloguj”, na górze panelu."],
@@ -405,6 +406,7 @@
     [/sztuczn|\bai\b|robot/, "Zwykle rozpoznaję słowa sam, bez AI. Gdy czegoś nie zrozumiem, mogę za Twoją zgodą zapytać AI (Google Gemini). Każdą zmianę i tak zatwierdzasz Ty. Powiedz „wyłącz AI” albo „włącz AI”."]
   ];
   var WIEDZA_K = [
+    [/^(?!.*\bnie\b).*((dlaczego|czemu|po co|czy|co) .*(warto (miec|korzyst|pobra|instal|uzyw|sciagn)|(mam|powinien\w*|powinnam) (to )?(korzyst|pobra|instal|uzyw|sciagn|miec))|dlaczego warto$|^po co (mi |nam )?(ta |wasza |taka )?aplikacj|\bzalet[ay]?\b|korzysci|co (mi )?(to|ta aplikacja) daje|co to (jest )?(radomsko )?last ?minute)|^(radomsko )?last ?minute( radomsko)?$/, function () { return o("Dlaczego warto?", [k("Wolne terminy w jednym miejscu", "", "Fryzjer, uroda, masaż i stomatolog"), k("Nie ma terminu?", "", "Wyślę prośbę, a salony zaproponują godzinę"), k("Rezerwujesz pod pseudonimem", "", "Bez telefonu i e-maila"), k("Za darmo i bez reklam", "", "Płacisz tylko w salonie")]); }],
     [/(usun|skasow|zlikwid|zamkn)\w* .*kont/, "Konto usunie administrator. Napisz na kontakt@radomskolastminute.pl i podaj swój pseudonim. Prośby i wizyty możesz wycofać sam, powiedz „zrezygnuj”."],
     [/(musz|trzeba|potrzeb|poda[cwj]|widzi|zna)\w* .*(telefon|numer|mail|dane|nazwisk)/, "Nie musisz podawać telefonu ani e-maila. Rezerwujesz pod pseudonimem i tylko pseudonim widzi salon."],
     [/najbliz(ej|szy|sza)|blisko mnie|odleglo|w poblizu/, "Na liście wolnych terminów dotknij „Pokaż odległość do salonów”. Telefon zapyta o zgodę na lokalizację, a przy salonach pojawią się kilometry.", "find", "Wolne terminy"],
@@ -745,13 +747,31 @@
   window.addEventListener("popstate", function (x) { if (POLK) { POLK = 0; x.stopImmediatePropagation(); return; } if (otw) { PCH = false; zamknijOkno(true); x.stopImmediatePropagation(); } }, true);
 
   /* duży kotek z chmurką */
+  /* Co jakiś czas Minutek sam mówi w chmurce, dlaczego warto (najwyżej 4 razy na wizytę) */
+  var POWODY = { klient: ["Wolne terminy masz tu w jednym miejscu.", "Nie ma terminu? Wyślę prośbę do salonów.", "Rezerwujesz pod pseudonimem, bez telefonu.", "Jestem za darmo i bez reklam."], login: ["Pusty fotel? Klienci zobaczą Twój wolny termin.", "0 zł prowizji i bez umowy.", "Klienci sami piszą, jakiego terminu szukają."], salon: ["Odwołana wizyta? Powiedz, a dodam wolny termin.", "Zapytaj mnie: kto szuka terminu?", "Możesz do mnie mówić, wszystko potwierdzisz."] };
+  var CZASY = window.MINUTEK_CZASY || [15e3, 8e3, 45e3], ILE = 0, KTORY = Math.floor(Math.random() * 12), NAST = Date.now() + CZASY[0];
+  function gadaj(h, s, baza) {
+    var p = s.querySelector("p"), w = s.querySelector(".w"), kot = s.querySelector(".kot");
+    function plan(ms) { setTimeout(powiem, ms || Math.max(500, NAST - Date.now())); }
+    /* tylko zdania, które mieszczą się w dwóch wierszach: chmurka nie może zmieniać wysokości strony */
+    function miesci(t) { var c = p.cloneNode(); c.textContent = t; c.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + p.clientWidth + "px"; p.parentNode.appendChild(c); var w1 = c.offsetHeight; c.remove(); return w1 <= Math.max(p.offsetHeight, 44); }
+    function wybierz(l) { for (var i = 0; i < l.length; i++) { var t = l[KTORY++ % l.length]; if (miesci(t)) { p.style.minHeight = p.offsetHeight + "px"; return t; } } return ""; }
+    function podmien(t) { p.classList.add("zn"); setTimeout(function () { p.textContent = t; p.classList.remove("zn"); }, 250); }
+    function powiem() {
+      if (!h.isConnected || ILE >= 4) return; var r = h.getBoundingClientRect(), l = POWODY[A.rola()];
+      if (!l || otw || document.hidden || !r.height || r.bottom < 60 || r.top > innerHeight - 60 || w.matches(":hover,:focus-within")) return plan(Math.min(CZASY[1], 3000)); if (NAST > Date.now()) return plan();
+      var zd = wybierz(l); if (!zd) return; ILE++; NAST = Date.now() + CZASY[1] + CZASY[2]; podmien(zd); kot.classList.remove("hop"); void kot.offsetWidth; kot.classList.add("hop"); setTimeout(function () { podmien(baza); plan(); }, CZASY[1]);
+    }
+    plan();
+  }
   customElements.define("kotek-asystent", class extends HTMLElement {
     connectedCallback() {
       if (this.shadowRoot) return; var s = this.attachShadow({ mode: "open" }), sal = this.hasAttribute("salon");
-      s.innerHTML = "<style>" + KS + '</style><div class="w' + (sal ? " s" : "") + '"><button type="button" class="kot" aria-label="Porozmawiaj z Minutkiem"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button><div class="ch"><p></p><div class="r"><button type="button" class="pole">' + (sal ? "Powiedz, co zrobić…" : "Zapytaj…") + '</button><button type="button" class="mik" aria-label="Mów do Minutka">' + MIKR + "</button></div></div></div>";
+      s.innerHTML = "<style>p{transition:opacity .25s}p.zn{opacity:0}" + KS + '</style><div class="w' + (sal ? " s" : "") + '"><button type="button" class="kot" aria-label="Porozmawiaj z Minutkiem"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button><div class="ch"><p></p><div class="r"><button type="button" class="pole">' + (sal ? "Powiedz, co zrobić…" : "Zapytaj…") + '</button><button type="button" class="mik" aria-label="Mów do Minutka">' + MIKR + "</button></div></div></div>";
       s.querySelector("p").textContent = sal ? "Dodam termin, potwierdzę rezerwację, odpiszę klientowi." : "Cześć, tu Minutek! Znajdę wolny termin.";
       s.querySelector(".pole").onclick = function () { otworz(true); }; s.querySelector(".mik").onclick = function () { otworz(false); mow(); };
       s.querySelector(".kot").onclick = function () { var m = this; m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); setTimeout(function () { otworz(false); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 450); };
+      gadaj(this, s, s.querySelector("p").textContent);
     }
   });
   window.KOTEK = { zapytaj: zapytaj, odp: zapytaj0, test: { cyfry: cyfry, dni: dni, plan0: plan0, bez: bez } };
