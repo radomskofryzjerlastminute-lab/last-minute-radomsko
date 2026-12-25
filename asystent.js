@@ -628,6 +628,7 @@
     if (/^(wlacz|wylacz) (ai|a i|sztuczna inteligencje)$/.test(q)) { zgodaAI(/^wl/.test(q) ? "1" : "0"); return o(/^wl/.test(q) ? "AI włączone. Zapytam ją tylko wtedy, gdy sam czegoś nie zrozumiem." : "AI wyłączone. Działam dalej sam. Włączysz ją słowami „włącz AI”."); }
     if (/^(zarezerwuj|umow mnie|zapisz mnie|szukam)\b/.test(q) && !/klient|chetn/.test(q)) return o("Jesteś w panelu salonu (<b>" + e(A.salon().name) + "</b>). Dla siebie termin znajdziesz na stronie dla klientów. Tutaj mogę pokazać klientów, którzy szukają terminu.", [], idz("trybKlient", "Dla klientów"), ["Kto szuka terminu?", "Dodaj termin"]);
     if (/^zmien cene$/.test(q)) return usluga(t);
+    if (pisanka(t)) return pomocAI(t);
     for (var i = 0; i < POLECENIA.length; i++) if (POLECENIA[i][1](q, a)) return POLECENIA[i][2](t);
     return odpowiedz(WIEDZA_S, q) || zPomocy(A.pomoc.s, q) || pomocAI(t);
   }
@@ -635,7 +636,13 @@
   var ZAI = false, STAI = null;
   function nieWiem(p) { return o((p ? p + " " : "") + (A.rola() === "admin" ? "Tego nie zrozumiałem. Powiedz krócej albo wybierz:" : "Tego nie zrozumiałem. Powiedz krócej, na przykład „opublikuj jutro o 15 strzyżenie”, albo wybierz:"), [], "", START(), { nw: 1 }); }
   function zgodaAI(v) { try { if (v != null) localStorage.setItem("flm_kot_ai", v); return localStorage.getItem("flm_kot_ai") || ""; } catch (x) { return ""; } }
+  /* pytania wyraźnie nie na temat odpadają tutaj i nie zużywają klucza; jedno słowo o salonie wystarczy, żeby przejść dalej */
+  var SWOJE = /\b(salon|klient|termin|rezerw|wizyt|cen(a|e|y|nik)|uslug|strzyz|fryz|wlos|brod|paznok|hybryd|masaz|kosmet|makijaz|brwi|rzes|stomat|dentyst|zab(ek|ow|y)?\b|gabinet|aplikac|grafik|godzin|otwar|otworz|zamkn|zamyk|urlop|promoc|znizk|wiadomos|komunikat|powiadom|hasl|kont[oa]\b|log(in|owa|o\b)|profil|zdjec|link|kod|statyst|napisz do|odpisz|admin|opublik|reklam|facebook|post(y|a|em)?\b|ulotk|minut(ek|ka|ku)\b)/,
+    POZA = /\b(pogod\w*|deszcz\w*|przepis\w* na|ugotow\w*|upiec|ciast(o|a|ka)|horoskop\w*|polityk\w*|wybory|prezydent\w*|premier(a|em)?|sejm\w*|mecz\w*|lig[aię]|olimpiad\w*|wypracowan\w*|rozprawk\w*|zadani\w* (domow\w*|z (matematyki|fizyki|chemii|polskiego))|matematy\w*|rownani\w*|wiersz\w*|piosenk\w*|bajk\w*|dowcip\w*|kawal|zart\w*|stolic[aey]|kurs (euro|dolara|walut\w*|franka)|bitcoin\w*|kryptowalut\w*|gield\w*|lotto|film(y|u|ow)?|serial\w*|netflix\w*|python\w*|javascript\w*|przetlumacz\w*|podat(ek|ku|ki|kow\w*)|vat|zus|jaki\w* lek\w*|co na bol)\b/;
+  function pisanka(t) { var q = norm(t); return /^napisz (mi )?(\w+[aey] )?(wypracowan|wiersz|rozprawk|bajk|piosenk|dowcip|zart|przepis)/.test(q) && !SWOJE.test(q); }
+  function pozaTematem(t) { var q = norm(t); return POZA.test(q) && !SWOJE.test(q); }
   async function pomocAI(t) {
+    if (!ZAI && pozaTematem(t)) return o(A.rola() === "admin" ? "Pomagam tylko w sprawach aplikacji." : "Pomagam tylko w sprawach salonu i aplikacji. Co zrobić?", [], "", START(), { nw: 1 });
     if (ZAI || !window.FLM_AI || zgodaAI() === "0" || norm(t).split(" ").length < 2) return nieWiem();
     if (STAI == null) { try { STAI = (await Promise.race([window.FLM_AI({ stan: 1 }), new Promise(function (_, n) { setTimeout(n, 5000); })])).typ === "gotowe"; } catch (x) { return nieWiem(); } } if (!STAI) return nieWiem(); /* klucz niewpisany = kotek nie proponuje AI */
     if (zgodaAI() !== "1") return potw("Nie rozumiem. Zapytać AI (Google Gemini)?", [], "Tak, zapytaj", function () { zgodaAI("1"); return pytajAI(t); });
@@ -721,6 +728,7 @@
     if (/^(wlacz|wylacz) (ai|a i|sztuczna inteligencje)$/.test(q)) { zgodaAI(/^wl/.test(q) ? "1" : "0"); return o(/^wl/.test(q) ? "AI włączone. Zapytam ją tylko wtedy, gdy sam czegoś nie zrozumiem." : "AI wyłączone. Włączysz ją słowami „włącz AI”."); }
     if (/co (umiesz|potrafisz)|pomoz|pomoc$/.test(q)) return o("Pomagam administratorowi:", [k("Codziennie", "", "„Co nowego?”, „kto czeka?”, „przeczytaj wiadomości”, „kto nieaktywny?”"), k("Salony", "", "„Zatwierdź Salon Ania”, „telefon do Salonu Ania”, „dodaj termin za Salon Ania”"), k("Wiadomości", "", "„Odpisz Salon Ania: już sprawdzam”"), k("Z pomocą AI", "", "„Odpisz Ani, jak zmienić logo”, „napisz komunikat do salonów o nowej funkcji”. Zdanie trafia do Google (Gemini), bez telefonów i e-maili."), k("Liczby", "", "„Statystyki”, „zużycie AI”")], "", START());
     if (/^(odrzuc|usun|skasuj)\b/.test(q)) return o("Tego nie robię za Ciebie, bo nie da się cofnąć. Zrobisz to przyciskiem w panelu.", [], idz(/konto|zatwierdzon/.test(q) ? "adm-ok" : "adm-pend", "Otwórz panel"));
+    if (pisanka(t)) return pomocAI(t);
     if (/komunikat/.test(q)) { if (q.split(" ").length > 4 && !ZAI) { w = await pomocAI(t); if (!w.nw) { w.h += w.czekam ? "" : idz("adm-ann", "Komunikaty"); return w; } } return o("Komunikat napiszesz i wyślesz tutaj:", [], idz("adm-ann", "Komunikaty")); } if (/^(odpisz|napisz|odpowiedz)\b/.test(q) && (/:/.test(t) || ZAI || q.split(" ").length < 4)) return odpiszAd(t); if (/^(odpisz|napisz|odpowiedz)\b/.test(q)) { w = await pomocAI(t); return w.nw ? odpiszAd(t) : w; } if (/^zatwierdz\b(?!on)/.test(q)) return zatwAd(t); if (/^(wstrzymaj|zawies|zablokuj)\b/.test(q)) return wstrzAd(t);
     if (/(dodaj|opublikuj|wystaw|nowy).*(termin|wolne)|za salon/.test(q)) return salonAd(t, "termin") || o("Za który salon? Powiedz na przykład „dodaj termin za Salon Ania”.", [], idz("adm-ok", "Zatwierdzone salony"));
     if (/zuzyci|\bai\b|klucz|gemini|ile .*(wydal|kosztuj)|koszt/.test(q)) return kosztAd(); if (/nieaktywn|dawno|cicho|uspion|nic nie dodal/.test(q)) return cichoAd();
@@ -838,5 +846,5 @@
       gadaj(this, s, s.querySelector("p").textContent);
     }
   });
-  window.KOTEK = { zapytaj: zapytaj, odp: zapytaj0, test: { cyfry: cyfry, dni: dni, plan0: plan0, bez: bez } };
+  window.KOTEK = { zapytaj: zapytaj, odp: zapytaj0, test: { poza: pozaTematem, cyfry: cyfry, dni: dni, plan0: plan0, bez: bez } };
 })();
