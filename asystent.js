@@ -239,8 +239,8 @@
     var w = (await A.rez(true)).filter(function (b) { return b.msgs > 0 || b.chat_open; }), n = osoba(q, w), l = n.length ? n : w.filter(function (b) { return b.unread; });
     if (!l.length) return o("Nie masz nowych wiadomości.", [], idz("rez", "Rezerwacje"), w.slice(0, 4).map(function (b) { return { t: "Napisz: " + b.nick, q: "napisz do " + b.nick }; }));
     var b = l[0], m = (await A.wiadomosci(b.id)) || [], os = m.slice(-6); OST = { osoba: b };
-    var kt = os.filter(function (x) { return x.sender !== "salon"; }).slice(-1)[0];
-    return o("<b>" + e(b.nick) + "</b>, " + e(kiedyB(b)) + ":", os.map(function (x) { return '<li class="mk-k"><small>' + (x.sender === "salon" ? "Ty" : e(b.nick)) + "</small><b class=\"mk-w8\">" + e(x.body) + "</b></li>"; }), '<button type="button" class="mk-link" data-czat="' + e(b.id) + '">Otwórz rozmowę →</button>', ["Odpisz: Tak, zapraszam!", "Odpisz: Niestety nie"].concat(l.length > 1 ? [{ t: "Następna: " + l[1].nick, q: "przeczytaj wiadomości " + l[1].nick }] : []), { mow: b.nick + " pisze: " + (kt ? kt.body : "brak wiadomości") });
+    var kt = os.filter(function (x) { return x.sender !== "salon"; }).slice(-1)[0], zm = kt && os[os.length - 1] === kt && b.status === "confirmed" && /^Proszę o zmianę terminu na (\d\d\.\d\d) o (\d\d:\d\d)\.$/.exec(kt.body);
+    return o("<b>" + e(b.nick) + "</b>, " + e(kiedyB(b)) + ":", os.map(function (x) { return '<li class="mk-k"><small>' + (x.sender === "salon" ? "Ty" : e(b.nick)) + "</small><b class=\"mk-w8\">" + e(x.body) + "</b></li>"; }), '<button type="button" class="mk-link" data-czat="' + e(b.id) + '">Otwórz rozmowę →</button>', (zm ? [{ t: "Zmień na " + zm[1] + " " + zm[2], q: "przesuń wizytę " + b.nick + " " + b.time + " na " + zm[1] + " o " + zm[2], g: 1 }, "Odpisz: Niestety nie"] : ["Odpisz: Tak, zapraszam!", "Odpisz: Niestety nie"]).concat(l.length > 1 ? [{ t: "Następna: " + l[1].nick, q: "przeczytaj wiadomości " + l[1].nick }] : []), { mow: b.nick + " pisze: " + (kt ? kt.body : "brak wiadomości") });
   }
   var OCZ = /^(?:minutku?,?\s+)?(?:odpisz|odpowiedz|napisz|wyslij(?:\s+wiadomosc)?|przekaz|powiedz)\s*/;
   async function napisz(q, st) {
@@ -540,7 +540,11 @@
     if (!A.zalogowany()) return kLog(q); var wi = akt(await A.mojeBk()), pr = (await A.mojePr() || []).filter(function (r) { return r.status === "open"; });
     if (/prosb/.test(norm(q)) || !wi.length && pr.length) return pr.length ? o("Wysłanej prośby nie da się poprawić. Zamknij ją i wyślij nową.", [], "", pr.slice(0, 4).map(function (r) { return { t: "Zamknij: " + r.service, q: "zamknij prośbę " + r.service }; }).concat(["Szukam terminu"])) : o("Nie masz wysłanej prośby.", [], "", ["Szukam terminu"]);
     if (!wi.length) return o("Nie masz umówionej wizyty.", [], "", ["Fryzjer jutro", "Szukam terminu"]); var b = traf(wi, q, function (x) { return x.salon_name; })[0];
-    return o("Nową godzinę ustawia salon. Mogę do niego napisać za Ciebie albo odwołać wizytę.", [kBk(b)], "", [{ t: "Napisz, że chcę zmienić godzinę", q: "napisz do salonu " + b.salon_name + " " + b.time + ": Czy mogę zmienić godzinę wizyty?" }]);
+    if (b.status !== "confirmed") return o("Salon jeszcze nie potwierdził tej wizyty. Możesz ją odwołać i wybrać inny termin.", [kBk(b)]);
+    /* „przesuń wizytę na czwartek o 16” → prośba do salonu, po „tak” */
+    var x = /(?:^|\s)na\s+(.*)$/i.exec(String(q)), pr2 = x ? x[1] : "", n = plan0(pr2), d = n.dni ? n.dni[0] : A.offsetOf(b.date), g = (n.l && n.l[0]) || n.od || "";
+    if (!g) return kpyt("Na kiedy? Podaj dzień i godzinę, na przykład „w czwartek o 16”. Teraz: " + e(b.salon_name) + ", " + e(opisDnia(A.offsetOf(b.date)) + ", " + b.time) + ".", function (q2) { return zmienK("przesuń wizytę na " + (n.dni && !plan0(q2).dni ? pr2 + " " : "") + String(q2).replace(/^\s*na\s+/i, "")); });
+    return kpotw("Wysłać salonowi prośbę o zmianę?", [k(b.salon_name, "", opisDnia(A.offsetOf(b.date)) + ", " + b.time + " → " + opisDnia(d) + ", " + g), '<li class="mk-uw">Do odpowiedzi salonu obowiązuje obecny termin.</li>'], "Tak, wyślij", async function () { var r = await A.prosbaZmiany(b.id, A.dateOf(d), g); return o(r.ok ? "Prośba wysłana. Dam znać, gdy salon odpowie." : e(r.err), [], idz("moje", "Moje rezerwacje")); });
   }
   async function czytajK(q) {
     if (!A.zalogowany()) return kLog(q); var w = (await A.mojeBk()).filter(function (b) { return b.chat_open || b.msgs > 0; }), c = w.length ? traf(w, q, function (b) { return b.salon_name; }) : [], n = c.filter(function (b) { return b.unread; }), b = n[0] || (c.length === 1 ? c[0] : null); if (!b) return o("Nie masz nowych wiadomości.", [], idz("moje", "Moje rezerwacje"));
@@ -716,7 +720,7 @@
     [/salon\w* (nie|dlugo|wciaz|ciagle) .*(odpowiad|odpis|potwierdz|odbier)|nie (dosta\w*|mam|ma|przyszlo) .*(potwierdz|odpowiedz)|(ile|jak dlugo) .*(czeka|potwierdz|odpowied)/, "Salon ma 30 minut na odpowiedź, a na prośby z wieczoru i nocy odpowiada rano. Gdy nie odpowie, prośba wygasa i możesz wybrać inny termin. Najszybciej jest zadzwonić.", "moje", "Moje rezerwacje"],
     [/(usun|skasow|wycof)\w* .*(rezerw|wizyt)/, function (q, t) { return PYT.test(q) || !A.zalogowany() ? odpowiedz(WIEDZA_K, "odwolac") : odwolajK(t); }],
     [/^(jakie sa |pokaz )?godziny( otwarcia)?$|^(ktor\w* |jaki\w* )?(salon\w* )?(jest |sa )?(teraz |dzis )?(otwart|czynn)/, "Godziny otwarcia, adres i telefon każdego salonu są w zakładce „Wszystkie salony”.", "all", "Wszystkie salony"],
-    [/(zmien|przeloz|przesun)\w* .*(wizyt|rezerw|godzin)|inn\w* godzin\w* wizyt/, function () { return A.zalogowany() ? null : o("Wizyty nie da się przesunąć jednym przyciskiem. Napisz do salonu w „Wiadomościach”, a salon ustawi nową godzinę.", [], idz("moje", "Moje rezerwacje")); }],
+    [/(zmien|przeloz|przesun)\w* .*(wizyt|rezerw|godzin)|inn\w* godzin\w* wizyt/, function () { return A.zalogowany() ? null : o("Przy potwierdzonej wizycie w „Moje rezerwacje” dotknij „Zmień termin” i wybierz dzień i godzinę. Salon dostanie prośbę i ją zatwierdzi.", [], idz("moje", "Moje rezerwacje")); }],
     [/zapomnial\w* .*(wizyt|kiedy|na ktora|o ktorej|termin)|(na ktora|o ktorej|kiedy) (ja )?mam (ta )?(wizyt|rezerw|termin|fryzj)/, wizytaK],
     [/nie ma (tu )?nic (dla mnie|ciekaw|woln)|nic (dla mnie|tu nie ma)|same (zajete|dalekie)/, function () { return odpowiedz(WIEDZA_K, "szukam termin"); }],
     [/^(kiedy|do ktorej|od ktorej|o ktorej|czy) .*(otwart|czynn|otwier|zamyka).*|^(adres|numer|telefon|nr|gdzie jest) .*(salon|gabinet|studio|barber)/, ktoreS],
