@@ -1,7 +1,7 @@
 {
  "name": "Last Minute Radomsko – wolne terminy",
  "description": "Wolne terminy last minute w salonach i gabinetach z Radomska i okolic. Umawianie: telefon lub SMS do salonu, albo rezerwacja w aplikacji (gdy booking_in_app = true). Płatność na miejscu.",
- "generated_at": "2026-12-22T13:52:27.330Z",
+ "generated_at": "2026-12-25T19:44:23.690Z",
  "timezone": "Europe/Warsaw",
  "refresh": "co godzinę; najświeższe dane w aplikacji https://radomskolastminute.pl/",
  "app": "https://radomskolastminute.pl/",
@@ -69,6 +69,126 @@
      "open": true,
      "from": "08:00",
      "to": "13:00"
+    },
+    {
+     "day": "Nd",
+     "open": false,
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "slug": "greg4",
+   "name": "Greg4",
+   "categories": [
+    "fryzjer"
+   ],
+   "address": null,
+   "phone": "500100200",
+   "page": "https://radomskolastminute.pl/salon/greg4/",
+   "app_url": "https://radomskolastminute.pl/#s/greg4",
+   "booking_in_app": true,
+   "walk_in": false,
+   "walk_in_today": null,
+   "lat": null,
+   "lng": null,
+   "opening_hours": [
+    {
+     "day": "Pn",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Wt",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Śr",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Cz",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Pt",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Sb",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Nd",
+     "open": false,
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "slug": "testg",
+   "name": "TestG",
+   "categories": [
+    "fryzjer"
+   ],
+   "address": null,
+   "phone": "500100200",
+   "page": "https://radomskolastminute.pl/salon/testg/",
+   "app_url": "https://radomskolastminute.pl/#s/testg",
+   "booking_in_app": false,
+   "walk_in": false,
+   "walk_in_today": null,
+   "lat": null,
+   "lng": null,
+   "opening_hours": [
+    {
+     "day": "Pn",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Wt",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Śr",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Cz",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Pt",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
+    },
+    {
+     "day": "Sb",
+     "open": true,
+     "from": "09:00",
+     "to": "17:00"
     },
     {
      "day": "Nd",
