@@ -178,6 +178,8 @@
   window.FLM_ADMIN = {
     /* zużycie klucza AI asystenta (supabase-kotek-ai-koszt.sql) */
     ai: async function () { var r = await sb.rpc("admin_ai_uzycie"); if (r.error) throw r.error; return r.data; },
+    /* tryb asystenta: auto | mix | ai (supabase-kotek-ai-tryb.sql) */
+    aiTryb: async function (s, k) { var r = await sb.rpc("admin_ai_tryb", { p_salony: s, p_klienci: k }); if (r.error) throw r.error; return r.data; },
     isAdmin: async function () { var r = await sb.rpc("is_admin"); return !r.error && r.data === true; },
     reports: async function () {
       var r = await sb.from("salon_reports").select("salon_id,count,last_at");
@@ -393,7 +395,7 @@
   };
 
   /* pomoc AI dla kotka: Edge Function „kotek-ai” (klucz jest tylko w sekretach Supabase) */
-  window.FLM_AI = async function (o) { var s = o.stan ? null : (await sb.auth.getSession()).data.session, r = await sb.functions.invoke("kotek-ai", { headers: { Authorization: "Bearer " + cfg.key }, body: s ? Object.assign({ token: s.access_token }, o) : o }); if (r.error) throw r.error; return r.data; };
+  window.FLM_AI = async function (o) { var s = o.stan || o.rola === "klient" ? null : (await sb.auth.getSession()).data.session, r = await sb.functions.invoke("kotek-ai", { headers: { Authorization: "Bearer " + cfg.key }, body: s ? Object.assign({ token: s.access_token }, o) : o }); if (r.error) throw r.error; return r.data; };
 
   window.FLM_AUTH = {
     current: async function () { var r = await sb.auth.getSession(); return r && r.data && r.data.session ? r.data.session.user : null; },
