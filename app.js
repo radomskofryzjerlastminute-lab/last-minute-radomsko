@@ -460,6 +460,10 @@
  "Potwierdzone wizyty": "Confirmed visits",
  "Odwołaj wizytę": "Cancel visit",
  "Zmień termin": "Change time",
+ "Klienci widzą salon w godzinach otwarcia, nawet bez wolnych terminów.": "Customers see your salon during opening hours, even without free slots.",
+ "Włączone. Przyjmujesz od ręki.": "On. You accept walk-ins.",
+ "Włączone. Ustaw jeszcze godziny otwarcia w Profilu.": "On. Please also set your opening hours in Profile.",
+ "Wyłączone.": "Off.",
  "Wyślij prośbę": "Send request",
  "Zmień na {0}": "Change to {0}",
  "Wybierz inny dzień albo inną godzinę.": "Choose another day or time.",
@@ -4136,6 +4140,19 @@
     for(var o=0;o<NDAYS;o++){var ds=dateOf(o),h=hoursOn(s,ds);if(closedOn(s,ds))continue;if(!h)return o;if(o>0||nowMin()<=h.b-60)return o}
     return 0;
   }
+  /* przełącznik „od ręki” nad kalendarzem; to samo ustawienie co w Profilu (salons.walkin), zapis od razu */
+  function walkRow(s){
+    if(acting()||qmode()||!curId||s.id&&s.id!==curId)return "";
+    return '<div class="card walkrow"><div class="nttx"><b>'+tr("Przyjmuję klientów od ręki")+'</b><small>'+tr("Klienci widzą salon w godzinach otwarcia, nawet bez wolnych terminów.")+'</small></div><button type="button" class="ntsw" role="switch" id="walkSw" aria-checked="'+(s.walkin?"true":"false")+'" aria-label="'+tr("Przyjmuję klientów od ręki")+'"><span></span></button></div>';
+  }
+  var walkBusy=false;
+  async function walkSet(){
+    var s=salons[curId];if(!s||walkBusy||!needWrite())return;var on=!s.walkin;walkBusy=true;
+    try{await db.doc("salons/"+curId).update({walkin:on});salons[curId]=Object.assign({},salons[curId],{walkin:on});
+      toast(on?(Array.isArray(s.hours)&&s.hours.length===7?tr("Włączone. Przyjmujesz od ręki."):tr("Włączone. Ustaw jeszcze godziny otwarcia w Profilu.")):tr("Wyłączone."))}
+    catch(e){toast(errMsg(e))}
+    walkBusy=false;render();var b=$("walkSw");if(b)try{b.focus({preventScroll:true})}catch(e){}
+  }
   function renderAdd(v,s){
     var hasSvc=true;
     if(!(addState.day>=0))addState.day=0;
@@ -4145,7 +4162,7 @@
     var wk=weeklyClosed(s,selDate),wkOnly=closed&&wk&&!closedManual(s,selDate);
     var closeBtn=(acting()||qmode())?'':'<button class="btn ghost sm" type="button" data-closeday="1">'+(wkOnly?tr("Otwórz salon tego dnia"):closed?tr("Otwórz ten dzień"):tr("Zamknięte (święto, urlop)"))+'</button>';
     if(closed||!inWin){
-      v.innerHTML='<h2>'+tr("Dodaj termin last minute")+'</h2><p class="sub">'+tr("Wybierz dzień w kalendarzu")+'</p><div class="card pad addcard">'+calHtml(s)+dayInfo+
+      v.innerHTML='<h2>'+tr("Dodaj termin last minute")+'</h2>'+walkRow(s)+'<p class="sub">'+tr("Wybierz dzień w kalendarzu")+'</p><div class="card pad addcard">'+calHtml(s)+dayInfo+
         '<p class="note'+(closed?' warn':'')+'">'+(wkOnly?tr("W profilu salonu ten dzień tygodnia jest zamknięty. Jeśli wyjątkowo pracujesz, otwórz salon tego dnia."):closed?tr("Salon jest tego dnia zamknięty. Klienci nie zobaczą terminów z tego dnia."):tr("Terminy last minute dodajesz na najbliższe 14 dni. Ten dzień możesz już teraz oznaczyć jako zamknięty."))+'</p><div class="btn-row">'+closeBtn+'</div></div>';
       return;
     }
@@ -4164,6 +4181,7 @@
     if(!addState.to||toMin(addState.to)<=toMin(addState.time))addState.to=fromMin(Math.min(toMin(addState.time)+120,23*60+45));
     var range=addState.kind==="range",lab='<span style="display:block;font-weight:500;font-size:14px;margin-bottom:4px">';
     var html='<h2>'+tr("Dodaj termin last minute")+tipB(tr("Termin znika sam po godzinie lub gdy oznaczysz go jako zajęty. Liczba w kółku to Twoje wolne terminy tego dnia, a dni zamknięte klienci widzą jako nieczynne."))+'</h2>'+
+      walkRow(s)+
       '<form id="addForm" class="card pad addcard" novalidate>'+
       calHtml(s)+dayInfo+dayExtra+
       (hasSvc?'<div class="field">'+lab+tr("Rodzaj terminu")+'</span><div class="seg" role="group" aria-label="'+tr("Rodzaj terminu")+'">'+[["range",tr("Wolne godziny")],["svc",tr("Konkretna usługa")]].map(function(k){return '<button type="button" data-akind="'+k[0]+'" aria-pressed="'+(addState.kind===k[0])+'">'+k[1]+'</button>'}).join("")+'</div></div>':'');
@@ -4846,6 +4864,7 @@
     if(t.closest("#bkToggle")){bkToggle();return}
     if((b=t.closest("[data-bkok]"))){bkDecide(b.dataset.bkok,true);return}
     if((b=t.closest("[data-bkno]"))){bkDecide(b.dataset.bkno,false);return}
+    if(t.closest("#walkSw")){walkSet();return}
     if((b=t.closest("[data-mvask]"))){mvOpen(b.dataset.mvask,{cl:true});return}
     if((b=t.closest("[data-mvacc]"))){mvAccept(b);return}
     if((b=t.closest("[data-bkmove]"))){mvOpen(b.dataset.bkmove);return}
