@@ -1153,3 +1153,13 @@ nav.tabs.admtabs button[aria-selected="true"]{color:var(--accent-fg)}
 /* v182: „Kilka dni” */
 .seg.addmode{display:flex;flex-wrap:nowrap;margin:0 0 14px}.seg.addmode button{flex:1 1 0;min-height:44px}
 .dayall{margin:4px 0 10px}.dayrow{flex-wrap:wrap}.dayrow .publ::first-letter{text-transform:uppercase}.dayundo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+/* v183: „Historia” rezerwacji */
+.histb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:22px 0 10px;padding:10px 16px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--fg);font:600 16px var(--sans);text-align:left;cursor:pointer}
+.histb i{width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.histb[aria-expanded="true"] i{transform:translateY(3px) rotate(-135deg)}
+/* v183: kalendarz wizyt */
+.rezh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:20px 2px 10px}.rezh h3{margin:0}.rezh .seg button{min-height:40px}
+.rcal{margin-left:auto;margin-right:auto;margin-bottom:0}.rcal .cd.hasv:not(.sel){border-color:var(--accent);border-width:2px}
+/* v183: zgody w oknie powitalnym */
+.zgody{border:0;margin:14px 0 0;padding:0;min-width:0}.zgody legend{padding:0;margin:0 0 6px;font-weight:700}
+.zgr{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line-strong);border-radius:14px;margin:0 0 8px;cursor:pointer}.zgr input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--accent)}.zgr small{display:block;color:var(--muted);line-height:1.4;margin-top:2px}
+.zgb{margin-top:14px}.zgb .btn{flex:1 1 100%;min-height:48px}
