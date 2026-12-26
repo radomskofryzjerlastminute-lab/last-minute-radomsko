@@ -425,6 +425,13 @@
       if (r.error) throw r.error;
       try { await sb.rpc("clear_pw_temp"); } catch (e) {}
     },
+    /* kod zapasowy: nowy (pokazywany raz) i ustawienie hasła kodem */
+    recNew: async function () { return rpc("recovery_code_new"); },
+    recover: async function (email, nick, code, pw) {
+      var r = await rpc("account_recover", { p_email: email || clientEmail(nickKey(nick)), p_code: code, p_password: pw });
+      if (!r || r.st !== "ok") throw codeErr(r && r.st || "error");
+      return r.code;
+    },
     adminTemp: async function (o) {
       var r = await sb.rpc("admin_temp_password", { p_salon: o.salon || null, p_nick: o.nick || null });
       if (r.error) throw r.error;
