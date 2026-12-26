@@ -461,6 +461,29 @@
  "Odwołaj wizytę": "Cancel visit",
  "Zmień termin": "Change time",
  "Historia": "History",
+ "Kalendarz i wizyty z telefonu": "Calendar and phone visits",
+ "Zakładka „Kalendarz” pokazuje wizyty z aplikacji i te umówione telefonicznie. Gdy klient zadzwoni, dotknij „Dodaj wizytę” albo powiedz Minutkowi: „zapisz panią Kasię jutro o 17 na strzyżenie”. Wpisujesz samo imię, bez numeru telefonu. Widzisz je tylko Ty, a wpis znika 30 dni po wizycie. Zajęta godzina znika z wolnych terminów. Klient z telefonu nie dostaje powiadomień, więc o zmianie powiedz mu sam.": "The “Calendar” tab shows visits booked in the app and those arranged by phone. When a customer calls, tap “Add visit”. Enter only a first name, without a phone number. Only you can see it, and the entry disappears 30 days after the visit. The time disappears from your free slots. Phone customers do not get notifications, so tell them about changes yourself.",
+ "wizyta: {0}": "visit: {0}",
+ "telefon": "phone",
+ "Dodaj wizytę": "Add visit",
+ "Zmień wizytę": "Change visit",
+ "Imię klienta": "Customer's first name",
+ "Samo imię, bez numeru telefonu. Widzisz je tylko Ty.": "First name only, no phone number. Only you can see it.",
+ "Czas": "Duration",
+ "Zapisz wizytę": "Save visit",
+ "Zapisz mimo to": "Save anyway",
+ "Wizyta zapisana.": "Visit saved.",
+ "Wizyta usunięta.": "Visit deleted.",
+ "Nie udało się usunąć. Spróbuj ponownie.": "Couldn't delete. Try again.",
+ "O tej porze masz inną wizytę albo zajęty termin. Wybierz inną godzinę albo zapisz mimo to.": "You have another visit or a booked slot at this time. Choose another time or save anyway.",
+ "Ten dzień już minął. Wybierz późniejszy.": "This day has passed. Choose a later one.",
+ "Podaj imię klienta, bez numeru telefonu.": "Enter the customer's first name, without a phone number.",
+ "Masz zapisanych bardzo dużo wizyt. Usuń niepotrzebne.": "You have a lot of saved visits. Delete the ones you don't need.",
+ "Tej wizyty już nie ma.": "This visit no longer exists.",
+ "Usunąć wizytę: {0}, {1}? Jeśli ta godzina była wolnym terminem, wróci na listę.": "Delete the visit: {0}, {1}? If this time was a free slot, it will return to the list.",
+ "Tę godzinę zajmuje wizyta z telefonu. Najpierw ją przesuń albo usuń.": "This time is taken by a phone visit. Move or delete it first.",
+ "razem {0}": "{0} in total",
+ "Twoja wizyta": "Your visit",
  "Zgody, jeśli chcesz": "Optional consents",
  "Wolne terminy, rezerwacje i wiadomości.": "Free slots, bookings and messages.",
  "Pomoc AI w asystencie Minutku": "AI help in the Minutek assistant",
@@ -1628,7 +1651,7 @@
   /* zakres wolnych godzin = termin bez usługi i bez ceny (service = ""), trwa do godziny końca */
   function isRange(x){return !x.service}
   function endOf(x){return fromMin(toMin(x.time)+x.dur)}
-  function slotLabel(x){return x.service?svcName(x.service):tr("wolne godziny")}
+  function slotLabel(x){var w=x.vis||(visOf(x.id)||{}).name;if(w)return tr("wizyta: {0}",[w]);return x.service?svcName(x.service):tr("wolne godziny")}
   function isPast(x){var o=slotOff(x);return o<0||(o===0&&(isRange(x)?toMin(x.time)+x.dur:toMin(x.time))<=nowMin())}
   function minsUntil(x){return slotOff(x)*1440+toMin(x.time)-nowMin()}
   function eff(x){return x.promo!=null?x.promo:x.price}
@@ -1646,7 +1669,7 @@
   async function init(){
     var hh=(location.hash||"").replace("#","");
     if(hh.indexOf("adm-")===0){mode="salon";pendingAdm=hh}
-    else if(hh==="mine"||hh==="add"||hh==="rez"||hh==="szuk"){mode="salon";sview=hh;pendingS=hh}
+    else if(hh==="mine"||hh==="add"||hh==="kal"||hh==="rez"||hh==="szuk"){mode="salon";sview=hh;pendingS=hh}
     else if(hh==="kontakt"){pendingCt=true;pendingS="kontakt"}
     render();
     var userNs=null;
@@ -1701,8 +1724,16 @@
   }
 
   /* ---------- szkielet ---------- */
+  /* klient z umówioną wizytą: pasek nad nagłówkiem strony; dotknięcie prowadzi do „Moje rezerwacje” */
+  function wizTop(){
+    var el=$("wizTop"),h="",l=mode==="client"&&!dbMissing&&me.st==="client"&&cview!=="moje"?myActive().sort(function(a,b){return slotStartMs(a)-slotStartMs(b)}):[],b=l[0];
+    if(b){var w=bkWhen(b);h='<button type="button" class="wiztop" id="wizBtn">'+ic(IC2_CAL)+'<span class="wizt"><small>'+(b.status==="pending"?tr("Czeka na potwierdzenie"):tr("Twoja wizyta"))+(l.length>1?' · '+tr("razem {0}",[l.length]):'')+'</small><b>'+esc(w.charAt(0).toUpperCase()+w.slice(1))+'</b><span>'+esc(b.salon_name||"")+(b.service?' · '+esc(svcName(b.service)):'')+'</span></span><i aria-hidden="true"></i></button>'}
+    if(!el){if(!h)return;var x=$("hero");if(!x)return;el=document.createElement("div");el.id="wizTop";x.parentNode.insertBefore(el,x)}
+    if(el.innerHTML!==h&&el._h!==h){el.innerHTML=h;el._h=h}
+  }
   function render(){
     try{ntBell()}catch(e){}
+    try{wizTop()}catch(e){}
     setNames();
     $("modeC").setAttribute("aria-pressed",mode==="client");
     $("modeS").setAttribute("aria-pressed",mode==="salon");
@@ -1793,14 +1824,14 @@
   }
   /* --- pomoc: rozwijane pytania, bez zagracania głównych widoków --- */
   var HELP_C=[["Jak znaleźć wolny termin?","Na liście są salony z wolnymi terminami na najbliższe 14 dni, od najbliższych. Pasek z dniami zawęża listę do jednego dnia. „Pokaż odległość do salonów” dopisuje odległość od Ciebie (lokalizacja nie jest nigdzie zapisywana)."],["Jak się umówić?","Przy wybranym terminie dotknij „Zadzwoń” albo „SMS” i umów się bezpośrednio z salonem – do tego nie potrzebujesz konta. Jeśli salon ma włączone rezerwacje, możesz też dotknąć „Zarezerwuj” (zobacz „Rezerwacja w aplikacji”). Aplikacja nic nie kosztuje, a za wizytę płacisz w salonie."],["Rezerwacja w aplikacji","Jeśli salon ma włączone rezerwacje, przy terminie jest przycisk „Zarezerwuj”. Przy „Wolnych godzinach” wybierasz usługę z cennika salonu i godzinę rozpoczęcia. Zakładasz konto z pseudonimem i hasłem (bez telefonu i e-maila) i wysyłasz prośbę. Salon odpowiada zwykle w 30 minut (prośby z wieczoru – rano); status widzisz w „Moje rezerwacje”, a po włączeniu powiadomień dostajesz informację na telefon. Naraz możesz mieć najwyżej 2 rezerwacje w jednej branży (np. u fryzjera), 4 łącznie, i w każdej chwili je odwołać."],["Wiadomości do salonu","Przy każdej rezerwacji w „Moje rezerwacje” jest przycisk „Wiadomości” – możesz zapytać salon np. o usługę albo uprzedzić o spóźnieniu. Potwierdzoną wizytę możesz przełożyć: dotknij „Zmień termin”, wybierz dzień i godzinę, a salon dostanie prośbę. Gdy ją przyjmie, przyjdzie wiadomość z nowym terminem. Piszesz tylko tekst (do 500 znaków), salon widzi Twój pseudonim. Rozmowa działa do 24 godzin po wizycie, a potem znika razem z rezerwacją (30 dni po wizycie)."],["Przypomnienie i kalendarz","Gdy salon potwierdzi Twoją rezerwację, możesz dostać przypomnienie o wizycie na telefon. Pod dzwonkiem u góry ekranu wybierz: Wyłączone, Raz (rano w dniu wizyty, a przy wizytach przed 11:00 – wieczorem dzień wcześniej) albo Dwa razy (wieczorem dzień przed i około 2 godziny przed wizytą). Przypomnienia przychodzą, gdy powiadomienia są włączone (na iPhonie – w aplikacji dodanej do ekranu głównego). Przy potwierdzonej wizycie jest też przycisk „Dodaj do kalendarza”: wybierz „Kalendarz Google” albo „Apple / Outlook”. Wizyta zapisze się z adresem i telefonem salonu."],["Strony usług","Na stronie głównej wybierz kafelek, np. „Masaż” – zobaczysz tylko gabinety masażu i ich wolne terminy. Każda usługa ma swój adres, np. radomskolastminute.pl/#masaz. „← Wszystkie usługi” wraca do strony głównej."],["Wszystkie salony","Zakładka „Wszystkie salony” pokazuje wszystkie salony z adresem, godzinami otwarcia, cennikiem i telefonem – także te, które akurat nie mają wolnych terminów."],["Kod QR salonu","Po zeskanowaniu kodu salonu widzisz tylko ten salon, a telefon to zapamiętuje. Żeby wrócić do wszystkich salonów, zeskanuj ogólny kod aplikacji albo otwórz radomskolastminute.pl/#wszystkie."],["Powiadomienia – jak to działa","Aplikacja pyta raz, czy włączyć powiadomienia – jedna zgoda włącza wszystkie: nowe wolne terminy, odpowiedzi salonu na rezerwację, wiadomości, propozycje na „Szukam terminu” i przypomnienia o wizycie. Ustawienia są pod dzwonkiem u góry ekranu: możesz tam wyłączyć wybrane powiadomienia, wybrać usługi (albo tylko swój salon) lub wyłączyć wszystko. Kilka nowych terminów łączymy w jedno powiadomienie, z jednego salonu wysyłamy najwyżej jedno na godzinę, przy wszystkich salonach najwyżej trzy dziennie, a między 21:00 a 8:00 nie wysyłamy nic.."],["Powiadomienia na iPhonie","Na iPhonie powiadomienia działają tylko w aplikacji dodanej do ekranu głównego: w Safari dotknij „Udostępnij”, potem „Do ekranu początkowego”, otwórz aplikację z nowej ikony i dotknij dzwonka u góry."],["Powiadomienia są zablokowane","Jeśli przeglądarka zablokowała powiadomienia, dotknij ikony obok adresu strony, wybierz „Uprawnienia” albo „Ustawienia witryny”, potem „Powiadomienia” → „Zezwalaj” i odśwież stronę."],["Aplikacja na ekranie głównym","Na telefonie dotknij przycisku „Dodaj do ekranu głównego” u góry strony. Możesz też zrobić to ręcznie – Android: w Chrome dotknij menu ⋮ i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”. iPhone: Safari → „Udostępnij” → „Do ekranu początkowego”."],["Wygląd, zdjęcia i filmy","Przycisk „Wygląd” u góry zmienia tryb jasny lub ciemny, kolor, styl oraz zdjęcie albo film w nagłówku – osobno dla strony głównej i każdej usługi. Przy pierwszym wejściu na stronę usługi (np. z kodu QR) pokazuje się krótki film powitalny; możesz go pominąć przyciskiem „Pomiń” albo dotykając ekranu. Każdy film wyświetla się na telefonie tylko raz. Gdy w telefonie włączone jest oszczędzanie danych lub ograniczenie ruchu, zamiast filmu widać zdjęcie."],["Brakuje salonu?","Na dole listy wolnych terminów kliknij „Zgłoś nam salon” i podaj jego nazwę – nie podajesz swoich danych."],["Nie pamiętam hasła","Napisz do nas e-mailem (adres jest niżej, w części „Kontakt z administratorem”). Podaj swój pseudonim oraz salon i dzień ostatniej rezerwacji – po tym rozpoznamy, że to Twoje konto, i nadamy hasło tymczasowe. Po zalogowaniu ustawisz własne. Znane hasło zmienisz sam: „Zmień hasło” obok „Wyloguj” w „Moje rezerwacje”."],["Szukam terminu","Gdy nie widzisz pasującego terminu, dotknij „Szukam terminu” i napisz, czego potrzebujesz, np. „strzyżenie męskie”. Wybierz „Pilne” (dziś lub jutro, o dowolnej porze), „Konkretny dzień” (dzień i pora) albo „Elastycznie” (w ciągu 3 dni, tygodnia lub 2 tygodni, wybrane dni tygodnia i pory). Salony z tej branży dostaną powiadomienie i mogą zaproponować godzinę – zobaczysz ją w „Moje rezerwacje” (z powiadomieniem na telefon, jeśli je włączysz). Pasuje? Dotknij „Przyjmuję” – salon dostanie powiadomienie, a inne salony przestaną widzieć prośbę. Jeśli salon przyjmuje rezerwacje w aplikacji, wizyta od razu pojawi się w „Moje rezerwacje” – z czatem, przypomnieniem i możliwością odwołania (obowiązuje ten sam limit co przy zwykłych rezerwacjach: 2 w jednej branży, 4 łącznie). Możesz też po prostu zadzwonić. Potrzebne jest konto (pseudonim i hasło); salony widzą tylko pseudonim. Naraz możesz mieć 2 prośby w jednej branży (4 łącznie); każda wygasa po ostatnim dniu zakresu. Przy przycisku jest też krótki film „Zobacz, jak to działa”."],["Przymierzalnia", "Na stronach „Fryzjer” i „Uroda”, na dole listy, jest kafelek przymierzalni. W kamerze telefonu sprawdzisz kolor szminki, cieni, różu i lakieru do paznokci, a u fryzjera – kolor włosów, brodę i wąsy. Możesz też wybrać zdjęcie z galerii; obraz sam kadruje się do twarzy albo dłoni. To podgląd poglądowy: prawdziwy kolor zależy od kosmetyku, światła i cery. Obraz jest przetwarzany tylko na Twoim telefonie – nie wysyłamy go ani nie zapisujemy. Przy pierwszym użyciu telefon pobiera program rozpoznający twarz i dłonie (ok. 15–30 MB), dlatego najlepiej użyć Wi-Fi."],["Gdy nie ma wolnych terminów", "Jeśli w danej chwili żaden salon nie ma wolnego terminu, pod przyciskiem „Szukam terminu” zobaczysz listę salonów z godzinami otwarcia i przyciskiem „Zadzwoń”: najpierw te otwarte teraz, potem te, które otwierają się najwcześniej. Wystarczy zapytać, czy znajdą dla Ciebie miejsce."],["Minutek, asystent","Dotknij mikrofonu i powiedz, czego szukasz, np. „fryzjer jutro po 15”. Przed wysłaniem prośby, rezerwacji albo wiadomości Minutek zapyta o zgodę. To, co piszesz, rozpoznaje Twój telefon, a głos zamienia na tekst przeglądarka, np. przez serwery Google lub Apple. Jeśli w aplikacji włączona jest pomoc AI (Google Gemini), Minutek najpierw zapyta Cię o zgodę: trafią tam Twoje zdanie i dwa poprzednie, bez numerów telefonu i adresów e-mail. Odpowiedzi AI mogą być błędne. Nie chcesz asystenta? Powiedz „ukryj asystenta” albo wybierz „Ukryj” w „Wyglądzie” (paleta u góry)."]];
-  var HELP_S=[["Logowanie i konto","Logujesz się loginem i hasłem podanymi przy rejestracji. Nowy salon pojawia się u klientów dopiero po zatwierdzeniu przez administratora. Jeśli zapomnisz hasła, napisz do nas e-mailem (adres jest niżej, w części „Kontakt z administratorem”) i podaj nazwę salonu oraz login, jeśli go pamiętasz. Oddzwonimy na numer z profilu salonu i nadamy hasło tymczasowe. Znane hasło zmienisz sam: „Zmień hasło” obok „Wyloguj”."],["Dodawanie wolnego terminu","Zakładka „Dodaj termin”: wybierz dzień, godzinę i czas trwania, wpisz usługę i cenę (dokładną, „od” albo do ustalenia w salonie), opcjonalnie promocję. Termin od razu widzą klienci. Przełącznik „Kilka dni” publikuje naraz wolne godziny w wielu dniach: dotknij dni w kalendarzu, a będą wolne w godzinach otwarcia salonu."],["Gdy termin zostanie zajęty","W „Moje terminy” oznacz go od razu jako „Zajęty”. To najważniejsza zasada: klienci ufają aplikacji, gdy wolne terminy są aktualne. Minione terminy usuwają się same."],["Profil salonu","W „Profil” uzupełnij nazwę, adres, telefon, godziny otwarcia, dni wolne, cennik, logo i zdjęcia – to widzą klienci."],["Rezerwacje w aplikacji","W zakładce „Rezerwacje” włączasz przyjmowanie rezerwacji przez aplikację. Klient wysyła prośbę (widzisz tylko jego pseudonim), a termin od razu znika z listy. Przy „Wolnych godzinach” klient wybiera usługę z Twojego cennika i godzinę – zajęty jest tylko ten kawałek, reszta zostaje wolna, a po odrzuceniu lub odwołaniu czas wraca do okienka. Potwierdź albo odrzuć ją w ciągu 30 minut – inaczej wygaśnie i termin wróci na listę (prośby z wieczoru i nocy czekają do rana). Powiadomienia o nowych prośbach przychodzą na telefon, gdy powiadomienia są włączone (dzwonek u góry ekranu). Inny dzień lub godzinę ustawisz przyciskiem „Zmień termin”, a klient dostanie wiadomość. Gdy odwołasz wizytę albo zwolnisz lub usuniesz zarezerwowany termin, klient dostanie powiadomienie. Klient może mieć naraz najwyżej 2 rezerwacje w jednej branży (4 łącznie) – dotyczy to także wizyt z „Klienci szukają”."],["Wiadomości i blokowanie","Przy każdej rezerwacji w zakładce „Rezerwacje” jest przycisk „Wiadomości” – rozmawiasz z klientem bez wymiany numerów telefonu. Nowe wiadomości przychodzą jako powiadomienia (gdy powiadomienia są włączone). W oknie rozmowy możesz zablokować klienta: nie zarezerwuje już u Ciebie terminu ani nie napisze, a jego oczekujące prośby zostaną odrzucone. Odblokować możesz w tym samym miejscu."],["Dyktowanie odpowiedzi","W oknie wiadomości z klientem jest ikonka mikrofonu. Dotknij jej i mów – tekst wpisze się sam. Dotknij jeszcze raz, żeby skończyć, popraw tekst, jeśli trzeba, i dotknij „Wyślij”. Za pierwszym razem przeglądarka zapyta o dostęp do mikrofonu. Dyktowanie działa w Chrome, Edge i Safari; w Firefoksie ikonki nie ma."],["Strona Twojej branży","Każda usługa ma w aplikacji swoją stronę, np. radomskolastminute.pl/#masaz – klienci widzą tam tylko salony tej branży. Twój salon pojawia się na stronach usług zaznaczonych w „Profil” → „Rodzaj usług”."],["Twój link i kod QR","W „Profil” znajdziesz swój link, kod QR i etykietę do druku (białą albo fioletową, PDF 4 na A4 lub obrazek PNG). Klient, który z nich wejdzie, przy pierwszym wejściu zobaczy krótki film Twojej branży, a potem tylko Twój salon – telefon to zapamiętuje."],["Tylko dla moich klientów","Na Twoją prośbę administrator może włączyć opcję ukrycia salonu ze wspólnej listy. Wtedy widzą go tylko osoby z Twoim linkiem lub kodem QR."],["Powiadomienia dla klientów","Klienci mogą włączyć powiadomienia o Twoich nowych terminach. Gdy dodasz wolny termin, dostaną powiadomienie w ciągu około minuty (między 8:00 a 21:00). Dlatego dodawaj terminy od razu, gdy się zwolnią."],["Przypomnienia dla Ciebie","Gdy powiadomienia są włączone (dzwonek u góry ekranu), a przez 3 dni nie zmienisz terminów, przypomnimy Ci o tym na telefonie (najwyżej raz na 3 dni)."],["Statystyki","W „Moje terminy” widzisz, ile razy klienci zobaczyli Twój salon i ile razy kliknęli „Zadzwoń” albo „SMS” – dziś, w 7 i w 30 dni. Pierwszego dnia miesiąca dostajesz powiadomienie z podsumowaniem poprzedniego miesiąca."],["Klienci szukają terminu","W zakładce „Klienci szukają” widzisz prośby klientów z Twojej branży, np. „hybryda, jutro rano”. Pilne prośby są na górze (filtr „Pilne”), prośby poza Twoimi godzinami otwarcia – na dole (o nich nie dostajesz powiadomień). Jeśli masz wolne miejsce, wybierz dzień i godzinę z zakresu klienta i dotknij „Wyślij propozycję” – klient dostanie powiadomienie i może ją przyjąć w aplikacji („Przyjmuję”) albo zadzwonić. Gdy przyjmie, dostaniesz powiadomienie. Jeśli masz włączone rezerwacje w aplikacji, wizyta od razu trafia do zakładki „Rezerwacje” jako potwierdzona – z czatem i możliwością odwołania. Jeśli nie, klient zadzwoni, a prośba zostanie na liście z dopiskiem „przyjęta”. Widzisz tylko pseudonim klienta. O nowych prośbach powiadamiamy, gdy powiadomienia są włączone (8:00–21:00)."],["Minutek, asystent","Dotknij mikrofonu i powiedz krótko, co zrobić, np. „opublikuj jutro o 15 strzyżenie”. Przed każdą zmianą Minutek zapyta o zgodę. To, co piszesz, rozpoznaje Twój telefon, a głos zamienia na tekst przeglądarka, np. przez serwery Google lub Apple. Minutek może korzystać z AI (Google Gemini), jeśli się na to zgodzisz: trafią tam Twoje zdanie i dwa poprzednie, nazwy usług z cennika i ustawienia salonu, np. czy rezerwacje są włączone, bez numerów telefonu i adresów e-mail. Nie podawaj w zdaniach danych klientów. Zgoda jest zapamiętana na tym telefonie, a wyłączysz ją słowami „wyłącz AI”. Odpowiedzi AI mogą być błędne. Nie chcesz asystenta? Powiedz „ukryj asystenta” albo wybierz „Ukryj” w „Wyglądzie” (paleta u góry)."]];
+  var HELP_S=[["Logowanie i konto","Logujesz się loginem i hasłem podanymi przy rejestracji. Nowy salon pojawia się u klientów dopiero po zatwierdzeniu przez administratora. Jeśli zapomnisz hasła, napisz do nas e-mailem (adres jest niżej, w części „Kontakt z administratorem”) i podaj nazwę salonu oraz login, jeśli go pamiętasz. Oddzwonimy na numer z profilu salonu i nadamy hasło tymczasowe. Znane hasło zmienisz sam: „Zmień hasło” obok „Wyloguj”."],["Dodawanie wolnego terminu","Zakładka „Dodaj termin”: wybierz dzień, godzinę i czas trwania, wpisz usługę i cenę (dokładną, „od” albo do ustalenia w salonie), opcjonalnie promocję. Termin od razu widzą klienci. Przełącznik „Kilka dni” publikuje naraz wolne godziny w wielu dniach: dotknij dni w kalendarzu, a będą wolne w godzinach otwarcia salonu."],["Gdy termin zostanie zajęty","W „Moje terminy” oznacz go od razu jako „Zajęty”. To najważniejsza zasada: klienci ufają aplikacji, gdy wolne terminy są aktualne. Minione terminy usuwają się same."],["Profil salonu","W „Profil” uzupełnij nazwę, adres, telefon, godziny otwarcia, dni wolne, cennik, logo i zdjęcia – to widzą klienci."],["Kalendarz i wizyty z telefonu", "Zakładka „Kalendarz” pokazuje wizyty z aplikacji i te umówione telefonicznie. Gdy klient zadzwoni, dotknij „Dodaj wizytę” albo powiedz Minutkowi: „zapisz panią Kasię jutro o 17 na strzyżenie”. Wpisujesz samo imię, bez numeru telefonu. Widzisz je tylko Ty, a wpis znika 30 dni po wizycie. Zajęta godzina znika z wolnych terminów. Klient z telefonu nie dostaje powiadomień, więc o zmianie powiedz mu sam."],["Rezerwacje w aplikacji","W zakładce „Rezerwacje” włączasz przyjmowanie rezerwacji przez aplikację. Klient wysyła prośbę (widzisz tylko jego pseudonim), a termin od razu znika z listy. Przy „Wolnych godzinach” klient wybiera usługę z Twojego cennika i godzinę – zajęty jest tylko ten kawałek, reszta zostaje wolna, a po odrzuceniu lub odwołaniu czas wraca do okienka. Potwierdź albo odrzuć ją w ciągu 30 minut – inaczej wygaśnie i termin wróci na listę (prośby z wieczoru i nocy czekają do rana). Powiadomienia o nowych prośbach przychodzą na telefon, gdy powiadomienia są włączone (dzwonek u góry ekranu). Inny dzień lub godzinę ustawisz przyciskiem „Zmień termin”, a klient dostanie wiadomość. Gdy odwołasz wizytę albo zwolnisz lub usuniesz zarezerwowany termin, klient dostanie powiadomienie. Klient może mieć naraz najwyżej 2 rezerwacje w jednej branży (4 łącznie) – dotyczy to także wizyt z „Klienci szukają”."],["Wiadomości i blokowanie","Przy każdej rezerwacji w zakładce „Rezerwacje” jest przycisk „Wiadomości” – rozmawiasz z klientem bez wymiany numerów telefonu. Nowe wiadomości przychodzą jako powiadomienia (gdy powiadomienia są włączone). W oknie rozmowy możesz zablokować klienta: nie zarezerwuje już u Ciebie terminu ani nie napisze, a jego oczekujące prośby zostaną odrzucone. Odblokować możesz w tym samym miejscu."],["Dyktowanie odpowiedzi","W oknie wiadomości z klientem jest ikonka mikrofonu. Dotknij jej i mów – tekst wpisze się sam. Dotknij jeszcze raz, żeby skończyć, popraw tekst, jeśli trzeba, i dotknij „Wyślij”. Za pierwszym razem przeglądarka zapyta o dostęp do mikrofonu. Dyktowanie działa w Chrome, Edge i Safari; w Firefoksie ikonki nie ma."],["Strona Twojej branży","Każda usługa ma w aplikacji swoją stronę, np. radomskolastminute.pl/#masaz – klienci widzą tam tylko salony tej branży. Twój salon pojawia się na stronach usług zaznaczonych w „Profil” → „Rodzaj usług”."],["Twój link i kod QR","W „Profil” znajdziesz swój link, kod QR i etykietę do druku (białą albo fioletową, PDF 4 na A4 lub obrazek PNG). Klient, który z nich wejdzie, przy pierwszym wejściu zobaczy krótki film Twojej branży, a potem tylko Twój salon – telefon to zapamiętuje."],["Tylko dla moich klientów","Na Twoją prośbę administrator może włączyć opcję ukrycia salonu ze wspólnej listy. Wtedy widzą go tylko osoby z Twoim linkiem lub kodem QR."],["Powiadomienia dla klientów","Klienci mogą włączyć powiadomienia o Twoich nowych terminach. Gdy dodasz wolny termin, dostaną powiadomienie w ciągu około minuty (między 8:00 a 21:00). Dlatego dodawaj terminy od razu, gdy się zwolnią."],["Przypomnienia dla Ciebie","Gdy powiadomienia są włączone (dzwonek u góry ekranu), a przez 3 dni nie zmienisz terminów, przypomnimy Ci o tym na telefonie (najwyżej raz na 3 dni)."],["Statystyki","W „Moje terminy” widzisz, ile razy klienci zobaczyli Twój salon i ile razy kliknęli „Zadzwoń” albo „SMS” – dziś, w 7 i w 30 dni. Pierwszego dnia miesiąca dostajesz powiadomienie z podsumowaniem poprzedniego miesiąca."],["Klienci szukają terminu","W zakładce „Klienci szukają” widzisz prośby klientów z Twojej branży, np. „hybryda, jutro rano”. Pilne prośby są na górze (filtr „Pilne”), prośby poza Twoimi godzinami otwarcia – na dole (o nich nie dostajesz powiadomień). Jeśli masz wolne miejsce, wybierz dzień i godzinę z zakresu klienta i dotknij „Wyślij propozycję” – klient dostanie powiadomienie i może ją przyjąć w aplikacji („Przyjmuję”) albo zadzwonić. Gdy przyjmie, dostaniesz powiadomienie. Jeśli masz włączone rezerwacje w aplikacji, wizyta od razu trafia do zakładki „Rezerwacje” jako potwierdzona – z czatem i możliwością odwołania. Jeśli nie, klient zadzwoni, a prośba zostanie na liście z dopiskiem „przyjęta”. Widzisz tylko pseudonim klienta. O nowych prośbach powiadamiamy, gdy powiadomienia są włączone (8:00–21:00)."],["Minutek, asystent","Dotknij mikrofonu i powiedz krótko, co zrobić, np. „opublikuj jutro o 15 strzyżenie”. Przed każdą zmianą Minutek zapyta o zgodę. To, co piszesz, rozpoznaje Twój telefon, a głos zamienia na tekst przeglądarka, np. przez serwery Google lub Apple. Minutek może korzystać z AI (Google Gemini), jeśli się na to zgodzisz: trafią tam Twoje zdanie i dwa poprzednie, nazwy usług z cennika i ustawienia salonu, np. czy rezerwacje są włączone, bez numerów telefonu i adresów e-mail. Nie podawaj w zdaniach danych klientów. Zgoda jest zapamiętana na tym telefonie, a wyłączysz ją słowami „wyłącz AI”. Odpowiedzi AI mogą być błędne. Nie chcesz asystenta? Powiedz „ukryj asystenta” albo wybierz „Ukryj” w „Wyglądzie” (paleta u góry)."]];
   function helpHtml(list,title,extra){
     return '<section class="help"><h2>'+esc(title)+'</h2>'+list.map(function(x){return '<details><summary>'+esc(tr(x[0]))+'</summary><p>'+esc(tr(x[1]))+'</p></details>'}).join("")+(extra||'')+'</section>';
   }
   /* ---------- REZERWACJE ONLINE ----------
      klient: konto z pseudonimem i hasłem (bez telefonu i e-maila), prośba o rezerwację, "Moje rezerwacje";
      salon: zakładka "Rezerwacje" (włączanie, potwierdzanie, odrzucanie, odwoływanie). */
-  var me={st:"unknown",nick:""},myBk=null,myBkT=0,myBkBusy=false,salBk=null,salBkT=0,salBkBusy=false,salBkErr=false,acPush="unknown",acRem="unknown",acRemBusy=false;
+  var me={st:"unknown",nick:""},myBk=null,myBkT=0,myBkBusy=false,salBk=null,salVis=[],salBkT=0,salBkBusy=false,salBkErr=false,acPush="unknown",acRem="unknown",acRemBusy=false;
   var bk={open:false,slot:null,step:"",mode:"register",err:"",busy:false};
   var IC_CAL='<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>';
   var NICK_RE=/^[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż._-]{3,20}$/;
@@ -1837,7 +1868,7 @@
       else if(salons[u.id]||curId===u.id)me={st:"salon",nick:""};
       else{var m=await window.FLM_BOOK.me();me=m?{st:"client",nick:m.nick}:{st:"other",nick:""}}
     }catch(e){if(me.st==="unknown")me={st:"none",nick:""}}
-    if(me.st==="client"){refreshAcPush();ctUnreadCheck(was!==me.st+me.nick)}
+    if(me.st==="client"){refreshAcPush();if(!myBk)loadMyBk();ctUnreadCheck(was!==me.st+me.nick)}
     if(was!==me.st+me.nick&&mode==="client")keepFocus(render);
   }
   async function loadMyBk(force){
@@ -1845,19 +1876,31 @@
     if(!force&&myBk&&Date.now()-myBkT<15000)return;
     myBkBusy=true;
     try{myBk=(await window.FLM_BOOK.mine())||[];myBkT=Date.now()}catch(e){if(!myBk)myBk=[];myBkT=Date.now()}
-    myBkBusy=false;
+    myBkBusy=false;wizTop();
     if(mode==="client"&&(cview==="moje"||unreadSum(myBk)))keepFocus(render);
+  }
+  /* wizyty zapisane przez salon po telefonie klienta (tabela salon_visits): widzi je tylko ten salon */
+  async function loadVis(){
+    if(!curId||isAdmin||!window.FLM_BOOK||!window.FLM_BOOK.visits)return;var id=curId;
+    try{var l=await window.FLM_BOOK.visits();if(id!==curId)return;salVis=l||[];salVis.forEach(function(v){(v.slots||[]).forEach(function(i){if(slots[i]&&!slots[i].taken)slots[i]=Object.assign({},slots[i],{taken:true})})})}catch(e){}
+  }
+  function visOf(slotId){return salVis.filter(function(v){return (v.slots||[]).indexOf(slotId)>=0})[0]||null}
+  /* wszystko, co zajmuje czas salonu: terminy z listy i wizyty z telefonu */
+  function ownBusy(){
+    return ownSlots().concat(sid()===curId?salVis.map(function(v){return {id:"v"+v.id,salonId:curId,date:v.date,time:v.time,dur:+v.dur,service:"",taken:true,vis:v.name}}):[]);
   }
   async function loadSalBk(force){
     if(!curId||isAdmin||salBkBusy||!window.FLM_BOOK)return;
     if(!force&&salBk&&Date.now()-salBkT<30000)return;
     salBkBusy=true;
     try{salBk=(await window.FLM_BOOK.salonList())||[];salBkErr=false}catch(e){if(!salBk)salBk=[];salBkErr=true}
+    await loadVis();
     salBkT=Date.now();salBkBusy=false;
-    if(mode==="salon"&&curId&&(sview==="rez"||sview==="mine"||sview==="add"||sview==="szuk"))keepFocus(render);
+    if(mode==="salon"&&curId&&(sview==="rez"||sview==="kal"||sview==="mine"||sview==="add"||sview==="szuk"))keepFocus(render);
   }
   function bkTick(){
     if(document.hidden)return;
+    wizTop();
     if(mode==="client"&&me.st==="client"&&(cview==="moje"||Date.now()-myBkT>60000))loadMyBk(true);
     if(mode==="salon"&&curId&&!isAdmin){loadSalBk(true);loadSalReq(true)}
     if(mode==="client"&&me.st==="client"&&cview==="moje")loadMyReq(true);
@@ -2162,10 +2205,8 @@
     catch(e){toast(e&&e.code==="too_late"?tr("Tej wizyty nie można już odwołać w aplikacji – zadzwoń do salonu."):tr("Nie udało się odwołać. Spróbuj ponownie."))}
   }
   /* --- salon: zakładka "Rezerwacje" --- */
-  /* „Potwierdzone wizyty” jako kalendarz: liczba wizyt przy dniu, pod spodem wizyty wybranego dnia. Widok zapamiętany na telefonie. */
+  /* zakładka „Kalendarz”: liczba wizyt przy dniu, pod spodem wizyty wybranego dnia (z aplikacji i z telefonu) */
   var rcal={d:"",m:0};
-  function rcalOn(){try{return localStorage.getItem("flm_rez_kal")==="1"}catch(e){return !!rcal.on}}
-  function rcalSet(on){rcal.on=on;rcal.d="";rcal.m=0;try{localStorage.setItem("flm_rez_kal",on?"1":"0")}catch(e){}}
   function rcalHtml(conf,card){
     var by={},nx="",t0=dateOf(0),now=Date.now();
     conf.forEach(function(b){(by[b.date]=by[b.date]||[]).push(b);if(slotStartMs(b)>now&&(!nx||b.date<nx))nx=b.date});
@@ -2173,12 +2214,71 @@
     var n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)+rcal.m*35),en=new Date(st);en.setDate(en.getDate()+34);
     function rcMon(d){return d.toLocaleDateString(lc(),{month:"long"})}
     var ti=(st.getMonth()===en.getMonth()?rcMon(st):rcMon(st)+" – "+rcMon(en))+" "+en.getFullYear();ti=ti.charAt(0).toUpperCase()+ti.slice(1);
-    var h='<div class="card pad"><div class="cal rcal"><div class="calhead"><button type="button" class="calnav" id="rcalP" data-rcalnav="-1" aria-label="'+tr("Wcześniejsze tygodnie")+'"'+(rcal.m<=0?' disabled':'')+'>‹</button><b>'+esc(ti)+'</b><button type="button" class="calnav" id="rcalN" data-rcalnav="1" aria-label="'+tr("Następne tygodnie")+'"'+(rcal.m>=2?' disabled':'')+'>›</button></div><div class="calgrid">';
+    var h='<div class="card pad"><div class="cal rcal"><div class="calhead"><button type="button" class="calnav" id="rcalP" data-rcalnav="-1" aria-label="'+tr("Wcześniejsze tygodnie")+'"'+(rcal.m<=-1?' disabled':'')+'>‹</button><b>'+esc(ti)+'</b><button type="button" class="calnav" id="rcalN" data-rcalnav="1" aria-label="'+tr("Następne tygodnie")+'"'+(rcal.m>=5?' disabled':'')+'>›</button></div><div class="calgrid">';
     for(var w=0;w<7;w++){var wd=new Date(2024,0,1+w).toLocaleDateString(lc(),{weekday:"short"}).replace(".","");h+='<span class="cwd'+(w>=5?' we':'')+'">'+esc(wd.charAt(0).toUpperCase()+wd.slice(1,3))+'</span>'}
     for(var i=0;i<35;i++){var dd=new Date(st);dd.setDate(st.getDate()+i);var ds=ymd(dd),c=(by[ds]||[]).length,past=ds<t0;
       h+='<button type="button" id="rc'+ds+'" class="cd win'+(past&&!c?' past':'')+(ds===t0?' today':'')+(ds===rcal.d?' sel':'')+(i%7>=5?' we':'')+(c?' hasv':'')+'" data-rcal="'+ds+'"'+(past&&!c?' disabled':'')+' aria-pressed="'+(ds===rcal.d)+'" aria-label="'+esc(dayDate(offsetOf(ds)))+(c?", "+esc(tr("wizyty: {0}",[c])):"")+'"><span class="dn">'+(dd.getDate()===1?"1."+pad(dd.getMonth()+1):dd.getDate())+'</span>'+(c?'<span class="dc">'+c+'</span>':'')+'</button>'}
     var l=(by[rcal.d]||[]).slice().sort(function(a,b){return slotStartMs(a)-slotStartMs(b)});
     return h+'</div></div></div><div class="selday" style="margin:16px 2px 8px"><b>'+esc(dayDate(offsetOf(rcal.d)))+'</b></div>'+(l.length?'<div class="list">'+l.map(card).join("")+'</div>':'<p class="empty">'+tr("Tego dnia nie masz wizyt.")+'</p>');
+  }
+  function bkRow(b,btns){btns=chatBtn(b)+(btns||"");return '<div class="card pad bkc"><div class="bkh"><b>'+esc(b.nick)+(b.blocked?' <span class="bst no">'+tr("zablokowany")+'</span>':'')+'</b>'+bkPill(b)+'</div><div>'+esc(bkWhen(b))+(b.service?' · '+esc(svcName(b.service)):'')+(b.dur?' <span class="meta">'+b.dur+' min</span>':'')+'</div>'+(btns?'<div class="btn-row" style="margin-top:8px">'+btns+'</div>':'')+'</div>'}
+  function bkConf(b){return slotStartMs(b)>Date.now()?bkRow(b,'<button class="btn ghost sm" type="button" data-bkmove="'+esc(b.id)+'">'+ic(IC_CAL)+tr("Zmień termin")+'</button><button class="btn ghost sm" type="button" data-bkscancel="'+esc(b.id)+'">'+tr("Odwołaj wizytę")+'</button>'):bkRow(b,"").replace('card pad bkc','card pad bkc dim')}
+  function bkPend(b){return bkRow(b,'<button class="btn sm" type="button" data-bkok="'+esc(b.id)+'">'+tr("Potwierdź")+'</button><button class="btn ghost sm" type="button" data-bkno="'+esc(b.id)+'">'+tr("Odrzuć")+'</button><span class="meta">'+tr("odpowiedz do {0}",[hhmm(b.expires_at)])+'</span>')}
+  function visWhen(v){return bkWhen(v)+"–"+fromMin(toMin(v.time)+(+v.dur||0))}
+  function visCard(v){
+    var past=v.date<dateOf(0);
+    return '<div class="card pad bkc'+(past?' dim':'')+'"><div class="bkh"><b>'+esc(v.name)+'</b><span class="bst tel">'+ic(IC_PHONE)+tr("telefon")+'</span></div><div>'+esc(visWhen(v))+(v.service?' · '+esc(svcName(v.service)):'')+'</div>'+
+      (past?'':'<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-vised="'+esc(v.id)+'">'+ic(IC_CAL)+tr("Zmień")+'</button><button class="btn ghost sm" type="button" data-visdel="'+esc(v.id)+'">'+tr("Usuń")+'</button></div>')+'</div>';
+  }
+  function kalHtml(){
+    var h='<div class="rezh"><h2 style="margin:0">'+tr("Kalendarz")+'</h2><button class="btn sm" type="button" id="visAdd">+ '+tr("Dodaj wizytę")+'</button></div>';
+    if(salBk===null)return h+loadingHtml();
+    var p=salPending(),l=p.concat(salBk.filter(function(b){return b.status==="confirmed"}),salVis);
+    return h+rcalHtml(l,function(b){return b.name!=null&&b.status==null?visCard(b):p.indexOf(b)>=0?bkPend(b):bkConf(b)});
+  }
+  function rcalGo(d){var a=new Date(),w=new Date(a.getFullYear(),a.getMonth(),a.getDate()-((a.getDay()+6)%7)),p=String(d).split("-");rcal.d=d;rcal.m=Math.max(-1,Math.min(5,Math.floor(Math.round((new Date(+p[0],+p[1]-1,+p[2])-w)/864e5)/35)))}
+  /* okno „Dodaj wizytę” / „Zmień wizytę” dla klienta, który umówił się przez telefon */
+  var vf={open:false};
+  function visOpen(v){
+    var d=v?v.date:rcal.d>=dateOf(0)?rcal.d:dateOf(0);if(!needWrite())return;
+    vf={open:true,id:v?v.id:null,n:v?v.name:"",d:d,g:v?v.time:"",s:v?v.service||"":"",dur:v?+v.dur:30,err:"",force:false,busy:false};visPaint();
+    if(!v){var x=$("vfN");if(x)try{x.focus({preventScroll:true})}catch(e){}}
+  }
+  function visClose(){vf.open=false;var el=$("visSheet");if(el)el.remove();if(!bk.open&&!chat.open)document.body.classList.remove("bk-open")}
+  function visPaint(){
+    var el=$("visSheet"),sv=((salons[curId]||{}).services||[]),D=[10,15,20,30,40,45,60,75,90,105,120,150,180,210,240,300,360,420,480];
+    if(!el){el=document.createElement("div");el.id="visSheet";el.className="bksheet";document.body.appendChild(el)}document.body.classList.add("bk-open");
+    if(D.indexOf(vf.dur)<0){D.push(vf.dur);D.sort(function(a,b){return a-b})}
+    var names=sv.map(function(x){return x.name});if(vf.s&&names.indexOf(vf.s)<0)names.unshift(vf.s);
+    el.innerHTML='<div class="bkback" data-visclose="1"></div><div class="bkbox card pad" role="dialog" aria-modal="true" aria-labelledby="vfT"><div class="bktop"><h2 id="vfT">'+(vf.id?tr("Zmień wizytę"):tr("Dodaj wizytę"))+'</h2><button class="bkx" type="button" data-visclose="1" aria-label="'+tr("Zamknij")+'">✕</button></div><form id="visForm" novalidate>'+
+      '<div class="field"><label class="f" for="vfN">'+tr("Imię klienta")+'</label><input id="vfN" maxlength="40" autocomplete="off" value="'+esc(vf.n)+'"><p class="hint">'+tr("Samo imię, bez numeru telefonu. Widzisz je tylko Ty.")+'</p></div>'+
+      '<div class="mvg"><div class="field"><label class="f" for="vfD">'+tr("Dzień")+'</label><input type="date" id="vfD" min="'+dateOf(0)+'" max="'+dateOf(180)+'" value="'+esc(vf.d)+'"></div><div class="field"><label class="f" for="vfG">'+tr("Godzina")+'</label><input type="time" id="vfG" value="'+esc(vf.g)+'"></div></div>'+
+      '<div class="mvg"><div class="field"><label class="f" for="vfS">'+tr("Usługa")+'</label><select id="vfS"><option value="">'+tr("bez usługi")+'</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===vf.s?' selected':'')+'>'+esc(svcName(n))+'</option>'}).join("")+'</select></div><div class="field"><label class="f" for="vfM">'+tr("Czas")+'</label><select id="vfM">'+D.map(function(m){return '<option value="'+m+'"'+(m===vf.dur?' selected':'')+'>'+m+' min</option>'}).join("")+'</select></div></div>'+
+      '<p class="err" id="vfErr" role="alert"'+(vf.err?'':' hidden')+'>'+esc(vf.err)+'</p><div class="btn-row"><button class="btn" type="submit" id="vfOk"'+(vf.busy?' disabled':'')+'>'+(vf.force?tr("Zapisz mimo to"):tr("Zapisz wizytę"))+'</button><button class="btn ghost" type="button" data-visclose="1">'+tr("Anuluj")+'</button></div></form></div>';
+  }
+  function visRead(){var o=vf.d+vf.g+vf.dur;vf.n=$("vfN").value;vf.d=$("vfD").value;vf.g=($("vfG").value||"").slice(0,5);vf.s=$("vfS").value;vf.dur=+$("vfM").value;if(o!==vf.d+vf.g+vf.dur)vf.force=false}
+  function visErrMsg(r){return {busy:tr("O tej porze masz inną wizytę albo zajęty termin. Wybierz inną godzinę albo zapisz mimo to."),past:tr("Ten dzień już minął. Wybierz późniejszy."),invalid:tr("Podaj dzień i godzinę."),name:tr("Podaj imię klienta, bez numeru telefonu."),limit:tr("Masz zapisanych bardzo dużo wizyt. Usuń niepotrzebne."),gone:tr("Tej wizyty już nie ma.")}[r]||tr("Nie udało się zapisać. Spróbuj ponownie.")}
+  /* wspólne dla okna i Minutka; o: {n,d,g,dur,s} → {ok} albo {err,busy} */
+  async function visDo(id,o,force){
+    var r;try{r=await window.FLM_BOOK.visitSave(id,o.d,o.g,o.dur,o.n,o.s||null,force)}catch(e){r="error"}
+    if(r!=="ok")return {err:visErrMsg(r),busy:r==="busy"};
+    rcalGo(o.d);salBkT=0;salBkBusy=false;await loadSalBk(true);render();return {ok:true};
+  }
+  async function visDel(id){
+    var r;try{r=await window.FLM_BOOK.visitDel(id)}catch(e){r="error"}
+    if(r!=="ok"&&r!=="gone")return {err:tr("Nie udało się usunąć. Spróbuj ponownie.")};
+    salVis=salVis.filter(function(v){return v.id!==id});render();salBkT=0;salBkBusy=false;await loadSalBk(true);return {ok:true};
+  }
+  async function visSend(){
+    if(vf.busy)return;visRead();if(!vf.n.trim()||!vf.d||!vf.g){vf.err=visErrMsg(vf.n.trim()?"invalid":"name");visPaint();return}
+    vf.busy=true;$("vfOk").disabled=true;var r=await visDo(vf.id,vf,vf.force);vf.busy=false;
+    if(r.ok){visClose();toast(tr("Wizyta zapisana."));return}
+    vf.err=r.err;vf.force=!!r.busy;if(vf.open)visPaint();
+  }
+  async function visAskDel(id){
+    var v=salVis.filter(function(x){return x.id===id})[0];if(!v)return;
+    if(!window.confirm(tr("Usunąć wizytę: {0}, {1}? Jeśli ta godzina była wolnym terminem, wróci na listę.",[v.name,bkWhen(v)])))return;
+    var r=await visDel(id);toast(r.ok?tr("Wizyta usunięta."):r.err);
   }
   function rezHtml(s){
     var on=!!s.booking;
@@ -2190,14 +2290,10 @@
     if(salBk===null)return h+loadingHtml();
     var now=Date.now(),pend=salPending(),up=salBk.filter(function(b){return b.status==="confirmed"&&slotStartMs(b)>now}),rest=salBk.filter(function(b){return pend.indexOf(b)<0&&up.indexOf(b)<0});
     if(!salBk.length)return h+'<p class="empty">'+tr("Nie ma jeszcze żadnych rezerwacji.")+'</p>';
-    function row(b,btns){btns=chatBtn(b)+(btns||"");return '<div class="card pad bkc"><div class="bkh"><b>'+esc(b.nick)+(b.blocked?' <span class="bst no">'+tr("zablokowany")+'</span>':'')+'</b>'+bkPill(b)+'</div><div>'+esc(bkWhen(b))+(b.service?' · '+esc(svcName(b.service)):'')+(b.dur?' <span class="meta">'+b.dur+' min</span>':'')+'</div>'+(btns?'<div class="btn-row" style="margin-top:8px">'+btns+'</div>':'')+'</div>'}
-    if(pend.length)h+='<h3 style="margin:18px 2px 8px">'+tr("Czekają na Twoją odpowiedź")+'</h3><div class="list">'+pend.map(function(b){return row(b,'<button class="btn sm" type="button" data-bkok="'+esc(b.id)+'">'+tr("Potwierdź")+'</button><button class="btn ghost sm" type="button" data-bkno="'+esc(b.id)+'">'+tr("Odrzuć")+'</button><span class="meta">'+tr("odpowiedz do {0}",[hhmm(b.expires_at)])+'</span>')}).join("")+'</div>';
-    function wiz(b){return slotStartMs(b)>now?row(b,'<button class="btn ghost sm" type="button" data-bkmove="'+esc(b.id)+'">'+ic(IC_CAL)+tr("Zmień termin")+'</button><button class="btn ghost sm" type="button" data-bkscancel="'+esc(b.id)+'">'+tr("Odwołaj wizytę")+'</button>'):row(b,"").replace('card pad bkc','card pad bkc dim')}
+    if(pend.length)h+='<h3 style="margin:18px 2px 8px">'+tr("Czekają na Twoją odpowiedź")+'</h3><div class="list">'+pend.map(bkPend).join("")+'</div>';
     up.sort(function(a,b){return slotStartMs(a)-slotStartMs(b)});
-    var kal=rcalOn(),conf=salBk.filter(function(b){return b.status==="confirmed"});
-    h+='<div class="rezh"><h3>'+tr("Potwierdzone wizyty")+'</h3><div class="seg" role="group" aria-label="'+tr("Widok")+'"><button type="button" id="rvL" data-rview="0" aria-pressed="'+!kal+'">'+tr("Lista")+'</button><button type="button" id="rvK" data-rview="1" aria-pressed="'+kal+'">'+tr("Kalendarz")+'</button></div></div>'+
-      (kal?rcalHtml(conf,wiz):up.length?'<div class="list">'+up.map(wiz).join("")+'</div>':'<p class="empty">'+tr("Brak potwierdzonych wizyt.")+'</p>');
-    if(rest.length)h+=histHtml(rest,function(b){return row(b,"").replace('card pad bkc','card pad bkc dim')});
+    h+='<h3 style="margin:18px 2px 8px">'+tr("Potwierdzone wizyty")+'</h3>'+(up.length?'<div class="list">'+up.map(bkConf).join("")+'</div>':'<p class="empty">'+tr("Brak potwierdzonych wizyt.")+'</p>');
+    if(rest.length)h+=histHtml(rest,function(b){return bkRow(b,"").replace('card pad bkc','card pad bkc dim')});
     return h;
   }
   async function bkToggle(){
@@ -2286,6 +2382,12 @@
   }
   function bkGuardSlot(id){var b=slotBooking(id);return !b||window.confirm(tr("Ten termin ma rezerwację klienta {0}. Klient dostanie powiadomienie o odwołaniu. Kontynuować?",[b.nick]))}
   setInterval(bkTick,20000);
+  document.addEventListener("submit",function(e){if(e.target&&e.target.id==="visForm"){e.preventDefault();visSend()}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&vf.open)visClose()});
+  document.addEventListener("change",function(e){
+    if(!vf.open||!e.target||e.target.id!=="vfS")return;visRead();
+    var v=((salons[curId]||{}).services||[]).filter(function(x){return x.name===vf.s})[0];if(v&&+v.dur)vf.dur=+v.dur;vf.force=false;vf.err="";visPaint();var f=$("vfS");if(f)try{f.focus()}catch(x){}
+  });
   document.addEventListener("change",function(e){
     var t=e.target;if(!bk.open||!t)return;
     if(t.id==="bkSvc"){bk.svc=t.value;bk.time="";paintBk();var f=$("bkSvc");if(f)try{f.focus()}catch(x){}}
@@ -2961,7 +3063,7 @@
     if(isStandalone()||!isMobile()||appInstalled)return "";
     return '<div class="topinst" style="margin:0 0 12px"><button class="btn ghost sm" type="button" id="addHomeTop">'+ic('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>')+tr("Dodaj do ekranu głównego")+'</button>'+(topInst?installCardHtml():'')+'</div>';
   }
-  function salonLogout(){actFor=null;ql={id:null,info:undefined,tok:"",busy:false,err:false};admQl={id:null,tok:""};me={st:"none",nick:""};salBk=null;salBkT=0;micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";return window.FLM_AUTH?remUnlink(oldId).then(function(){return window.FLM_AUTH.signOut()}):Promise.resolve()}
+  function salonLogout(){actFor=null;ql={id:null,info:undefined,tok:"",busy:false,err:false};admQl={id:null,tok:""};me={st:"none",nick:""};salBk=null;salVis=[];salBkT=0;micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";return window.FLM_AUTH?remUnlink(oldId).then(function(){return window.FLM_AUTH.signOut()}):Promise.resolve()}
   /* w jednej przeglądarce działa jedno konto: salon wylogowujemy dopiero po dotknięciu przycisku */
   async function salonOutThenClient(b){
     if(b)b.disabled=true;var sl=bk.slot;try{await salonLogout()}catch(e){}
@@ -3365,7 +3467,7 @@
     if(isAdmin&&sview.indexOf("adm-")!==0)sview="adm-pend";
     if(pendingCt)setTimeout(ctPendingGo,0);
     if(isAdmin){renderAdmin(v);loadReports();admLoadList()}
-    else if(sview==="add")renderAdd(v,s);else if(sview==="mine"){renderMine(v);loadStats()}else if(sview==="help"){v.innerHTML=helpHtml(HELP_S,tr("Jak korzystać z aplikacji – dla salonów"),ctCardHtml())}else if(sview==="rez"){v.innerHTML=rezHtml(s)}else if(sview==="szuk"){loadSalReq();v.innerHTML=szukHtml()}else if(sview==="kontakt"){v.innerHTML=ctSalonHtml();var cl=$("ctList");if(cl)cl.scrollTop=cl.scrollHeight}else{renderProfil(v,s);paintQrPrev(s)}
+    else if(sview==="add")renderAdd(v,s);else if(sview==="mine"){renderMine(v);loadStats()}else if(sview==="help"){v.innerHTML=helpHtml(HELP_S,tr("Jak korzystać z aplikacji – dla salonów"),ctCardHtml())}else if(sview==="rez"){v.innerHTML=rezHtml(s)}else if(sview==="kal"){v.innerHTML=kalHtml()}else if(sview==="szuk"){loadSalReq();v.innerHTML=szukHtml()}else if(sview==="kontakt"){v.innerHTML=ctSalonHtml();var cl=$("ctList");if(cl)cl.scrollTop=cl.scrollHeight}else{renderProfil(v,s);paintQrPrev(s)}
   }
   function renderQuick(){
     var app=$("app");
@@ -3424,7 +3526,7 @@
       return [["adm-pend",tr("Do zatwierdzenia")+bd(L.pend.length)],["adm-msg",tr("Wiadomości")+bd(admUnread())],["adm-req",tr("Od klientów")+bd(adminReq.length)],["adm-rep",tr("Nadużycia")+bd(L.rep.length)],["adm-ok",tr("Zatwierdzone")],["adm-act",tr("Aktywność")+bd(actAlerts())],["adm-ann",tr("Komunikaty")],["adm-draft",tr("Szkice salonów")+bd((dr.list||[]).length)],["adm-stat",tr("Statystyki")]];
     }
     var np=salPending().length+unreadSum(salBk),nq=salReqNew();
-    return [["add",tr("Dodaj termin")],["mine",tr("Moje terminy")],["szuk",tr("Klienci szukają")+(nq?'<span class="badge">'+nq+'</span>':'')],["rez",tr("Rezerwacje")+(np?'<span class="badge">'+np+'</span>':'')],["profil",tr("Profil")],["help",tr("Pomoc")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')]];
+    return [["kal",tr("Kalendarz")],["add",tr("Dodaj termin")],["mine",tr("Moje terminy")],["szuk",tr("Klienci szukają")+(nq?'<span class="badge">'+nq+'</span>':'')],["rez",tr("Rezerwacje")+(np?'<span class="badge">'+np+'</span>':'')],["profil",tr("Profil")],["help",tr("Pomoc")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')]];
   }
   function approvalHtml(s){
     if(isAdmin||s.approved!==false)return "";
@@ -3436,7 +3538,7 @@
     var h=(location.hash||"").replace("#","");
     if(h.indexOf("adm-")===0){mode="salon";if(isAdmin){sview=h;adminRepT=0}else pendingAdm=h;render()}
     else if(h==="kontakt"){pendingCt=true;pendingS="kontakt";ctPendingGo()}
-    else if(h==="mine"||h==="add"||h==="rez"||h==="szuk"){mode="salon";if(curId&&!isAdmin){sview=h;remState="unknown";if(h==="rez")loadSalBk(true);if(h==="szuk")loadSalReq(true)}else pendingS=h;render()}
+    else if(h==="mine"||h==="add"||h==="kal"||h==="rez"||h==="szuk"){mode="salon";if(curId&&!isAdmin){sview=h;remState="unknown";if(h==="rez"||h==="kal")loadSalBk(true);if(h==="szuk")loadSalReq(true)}else pendingS=h;render()}
   });
   function b64ToBytes(b){var p="=".repeat((4-b.length%4)%4),r=(b+p).replace(/-/g,"+").replace(/_/g,"/"),raw=atob(r),o=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)o[i]=raw.charCodeAt(i);return o}
   /* klucz publiczny powiadomień; subskrypcja z innym (starym) kluczem jest odnawiana */
@@ -4133,14 +4235,14 @@
           render();return;
         }
         await ensureSalon(r.user,n,readCats("rc_"));
-        curId=r.user.id;sview="profil";loginMode="login";me={st:"salon",nick:""};salBk=null;
+        curId=r.user.id;sview="profil";loginMode="login";me={st:"salon",nick:""};salBk=null;salVis=[];
         toast(tr("Konto założone. Uzupełnij profil z telefonem."));
       }else{
         var ltk=await capToken();bz.step(tr("Loguję…"));
         var u=await window.FLM_AUTH.signIn(em,p,ltk);
         bz.step(tr("Wczytuję salon…"));
         await ensureSalon(u);
-        curId=u.id;sview=pendingS||"add";pendingS="";me={st:"salon",nick:""};salBk=null;
+        curId=u.id;sview=pendingS||"add";pendingS="";me={st:"salon",nick:""};salBk=null;salVis=[];
         pruneOld(u.id);
       }
       addState={day:0,calM:0,time:"",to:"",kind:"range",svc:"",promo:""};render();maybeGeo();checkAdmin();openInstallCard();
@@ -4185,7 +4287,7 @@
   /* podpowiadany czas: w godzinach otwarcia, dziś najwcześniej za godzinę, z pominięciem już dodanych terminów */
   function defTimes(s,day){
     var ds=dateOf(day),h=hoursOn(s,ds)||{a:540,b:1080},now=nowMin(),a=Math.ceil((day===0?Math.max(h.a,now+60):h.a)/15)*15,b=Math.floor(h.b/15)*15;
-    var own=ownSlots().filter(function(x){return x.date===ds}).sort(sortSlots);
+    var own=ownBusy().filter(function(x){return x.date===ds}).sort(sortSlots);
     own.forEach(function(x){var p=toMin(x.time),k=p+(+x.dur||0);if(a<k&&p<a+30)a=Math.ceil(k/15)*15});
     if(b-a<30){a=day===0?Math.max(360,Math.ceil((now+15)/15)*15):h.a;b=a+120}
     own.forEach(function(x){var p=toMin(x.time);if(p>=a+30&&p<b)b=Math.floor(p/15)*15});
@@ -4217,7 +4319,7 @@
     var a=Math.ceil(h.a/15)*15,b=Math.floor(h.b/15)*15,out=[];
     if(offsetOf(ds)===0)a=Math.max(a,Math.ceil((nowMin()+15)/15)*15);
     function dajKaw(x,y){while(y-x>480){var k=y-x-480<60?y-x-60:480;out.push([x,x+k]);x+=k}if(y-x>=30)out.push([x,y])}
-    ownSlots().filter(function(x){return x.date===ds}).sort(sortSlots).forEach(function(x){var p=toMin(x.time),k=p+(+x.dur||0);if(k<=a||p>=b)return;dajKaw(a,p);a=Math.max(a,k)});
+    ownBusy().filter(function(x){return x.date===ds}).sort(sortSlots).forEach(function(x){var p=toMin(x.time),k=p+(+x.dur||0);if(k<=a||p>=b)return;dajKaw(a,p);a=Math.max(a,k)});
     dajKaw(a,b);return out;
   }
   function daysLab(d){return new Date(d+"T12:00").toLocaleDateString(lc(),{weekday:"short",day:"numeric",month:"short"})}
@@ -4366,7 +4468,7 @@
       b=a+sv.dur;
     }
     var date=dateOf(addState.day);
-    var ov=ownSlots().filter(function(x){return x.date===date&&a<toMin(x.time)+x.dur&&toMin(x.time)<b})[0];
+    var ov=ownBusy().filter(function(x){return x.date===date&&a<toMin(x.time)+x.dur&&toMin(x.time)<b})[0];
     if(ov)return bad(tr("Ten czas nachodzi na termin {0}–{1} ({2}). Wybierz inną godzinę.",[ov.time,endOf(ov),slotLabel(ov)]));
     try{
       var rec;
@@ -4399,7 +4501,7 @@
         var st=stateOf(x);
         if(editState&&editState.id===x.id&&st!=="past")return editHtml(x);
         return '<div class="srow'+(st==="past"?' dim':'')+'"><div class="t">'+esc(x.time)+'</div><div class="sv">'+(isRange(x)?'<div>'+tr("Wolne godziny")+' <span class="meta">· '+esc(x.time)+'–'+endOf(x)+'</span></div><div class="meta">'+(noPrice(salons[sid()])?tr("bez usługi"):tr("bez usługi i ceny"))+'</div>':'<div>'+esc(svcName(x.service))+' <span class="meta">· '+x.dur+' min</span></div>'+(noPrice(salons[curId])?'':'<div class="meta price">'+priceHtml(x)+(modeOf(x)==="ask"&&x.promoPct?'<span class="off">−'+x.promoPct+'%</span>':'')+'</div>'))+'</div>'+
-          '<div class="act btn-row">'+pill(st)+(slotBooking(x.id)?'<span class="pill bkp">'+esc(tr("rezerwacja: {0}",[slotBooking(x.id).nick]))+'</span>':'')+(st==="free"?'<button class="btn sm" data-stake="'+esc(x.id)+'" type="button">'+tr("Zajęty")+'</button>'+(qmode()?'':'<button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button>')+'<button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':st==="taken"?'<button class="btn ghost sm" data-sfree="'+esc(x.id)+'" type="button">'+tr("Znów wolny")+'</button>'+(qmode()?'':'<button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button>')+'<button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':'')+'</div></div>';
+          '<div class="act btn-row">'+pill(st)+(slotBooking(x.id)?'<span class="pill bkp">'+esc(tr("rezerwacja: {0}",[slotBooking(x.id).nick]))+'</span>':'')+(st==="taken"&&visOf(x.id)?'<span class="pill bkp">'+esc(tr("wizyta: {0}",[visOf(x.id).name]))+'</span><button class="btn ghost sm" type="button" data-visgo="'+esc(visOf(x.id).date)+'">'+tr("Kalendarz")+'</button>':st==="free"?'<button class="btn sm" data-stake="'+esc(x.id)+'" type="button">'+tr("Zajęty")+'</button>'+(qmode()?'':'<button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button>')+'<button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':st==="taken"?'<button class="btn ghost sm" data-sfree="'+esc(x.id)+'" type="button">'+tr("Znów wolny")+'</button>'+(qmode()?'':'<button class="btn ghost sm" data-sedit="'+esc(x.id)+'" type="button">'+tr("Edytuj")+'</button>')+'<button class="btn ghost sm" data-sdel="'+esc(x.id)+'" type="button">'+tr("Usuń")+'</button>':'')+'</div></div>';
       }).join("")+'</div>';
     });
     v.innerHTML=html;
@@ -4442,7 +4544,7 @@
       if(e.day===0&&b2<=nowMin())return bad(tr("Ten zakres już minął. Wybierz późniejsze godziny albo inny dzień."));
       var date2=dateOf(e.day);
       if(closedOn(s,date2))return bad(tr("Salon jest tego dnia zamknięty. Wybierz inny dzień."));
-      var ov2=ownSlots().filter(function(y){return y.id!==x.id&&y.date===date2&&a2<toMin(y.time)+y.dur&&toMin(y.time)<b2})[0];
+      var ov2=ownBusy().filter(function(y){return y.id!==x.id&&y.date===date2&&a2<toMin(y.time)+y.dur&&toMin(y.time)<b2})[0];
       if(ov2)return bad(tr("Te godziny nachodzą na termin {0}–{1} ({2}). Wybierz inne godziny.",[ov2.time,endOf(ov2),slotLabel(ov2)]));
       var upd2={date:date2,time:e.time,dur:b2-a2};
       try{
@@ -4460,7 +4562,7 @@
     var pc;if(noPrice(s))pc={promo:null,pct:null};else{pc=promoCheck(sv,e.promo);if(pc.err)return bad(pc.err)}
     var date=dateOf(e.day),a=toMin(t),b=a+sv.dur;
     if(closedOn(s,date))return bad(tr("Salon jest tego dnia zamknięty. Wybierz inny dzień."));
-    var ov=ownSlots().filter(function(y){return y.id!==x.id&&y.date===date&&a<toMin(y.time)+y.dur&&toMin(y.time)<b})[0];
+    var ov=ownBusy().filter(function(y){return y.id!==x.id&&y.date===date&&a<toMin(y.time)+y.dur&&toMin(y.time)<b})[0];
     if(ov)return bad(tr("Ten czas nachodzi na termin {0}–{1} ({2}). Wybierz inną godzinę.",[ov.time,fromMin(toMin(ov.time)+ov.dur),slotLabel(ov)]));
     var upd={date:date,time:t,dur:sv.dur,service:sv.name,price:sv.price==null?null:sv.price,promo:pc.promo};
     var md=modeOf(sv);
@@ -4884,10 +4986,11 @@
     moje:function(){return ownSlots().filter(function(x){var o=slotOff(x);return o>=0&&o<NDAYS&&!isPast(x)}).sort(sortSlots)},
     rez:async function(force){if(force){salBkBusy=false;await loadSalBk(true)}return (salBk||[]).slice()},prosby:async function(){if(!window.FLM_KOT.pr){salReqBusy=false;window.FLM_KOT.pr=loadSalReq(true).finally(function(){window.FLM_KOT.pr=null})}await window.FLM_KOT.pr;return rqOff?null:(salReq||[]).slice()},prosbaKiedy:rqWhenTxt,
     idz:kotGo,dodaj:kotAdd,zmien:kotEdit,
-    zajety:async function(id,tk){try{await db.doc("slots/"+id).update({taken:tk,booked:null});slots[id]=Object.assign({},slots[id],{taken:tk,booked:null});await kotGo("mine");if(!tk){salBkT=0;loadSalBk(true)}return {ok:true}}catch(e){return {err:errMsg(e)}}},
+    zajety:async function(id,tk){if(!tk&&visOf(id))return {err:tr("Tę godzinę zajmuje wizyta z telefonu. Najpierw ją przesuń albo usuń.")};try{await db.doc("slots/"+id).update({taken:tk,booked:null});slots[id]=Object.assign({},slots[id],{taken:tk,booked:null});await kotGo("mine");if(!tk){salBkT=0;loadSalBk(true)}return {ok:true}}catch(e){return {err:errMsg(e)}}},
     usun:async function(id){try{await db.doc("slots/"+id).delete();delete slots[id];if(sview==="add"||sview==="mine")render();return {ok:true}}catch(e){return {err:errMsg(e)}}},
     znajdz:function(date,time){return ownSlots().filter(function(x){return x.date===date&&x.time===time})[0]},
     decyzja:async function(id,ok){try{var r=await window.FLM_BOOK.decide(id,ok);salBkT=0;await loadSalBk(true);return r==="confirmed"||r==="rejected"?{ok:true}:{err:tr("Ta prośba jest już nieaktualna.")}}catch(e){return {err:tr("Nie udało się zapisać odpowiedzi. Spróbuj ponownie.")}}},
+    wizyty:async function(force){if(force)await loadVis();return salVis.slice()},wizytaTerminu:visOf,wizZapisz:visDo,wizUsun:visDel,
     przesunWizyte:async function(id,d,g,f){return mvDo(id,d,g,f)},
     odwolaj:async function(id){try{await window.FLM_BOOK.salonCancel(id);salBkT=0;await loadSalBk(true);return {ok:true}}catch(e){return {err:tr("Nie udało się odwołać. Spróbuj ponownie.")}}},
     wiadomosci:function(id){return window.FLM_BOOK.messages(id,0)},
@@ -4965,6 +5068,7 @@
     if(t.closest("[data-bkclose]")){bkClose();return}
     if(t.closest("#bkSwitch")){bk.mode=bk.mode==="register"?"login":"register";bk.err="";paintBk();return}
     if(t.closest("#bkSend")){bkSend();return}
+    if(t.closest("#wizBtn")){cview="moje";render();loadMyBk(true);window.scrollTo(0,($("app").offsetTop||0)-10);return}
     if(t.closest("#bkGoMine")){bkClose();mode="client";cview="moje";myBkT=0;render();window.scrollTo(0,($("app").offsetTop||0)-10);return}
     if(t.closest("[data-rqopen]")){rqOpen();return}
     if(t.closest("[data-rqx]")){rqClose();return}
@@ -4991,14 +5095,18 @@
     if((b=t.closest("[data-bkok]"))){bkDecide(b.dataset.bkok,true);return}
     if((b=t.closest("[data-bkno]"))){bkDecide(b.dataset.bkno,false);return}
     if(t.closest("#walkSw")){walkSet();return}
-    if((b=t.closest("[data-rview]"))){rcalSet(b.dataset.rview==="1");keepFocus(render);return}
     if((b=t.closest("[data-rcal]"))){if(!b.disabled){rcal.d=b.dataset.rcal;keepFocus(render)}return}
-    if((b=t.closest("[data-rcalnav]"))){rcal.m=Math.max(0,Math.min(2,rcal.m+parseInt(b.dataset.rcalnav,10)));keepFocus(render);return}
+    if((b=t.closest("[data-rcalnav]"))){rcal.m=Math.max(-1,Math.min(5,rcal.m+parseInt(b.dataset.rcalnav,10)));keepFocus(render);return}
     if(t.closest("#histBtn")){histOn=!histOn;keepFocus(render);return}
     if((b=t.closest("[data-mvask]"))){mvOpen(b.dataset.mvask,{cl:true});return}
     if((b=t.closest("[data-mvacc]"))){mvAccept(b);return}
     if((b=t.closest("[data-bkmove]"))){mvOpen(b.dataset.bkmove);return}
     if(t.closest("[data-mvclose]")){mvClose();return}
+    if(t.closest("[data-visclose]")){visClose();return}
+    if(t.closest("#visAdd")){visOpen(null);return}
+    if((b=t.closest("[data-vised]"))){var ve=salVis.filter(function(x){return x.id===b.dataset.vised})[0];if(ve)visOpen(ve);return}
+    if((b=t.closest("[data-visdel]"))){visAskDel(b.dataset.visdel);return}
+    if((b=t.closest("[data-visgo]"))){rcalGo(b.dataset.visgo);sview="kal";render();return}
     if(t.closest("#brandHome")){e.preventDefault();goHome();return}
     if(t.closest("#bkSalonOut")){salonOutThenClient(t.closest("#bkSalonOut"));return}
     if((b=t.closest("[data-bkscancel]"))){bkSalonCancel(b.dataset.bkscancel);return}
@@ -5756,8 +5864,8 @@ document.addEventListener("click",function(e){
     var m=mode(),a=accent(),dark=root.getAttribute("data-theme")==="dark";
     var modes=[["light","Jasny"],["dark","Ciemny"],["auto","Systemowy"]];
     panel.innerHTML='<h4 id="lkM">'+T("Tryb")+'</h4><div class="seg" role="group" aria-labelledby="lkM">'+modes.map(function(x){return '<button type="button" data-lkm="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+T(x[1])+'</button>'}).join("")+'</div>'+
-      (LNG()==="pl"?'<h4 id="lkA">'+T("Asystent Minutek")+'</h4><div class="seg" role="group" aria-labelledby="lkA">'+[["","Pokaż"],["1","Ukryj"]].map(function(x){return '<button type="button" data-lkk="'+x[0]+'" aria-pressed="'+((get("flm_kot_ukryj","")==="1"?"1":"")===x[0])+'">'+T(x[1])+'</button>'}).join("")+'</div>':'')+
-      '<h4 id="lkC">'+T("Kolor")+'</h4><div class="swg" role="radiogroup" aria-labelledby="lkC">'+ACC.map(function(x){var on=x.k===a;return '<button type="button" class="sw" role="radio" data-lka="'+x.k+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"><i style="background:'+x.c[dark?1:0]+'"></i>'+T(x.n)+'</button>'}).join("")+'</div>'+
+      (LNG()==="pl"?'<div class="lkkot"><span class="lkg" aria-hidden="true"></span><div class="seg" role="group" aria-label="'+T("Asystent Minutek")+'">'+[["","Pokaż"],["1","Ukryj"]].map(function(x){return '<button type="button" data-lkk="'+x[0]+'" aria-pressed="'+((get("flm_kot_ukryj","")==="1"?"1":"")===x[0])+'">'+T(x[1])+'</button>'}).join("")+'</div></div>':'')+
+      '<h4 id="lkC">'+T("Kolor")+'</h4><div class="swg" role="radiogroup" aria-labelledby="lkC">'+ACC.map(function(x){var on=x.k===a;return '<button type="button" class="sw" role="radio" data-lka="'+x.k+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" aria-label="'+T(x.n)+'" title="'+T(x.n)+'"><i style="background:'+x.c[dark?1:0]+'"></i></button>'}).join("")+'</div>'+
       (window.FLM_STYLE?'<h4 id="lkS">'+T("Styl")+'</h4><div class="stg" role="radiogroup" aria-labelledby="lkS">'+window.FLM_STYLE.list.map(function(x){var on=x.k===window.FLM_STYLE.get();return '<button type="button" class="st" role="radio" data-lks="'+x.k+'" aria-checked="'+on+'"><span class="stt" data-style="'+x.k+'">'+window.FLM_STYLE.thumb(x.k)+'</span>'+T(x.n)+'</button>'}).join("")+'</div>'+
         '<h4 id="lkP">'+T("Zdjęcie w nagłówku")+'</h4><div class="phg" role="radiogroup" aria-labelledby="lkP">'+window.FLM_STYLE.photoList().map(function(x){var on=x.k===window.FLM_STYLE.photo(),im=x.img||(x.k==="auto"?window.FLM_STYLE.autoPhoto():x.k),I=window.FLM_CATIC||{};return '<button type="button" class="php'+(x.k==="auto"?' auto':'')+'" role="radio" data-lkp="'+x.k+'" aria-checked="'+on+'">'+(x.ill?'<span class="phill"><svg viewBox="0 0 72 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+["fryzjer","masaz","stomatolog"].map(function(k,i){return '<g transform="translate('+(i*24)+' 0)">'+(I[k]||"")+'</g>'}).join("")+'</svg></span>':'<img src="foto-'+im+'-m.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">')+'<span>'+T(x.n)+'</span></button>'}).join("")+'</div>':'')+
       '<p class="hint" style="margin:12px 0 0">'+T("Wybór zapisuje się w tej przeglądarce.")+'</p>';

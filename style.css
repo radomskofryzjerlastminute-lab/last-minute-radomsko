@@ -1163,3 +1163,13 @@ nav.tabs.admtabs button[aria-selected="true"]{color:var(--accent-fg)}
 .zgody{border:0;margin:14px 0 0;padding:0;min-width:0}.zgody legend{padding:0;margin:0 0 6px;font-weight:700}
 .zgr{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line-strong);border-radius:14px;margin:0 0 8px;cursor:pointer}.zgr input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--accent)}.zgr small{display:block;color:var(--muted);line-height:1.4;margin-top:2px}
 .zgb{margin-top:14px}.zgb .btn{flex:1 1 100%;min-height:48px}
+/* v184: „Wygląd” */
+.lkkot{display:flex;align-items:center;gap:10px;margin:0 0 14px}.lkkot .seg{flex:1 1 0;min-width:0}
+.lkg{flex:none;width:44px;height:42px;background:url(minutek-stoi.webp) -6px -3px/59px auto no-repeat}
+.lookp .swg{grid-template-columns:repeat(5,minmax(0,1fr))}.lookp .sw{min-height:46px;padding:4px;justify-content:center}
+.wiztop{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:12px 16px;border:2px solid var(--accent);border-radius:16px;background:var(--surface);color:var(--fg);font:400 14px var(--sans);text-align:left;cursor:pointer}
+.wiztop svg{flex:none;width:26px;height:26px;color:var(--accent)}.wizt{flex:1 1 0;min-width:0;line-height:1.35;overflow-wrap:anywhere}.wizt>*{display:block}.wizt small{font-size:13px;color:var(--muted)}.wizt b{font-size:18px}
+.wiztop i{flex:none;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+/* v185: zakładka „Kalendarz” */
+@media (max-width:699px){nav.tabs:not(.admtabs):not(.ctabs) button[data-snav="kal"]{grid-column:1/-1}}
+.bst.tel{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent-ink)}.bst.tel svg{width:13px;height:13px}
