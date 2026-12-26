@@ -1150,3 +1150,6 @@ nav.tabs.admtabs button[aria-selected="true"]{color:var(--accent-fg)}
 .seg.aitryb{display:flex;flex-wrap:nowrap}.seg.aitryb button{flex:1 1 0;min-height:44px;padding:8px 4px}
 /* v181: „od ręki” w zakładce Dodaj termin */
 .walkrow{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 16px;margin:0 0 14px}.walkrow .nttx{min-width:0}.walkrow small{display:block;color:var(--muted);margin-top:2px}
+/* v182: „Kilka dni” */
+.seg.addmode{display:flex;flex-wrap:nowrap;margin:0 0 14px}.seg.addmode button{flex:1 1 0;min-height:44px}
+.dayall{margin:4px 0 10px}.dayrow{flex-wrap:wrap}.dayrow .publ::first-letter{text-transform:uppercase}.dayundo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
