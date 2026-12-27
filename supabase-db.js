@@ -132,9 +132,11 @@
 
   window.claude = { use: function (name) { return Promise.resolve(name === "db" ? DB : null); } };
 
+  /* urządzenie wyłączone z liczenia w panelu administratora (to samo ciasteczko co w licznik.js) */
+  function nieLicz() { return /(^|; )lm_nie_licz=1/.test(document.cookie); }
   /* anonimowe statystyki: tylko sumy dzienne zliczane w bazie (funkcje track_view / track_call) */
   window.FLM_STATS = {
-    view: function () { try { sb.rpc("track_view").then(function () {}, function () {}); } catch (e) {} },
+    view: function () { if (nieLicz()) return; try { sb.rpc("track_view").then(function () {}, function () {}); } catch (e) {} },
     submitRequest: async function (o) {
       var r = await sb.rpc(HOME ? "submit_salon_request" : "submit_salon_request_city", Object.assign(HOME ? {} : { p_city: CITY }, { p_name: o.name, p_address: o.address, p_phone: o.phone, p_note: o.note }));
       if (r.error) throw r.error;
@@ -143,10 +145,10 @@
       var r = await sb.rpc("report_salon", { p_salon: id });
       if (r.error) throw r.error;
     },
-    call: function (id) { try { sb.rpc("track_call", { p_salon: id }).then(function () {}, function () {}); } catch (e) {} },
-    sms: function (id) { try { sb.rpc("track_sms", { p_salon: id }).then(function () {}, function () {}); } catch (e) {} },
+    call: function (id) { if (nieLicz()) return; try { sb.rpc("track_call", { p_salon: id }).then(function () {}, function () {}); } catch (e) {} },
+    sms: function (id) { if (nieLicz()) return; try { sb.rpc("track_sms", { p_salon: id }).then(function () {}, function () {}); } catch (e) {} },
     /* flm-v159: wyświetlenia kart salonów (supabase-wyswietlenia.sql); bez tej funkcji w bazie po cichu nic */
-    seen: function (ids) { try { if (ids && ids.length) sb.rpc("track_salon_views", { p_salons: ids }).then(function () {}, function () {}); } catch (e) {} },
+    seen: function (ids) { if (nieLicz()) return; try { if (ids && ids.length) sb.rpc("track_salon_views", { p_salons: ids }).then(function () {}, function () {}); } catch (e) {} },
     callsFor: async function (id) {
       var d = new Date(); d.setDate(d.getDate() - 29);
       var from = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
