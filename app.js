@@ -471,6 +471,9 @@
  "Pokaż więcej dni": "Show more days",
  "Logo i zdjęcia": "Logo and photos",
  "Kod QR i link": "QR code and link",
+ "Salon przyjmuje od ręki": "Salon takes walk-ins",
+ "Włączone. Klienci widzą, że salon przyjmuje od ręki.": "On. Customers can see that the salon takes walk-ins.",
+ "Włączone, ale salon nie ma godzin otwarcia w profilu, więc klienci go nie zobaczą.": "On, but the salon has no opening hours in its profile, so customers won't see it.",
  "Tak samo od poniedziałku do piątku": "Same Monday to Friday",
  "Godziny ustawione od poniedziałku do piątku.": "Hours set for Monday to Friday.",
  "Oznaczone jako zajęte": "Marked as taken",
@@ -4363,14 +4366,16 @@
   }
   /* przełącznik „od ręki” nad kalendarzem; to samo ustawienie co w Profilu (salons.walkin), zapis od razu */
   function walkRow(s){
-    if(acting()||qmode()||!curId||s.id&&s.id!==curId)return "";
-    return '<div class="card walkrow"><div class="nttx"><b>'+tr("Przyjmuję klientów od ręki")+'</b><small>'+tr("Klienci widzą salon w godzinach otwarcia, nawet bez wolnych terminów.")+'</small></div><button type="button" class="ntsw" role="switch" id="walkSw" aria-checked="'+(s.walkin?"true":"false")+'" aria-label="'+tr("Przyjmuję klientów od ręki")+'"><span></span></button></div>';
+    if(qmode()||!curId||s.id&&s.id!==sid())return "";
+    var wl=acting()?tr("Salon przyjmuje od ręki"):tr("Przyjmuję klientów od ręki");
+    return '<div class="card walkrow"><div class="nttx"><b>'+wl+'</b><small>'+tr("Klienci widzą salon w godzinach otwarcia, nawet bez wolnych terminów.")+'</small></div><button type="button" class="ntsw" role="switch" id="walkSw" aria-checked="'+(s.walkin?"true":"false")+'" aria-label="'+wl+'"><span></span></button></div>';
   }
   var walkBusy=false;
   async function walkSet(){
-    var s=salons[curId];if(!s||walkBusy||!needWrite())return;var on=!s.walkin;walkBusy=true;
-    try{await db.doc("salons/"+curId).update({walkin:on});salons[curId]=Object.assign({},salons[curId],{walkin:on});
-      toast(on?(Array.isArray(s.hours)&&s.hours.length===7?tr("Włączone. Przyjmujesz od ręki."):tr("Włączone. Ustaw jeszcze godziny otwarcia w Profilu.")):tr("Wyłączone."))}
+    /* administrator w trybie „za salon” zmienia ustawienie tego salonu, nie swojego */
+    var id=sid(),adm=acting(),s=salons[id];if(!s||walkBusy||!needWrite())return;var on=!s.walkin,hrs=Array.isArray(s.hours)&&s.hours.length===7;walkBusy=true;
+    try{await db.doc("salons/"+id).update({walkin:on});salons[id]=Object.assign({},salons[id],{walkin:on});
+      toast(!on?tr("Wyłączone."):adm?(hrs?tr("Włączone. Klienci widzą, że salon przyjmuje od ręki."):tr("Włączone, ale salon nie ma godzin otwarcia w profilu, więc klienci go nie zobaczą.")):hrs?tr("Włączone. Przyjmujesz od ręki."):tr("Włączone. Ustaw jeszcze godziny otwarcia w Profilu."))}
     catch(e){toast(errMsg(e))}
     walkBusy=false;render();var b=$("walkSw");if(b)try{b.focus({preventScroll:true})}catch(e){}
   }
