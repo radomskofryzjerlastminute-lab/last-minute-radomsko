@@ -220,7 +220,7 @@ function slotLi(x, withSalon) {
   const meta = [isRange(x) ? "" : `${x.dur} min`, pr].filter(Boolean).join(" · ");
   const tel = telOf(s.phone);
   return `<li class="slot"><div class="t">${esc(x.time)}</div><div>${withSalon ? `<div class="sn"><a href="/salon/${esc(s.slug)}/">${esc(s.name)}</a> <span class="meta">· ${esc(catsOf(s).map(c => CATS[c]).join(", "))}</span></div>` : ""}<div class="sv">${esc(slotService(x))}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ""}</div>`
-    + `<div class="act">${tel ? `<a class="btn s" href="tel:${esc(tel)}">Zadzwoń</a><a class="btn s o" href="sms:${esc(tel)}">SMS</a>` : ""}<a class="btn s o" href="${esc(appUrl(s))}">${s.booking ? "Zarezerwuj w aplikacji" : "Otwórz w aplikacji"}</a></div></li>`;
+    + `<div class="act">${tel ? `<a class="btn s" href="tel:${esc(tel)}">Zadzwoń</a>${s.sms_off ? "" : `<a class="btn s o" href="sms:${esc(tel)}">SMS</a>`}` : ""}<a class="btn s o" href="${esc(appUrl(s))}">${s.booking ? "Zarezerwuj w aplikacji" : "Otwórz w aplikacji"}</a></div></li>`;
 }
 function walkToday(s) { if (!s.walkin) return null; const h = hoursOn(s, TODAY); if (!h || NOW_MIN >= toMin(h.to) - 15) return null; return h; }
 
@@ -277,7 +277,7 @@ function listPage(gk) {
   body += `<ul class="chips" aria-label="Branże">${gk ? `<li><a href="/terminy/">Wszystkie</a></li>` : ""}${groupsWithSalons.filter(k => k !== gk).map(k => `<li><a href="/terminy/${k}/">${esc(GROUP_PAGES[k].short)}</a></li>`).join("")}</ul>`;
   body += `<ul class="chips" aria-label="Dni">${days.filter(d => inList.some(x => x.date === d)).map(d => `<li><a href="#d-${d}">${esc(dayLabel(d).replace(/ \d+ \S+$/, ""))}</a></li>`).join("")}</ul>`;
   if (walk.length) {
-    body += `<h2 id="od-reki">Przyjmują od ręki dziś</h2><ul class="list">${walk.map(([s, h]) => `<li class="card walk"><a href="/salon/${esc(s.slug)}/"><b>${esc(s.name)}</b></a> <span class="meta">· ${esc(catsOf(s).map(c => CATS[c]).join(", "))}</span><div>Dziś ${esc(h.from)}–${esc(h.to)}. Zadzwoń lub napisz SMS, żeby mieć pewność, że jest wolne miejsce.</div>${telOf(s.phone) ? `<div class="slot" style="border:0;padding:6px 0 0;grid-template-columns:1fr"><div class="act" style="grid-column:1"><a class="btn s" href="tel:${esc(telOf(s.phone))}">Zadzwoń</a><a class="btn s o" href="sms:${esc(telOf(s.phone))}">SMS</a></div></div>` : ""}</li>`).join("")}</ul>`;
+    body += `<h2 id="od-reki">Przyjmują od ręki dziś</h2><ul class="list">${walk.map(([s, h]) => `<li class="card walk"><a href="/salon/${esc(s.slug)}/"><b>${esc(s.name)}</b></a> <span class="meta">· ${esc(catsOf(s).map(c => CATS[c]).join(", "))}</span><div>Dziś ${esc(h.from)}–${esc(h.to)}. ${s.sms_off ? "Zadzwoń" : "Zadzwoń lub napisz SMS"}, żeby mieć pewność, że jest wolne miejsce.</div>${telOf(s.phone) ? `<div class="slot" style="border:0;padding:6px 0 0;grid-template-columns:1fr"><div class="act" style="grid-column:1"><a class="btn s" href="tel:${esc(telOf(s.phone))}">Zadzwoń</a>${s.sms_off ? "" : `<a class="btn s o" href="sms:${esc(telOf(s.phone))}">SMS</a>`}</div></div>` : ""}</li>`).join("")}</ul>`;
   }
   let any = false;
   for (const d of days) {
@@ -327,12 +327,12 @@ for (const s of salons) {
   const services = (Array.isArray(s.services) ? s.services : []).filter(v => v && String(v.name || "").trim()).slice(0, 80);
   const hours = Array.isArray(s.hours) && s.hours.length === 7 ? s.hours : null;
   const catTxt = cats.map(c => CATS[c]).join(", ");
-  const desc = cut(`${s.name} – ${catTxt.toLowerCase()} w Radomsku${s.address ? ", " + s.address : ""}. ${mine.length ? "Wolne terminy last minute: " + mine.slice(0, 3).map(x => `${dayLabel(x.date).replace(/^(Dziś|Jutro), .*/, "$1").replace(/ \d+ \S+$/, "")} ${x.time}`).join(", ") + "." : "Sprawdź wolne terminy."} Zadzwoń, napisz SMS i płać na miejscu.`, 300);
+  const desc = cut(`${s.name} – ${catTxt.toLowerCase()} w Radomsku${s.address ? ", " + s.address : ""}. ${mine.length ? "Wolne terminy last minute: " + mine.slice(0, 3).map(x => `${dayLabel(x.date).replace(/^(Dziś|Jutro), .*/, "$1").replace(/ \d+ \S+$/, "")} ${x.time}`).join(", ") + "." : "Sprawdź wolne terminy."} ${s.sms_off ? "Zadzwoń" : "Zadzwoń, napisz SMS"} i płać na miejscu.`, 300);
   let body = "";
   body += `<div class="card"><div class="head">${logo ? `<img class="logo" src="${esc(logo)}" alt="Logo ${esc(s.name)}" width="72" height="72">` : ""}<div><div><b>${esc(catTxt)}</b></div>${s.address ? `<div>${esc(s.address)}${mapUrl ? ` · <a href="${esc(mapUrl)}" rel="nofollow noopener">mapa</a>` : ""}</div>` : ""}${tel ? `<div>Telefon: <a href="tel:${esc(tel)}">${esc(s.phone)}</a></div>` : ""}</div></div>`
-    + `<div class="slot" style="border:0;padding:10px 0 0;grid-template-columns:1fr"><div class="act" style="grid-column:1">${tel ? `<a class="btn s" href="tel:${esc(tel)}">Zadzwoń</a><a class="btn s o" href="sms:${esc(tel)}">SMS</a>` : ""}<a class="btn s o" href="${esc(appUrl(s))}">${s.booking ? "Zarezerwuj w aplikacji" : "Otwórz w aplikacji"}</a></div></div></div>`;
+    + `<div class="slot" style="border:0;padding:10px 0 0;grid-template-columns:1fr"><div class="act" style="grid-column:1">${tel ? `<a class="btn s" href="tel:${esc(tel)}">Zadzwoń</a>${s.sms_off ? "" : `<a class="btn s o" href="sms:${esc(tel)}">SMS</a>`}` : ""}<a class="btn s o" href="${esc(appUrl(s))}">${s.booking ? "Zarezerwuj w aplikacji" : "Otwórz w aplikacji"}</a></div></div></div>`;
   const w = walkToday(s);
-  if (w) body += `<div class="card walk" style="margin-top:10px"><b>Przyjmuje od ręki</b> · dziś ${esc(w.from)}–${esc(w.to)}. Zadzwoń lub napisz SMS, żeby mieć pewność, że jest wolne miejsce.</div>`;
+  if (w) body += `<div class="card walk" style="margin-top:10px"><b>Przyjmuje od ręki</b> · dziś ${esc(w.from)}–${esc(w.to)}. ${s.sms_off ? "Zadzwoń" : "Zadzwoń lub napisz SMS"}, żeby mieć pewność, że jest wolne miejsce.</div>`;
   body += `<h2>Wolne terminy</h2>`;
   if (mine.length) {
     const ds = [...new Set(mine.map(x => x.date))];
@@ -385,7 +385,7 @@ if (fs.existsSync(sdir)) for (const d of fs.readdirSync(sdir)) {
     categories: CATS,
     salons: salons.map(s => ({
       slug: s.slug, name: s.name, categories: catsOf(s), address: s.address || null, phone: s.phone || null,
-      page: salonUrl(s), app_url: appUrl(s), booking_in_app: !!s.booking, walk_in: !!s.walkin,
+      page: salonUrl(s), app_url: appUrl(s), booking_in_app: !!s.booking, walk_in: !!s.walkin, ...(s.sms_off ? { sms: false } : {}),
       walk_in_today: (w => (w ? { from: w.from, to: w.to } : null))(walkToday(s)),
       lat: typeof s.lat === "number" ? s.lat : null, lng: typeof s.lng === "number" ? s.lng : null,
       opening_hours: Array.isArray(s.hours) && s.hours.length === 7 ? s.hours.map((h, i) => ({ day: DAY_SHORT[i], open: !!(h && !h.closed && h.from && h.to), from: h && !h.closed ? h.from || null : null, to: h && !h.closed ? h.to || null : null })) : null
