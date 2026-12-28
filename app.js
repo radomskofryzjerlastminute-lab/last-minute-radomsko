@@ -475,12 +475,6 @@
  "Ustawienia salonu": "Salon settings",
  "Ustawienia": "Settings",
  "Klienci mogą wysłać prośbę o termin. Potwierdza ją salon.": "Customers can request a booking. The salon confirms it.",
- "Popraw adres": "Correct address",
- "Poprawny adres": "Correct address:",
- "Sprawdź na mapie": "Check on the map",
- "Zapisz adres": "Save address",
- "Ulica, numer i miejscowość, np. Główna 5, Gidle. Link do mapy utworzy się sam.": "Street, number and town, e.g. Główna 5, Gidle. The map link is created automatically.",
- "Adres zapisany. Link do mapy prowadzi teraz do nowego adresu.": "Address saved. The map link now leads to the new address.",
  "Salon przyjmuje od ręki": "Salon takes walk-ins",
  "Włączone. Klienci widzą, że salon przyjmuje od ręki.": "On. Customers can see that the salon takes walk-ins.",
  "Włączone, ale salon nie ma godzin otwarcia w profilu, więc klienci go nie zobaczą.": "On, but the salon has no opening hours in its profile, so customers won't see it.",
@@ -3994,7 +3988,7 @@
           '<tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("Zgoda na ukrycie:")+'</td><td style="padding:3px 0"><span class="pill'+(x.hideAllowed?' booked':'')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px'+(x.hideAllowed?'':';background:rgba(127,127,127,.14);color:inherit')+'">'+(x.hideAllowed?tr("NADANA – salon może sam wybrać"):tr("BRAK – salon nie może się ukryć"))+'</span></td></tr>'+
           '<tr><td style="padding:3px 10px 3px 0;white-space:nowrap">'+tr("SMS-y od klientów:")+'</td><td style="padding:3px 0"><span class="pill '+(x.smsOff?'booked':'free')+'" style="white-space:normal;height:auto;line-height:1.4;padding:3px 9px">'+(x.smsOff?tr("WYŁĄCZONE – tylko telefon"):tr("WŁĄCZONE"))+'</span></td></tr></table>'+
           '<div class="btn-row admlbl"><span class="meta">'+tr("Etykieta QR do druku:")+'</span><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="biale">'+tr("PDF biała")+'</button><button class="btn ghost sm" type="button" data-albl="'+esc(x.id)+'" data-sty="fiolet">'+tr("PDF fioletowa")+'</button></div>'+
-          '<div class="btn-row"><button class="btn ghost sm" type="button" data-ahide="'+esc(x.id)+'">'+(x.hideAllowed?tr("Odbierz zgodę na ukrycie"):tr("Nadaj zgodę na ukrycie"))+'</button><button class="btn ghost sm" type="button" data-asms="'+esc(x.id)+'">'+(x.smsOff?tr("Włącz SMS-y"):tr("Wyłącz SMS-y"))+'</button><button class="btn danger sm" type="button" data-ahold="'+esc(x.id)+'">'+tr("Wstrzymaj")+'</button></div>'+adrHtml(x)+apwSalonHtml(x)+'</div>';
+          '<div class="btn-row"><button class="btn ghost sm" type="button" data-ahide="'+esc(x.id)+'">'+(x.hideAllowed?tr("Odbierz zgodę na ukrycie"):tr("Nadaj zgodę na ukrycie"))+'</button><button class="btn ghost sm" type="button" data-asms="'+esc(x.id)+'">'+(x.smsOff?tr("Włącz SMS-y"):tr("Wyłącz SMS-y"))+'</button><button class="btn danger sm" type="button" data-ahold="'+esc(x.id)+'">'+tr("Wstrzymaj")+'</button></div>'+apwSalonHtml(x)+'</div>';
       }).join(""):'<p class="empty">'+tr("Brak zatwierdzonych salonów.")+'</p>';
     }else{
       h+=L.pend.length?L.pend.map(function(x){
@@ -4023,28 +4017,6 @@
       toast(val?tr("Zgoda nadana. Salon może teraz wybrać „Tylko dla moich klientów” w swoim profilu."):tr("Zgoda cofnięta. Salon jest publiczny."));render();
     }catch(e){toast(errMsg(e))}
   }
-  /* administrator poprawia adres zatwierdzonego salonu; link do mapy i położenie powstają z nowego adresu */
-  var adrEd={id:"",val:"",busy:false,msg:"",msgId:""};
-  function adrHtml(x){
-    var m=adrEd.msgId===x.id&&adrEd.msg?'<p class="note" role="status">'+esc(adrEd.msg)+'</p>':'';
-    if(adrEd.id!==x.id)return '<div class="btn-row admpw"><button class="btn ghost sm" type="button" data-adred="'+esc(x.id)+'">'+tr("Popraw adres")+'</button></div>'+m;
-    return '<div class="field" style="margin:12px 0"><label class="f" for="adrIn">'+tr("Poprawny adres")+'</label><input id="adrIn" type="text" maxlength="200" autocomplete="off" value="'+esc(adrEd.val)+'"><p class="hint">'+tr("Ulica, numer i miejscowość, np. Główna 5, Gidle. Link do mapy utworzy się sam.")+'</p>'+
-      '<div class="btn-row"><button class="btn sm" type="button" id="adrSave"'+(adrEd.busy?' disabled':'')+'>'+tr("Zapisz adres")+'</button><a class="btn ghost sm" id="adrMap" target="_blank" rel="noopener" href="'+esc(mapLink(adrEd.val))+'">'+tr("Sprawdź na mapie")+'</a><button class="btn ghost sm" type="button" id="adrNo">'+tr("Anuluj")+'</button></div></div>';
-  }
-  async function adrSave(){
-    var id=adrEd.id,a=adrEd.val.trim();if(!isAdmin||!id||!salons[id]||adrEd.busy||!needWrite())return;
-    if(!a){toast(tr("Najpierw wpisz adres."));return}
-    adrEd.busy=true;render();
-    try{
-      var g=await geocode(a),upd={address:a,mapUrl:mapLink(a),lat:g?g.lat:null,lng:g?g.lng:null};
-      await db.doc("salons/"+id).update(upd);
-      if(salons[id])salons[id]=Object.assign({},salons[id],upd);
-      adrEd={id:"",val:"",busy:false,msgId:id,msg:tr("Adres zapisany. Link do mapy prowadzi teraz do nowego adresu.")+(!g?tr(" Nie znaleziono adresu, odległość nie będzie pokazywana. Wpisz ulicę, numer i miejscowość, np. Główna 5, Gidle."):g.approx?tr(" Nie znaleziono dokładnego adresu, odległość liczymy do środka miejscowości."):"")};
-    }catch(e){adrEd.busy=false;toast(errMsg(e))}
-    render();
-  }
-  document.addEventListener("input",function(e){if(e.target.id==="adrIn"){adrEd.val=e.target.value;var m=$("adrMap");if(m)m.href=mapLink(adrEd.val)}});
-  document.addEventListener("keydown",function(e){if(e.target.id==="adrIn"&&e.key==="Enter"){e.preventDefault();adrSave()}});
   async function setSmsOff(id,val){
     if(!isAdmin)return;
     try{
@@ -5162,9 +5134,6 @@
     if((b=t.closest("[data-aitryb]"))){aiTrybSet(b.dataset.aitryb);return}
     if((b=t.closest("[data-arej]"))){if(window.confirm(tr("Odrzucić ten salon? Jego profil i terminy zostaną usunięte. Konto logowania usuniesz w Supabase (Authentication → Users).")))rejectSalon(b.dataset.arej);return}
     if((b=t.closest("[data-ahide]"))){var hs=salons[b.dataset.ahide];if(hs){var nv=!hs.hideAllowed;if(window.confirm(nv?tr("Zezwolić temu salonowi na ukrycie się ze wspólnej listy? Zrób to tylko na wyraźną prośbę salonu."):tr("Cofnąć zgodę? Salon od razu wróci na wspólną listę.")))setHideAllowed(b.dataset.ahide,nv)}return}
-    if((b=t.closest("[data-adred]"))){var ax=salons[b.dataset.adred];if(ax){adrEd={id:ax.id||b.dataset.adred,val:ax.address||"",busy:false,msg:"",msgId:""};render();var ai=$("adrIn");if(ai)ai.focus()}return}
-    if(t.closest("#adrSave")){adrSave();return}
-    if(t.closest("#adrNo")){adrEd={id:"",val:"",busy:false,msg:"",msgId:""};render();return}
     if((b=t.closest("[data-asms]"))){var ss=salons[b.dataset.asms];if(ss){var sv=!ss.smsOff;if(!sv||window.confirm(tr("Wyłączyć SMS-y do salonu {0}? Klienci będą mogli do niego tylko zadzwonić.",[ss.name])))setSmsOff(b.dataset.asms,sv)}return}
     if((b=t.closest("[data-ahold]"))){if(window.confirm(tr("Wstrzymać ten salon? Zniknie z listy klientów.")))setApproved(b.dataset.ahold,false);return}
     if((b=t.closest("[data-aclr]"))){clearReports(b.dataset.aclr);return}
