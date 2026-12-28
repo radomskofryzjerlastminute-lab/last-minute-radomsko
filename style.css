@@ -1212,3 +1212,5 @@ nav.tabs.admtabs button[aria-selected="true"]{color:var(--accent-fg)}
   nav.tabs:not(.admtabs):not(.ctabs){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}nav.tabs:not(.admtabs):not(.ctabs) button[data-snav="kal"]{grid-column:auto}nav.tabs:not(.admtabs):not(.ctabs) button{min-height:50px;font-size:13px}
   .addcard .field{margin-bottom:10px}.addcard .selday{margin-bottom:8px}
 }
+/* v190: nazwa zalogowanego salonu nad zakładkami */
+.salwho{margin:0 0 10px}.salwho>span{min-width:0;overflow-wrap:anywhere}.salwho svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}

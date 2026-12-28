@@ -3487,7 +3487,7 @@
     if(!(ready.s&&ready.t)){app.innerHTML=loadingHtml();return}
     var s=salons[curId];
     if(!s){curId=null;renderLogin();return}
-    app.innerHTML=(isAdmin?'<div class="who"><span>'+tr("Zalogowano:")+' <b>'+esc(s.name)+'</b></span><span class="whob">'+pwLinkHtml()+'<button class="btn ghost sm" id="logout" type="button">'+tr("Wyloguj")+'</button></span></div>':'')+
+    app.innerHTML=(isAdmin?'<div class="who"><span>'+tr("Zalogowano:")+' <b>'+esc(s.name)+'</b></span><span class="whob">'+pwLinkHtml()+'<button class="btn ghost sm" id="logout" type="button">'+tr("Wyloguj")+'</button></span></div>':acting()?'':'<div class="who salwho"><span>'+ic(IC2_STORE2)+tr("Zalogowano:")+' <b id="salWho">'+esc(s.name)+'</b></span></div>')+
       '<nav class="tabs'+(isAdmin?' admtabs':'')+'" role="tablist" aria-label="'+tr("Panel salonu")+'">'+
       salonTabs().map(function(t){
         return '<button role="tab" data-snav="'+t[0]+'" aria-selected="'+(sGrp()===t[0])+'">'+t[1]+'</button>';
@@ -5003,7 +5003,7 @@
         if(!f.empty&&f.docs[0].id!==curId){toast(tr("Salon o takiej nazwie już istnieje."));return false}
       }
       await db.doc("salons/"+curId).update(upd);
-      salons[curId]=Object.assign({},s,upd);
+      salons[curId]=Object.assign({},s,upd);if($("salWho"))$("salWho").textContent=upd.name;
       if(profRev===rev)setDirty(false);
       if(!opts.quiet)toast((opts.auto?tr("Profil zapisany automatycznie."):tr("Profil zapisany."))+geoWarn);
       return true;
