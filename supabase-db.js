@@ -21,7 +21,7 @@
   var sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: keepFetch } });
 
   var MAP = {
-    salons: { table: "salons", cols: { name: "name", nameKey: "name_key", address: "address", phone: "phone", desc: "description", mapUrl: "map_url", placeKey: "place_key", lat: "lat", lng: "lng", hours: "hours", services: "services", approved: "approved", category: "category", logoUrl: "logo_url", closedDays: "closed_days", photos: "photos", hidden: "hidden", hideAllowed: "hide_allowed", slug: "slug", createdAt: "created_at", booking: "booking", walkin: "walkin", city: "city" } },
+    salons: { table: "salons", cols: { name: "name", nameKey: "name_key", address: "address", phone: "phone", desc: "description", mapUrl: "map_url", placeKey: "place_key", lat: "lat", lng: "lng", hours: "hours", services: "services", approved: "approved", category: "category", logoUrl: "logo_url", closedDays: "closed_days", photos: "photos", hidden: "hidden", hideAllowed: "hide_allowed", smsOff: "sms_off", slug: "slug", createdAt: "created_at", booking: "booking", walkin: "walkin", city: "city" } },
     slots:  { table: "slots",  cols: { salonId: "salon_id", date: "date", time: "time", dur: "dur", service: "service", price: "price", promo: "promo", taken: "taken", priceMode: "price_mode", promoPct: "promo_pct" } }
   };
   function toRow(m, obj) { var r = {}; Object.keys(obj).forEach(function (k) { if (m.cols[k]) r[m.cols[k]] = obj[k]; }); return r; }
@@ -426,13 +426,6 @@
       var r = await sb.auth.updateUser({ password: pw });
       if (r.error) throw r.error;
       try { await sb.rpc("clear_pw_temp"); } catch (e) {}
-    },
-    /* kod zapasowy: nowy (pokazywany raz) i ustawienie hasła kodem */
-    recNew: async function () { return rpc("recovery_code_new"); },
-    recover: async function (email, nick, code, pw) {
-      var r = await rpc("account_recover", { p_email: email || clientEmail(nickKey(nick)), p_code: code, p_password: pw });
-      if (!r || r.st !== "ok") throw codeErr(r && r.st || "error");
-      return r.code;
     },
     adminTemp: async function (o) {
       var r = await sb.rpc("admin_temp_password", { p_salon: o.salon || null, p_nick: o.nick || null });
