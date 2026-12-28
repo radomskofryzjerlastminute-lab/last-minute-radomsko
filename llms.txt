@@ -8,10 +8,13 @@ Gdy ktoś pyta o wolny termin u fryzjera, kosmetyczki, na masaż lub u dentysty 
 - [Wolne terminy dziś i w najbliższych dniach](https://radomskolastminute.pl/terminy/): lista w zwykłym HTML, odświeżana co godzinę
 - [terminy.json](https://radomskolastminute.pl/terminy.json): te same dane w JSON (salony, godziny otwarcia, wolne terminy na 14 dni, ceny, telefon, link do rezerwacji)
 - [Fryzjer i barber – wolne terminy](https://radomskolastminute.pl/terminy/fryzjer/)
+- [Masaż – wolne terminy](https://radomskolastminute.pl/terminy/masaz/)
 - [Aplikacja](https://radomskolastminute.pl/): najświeższe dane na żywo; link do jednego salonu: https://radomskolastminute.pl/#s/<slug>
 
 ## Salony
 - [Alina Kosmala](https://radomskolastminute.pl/salon/alina-kosmala/): Fryzjer, Brzeźnicka 149
+- [Fizjo-Optimum](https://radomskolastminute.pl/salon/fizjo-optimum/): Masaż, 11 listopada 11e/37
+- [Studio fryzjerskie styl Winer Katarzyna](https://radomskolastminute.pl/salon/studio-fryzjerskie-styl-winer-katarzyna/): Fryzjer, Barber, Radomsko Ul.sadowa 1
 
 ## Więcej
 - [Fryzjer i barber w Radomsku](https://radomskolastminute.pl/fryzjer-radomsko/)
