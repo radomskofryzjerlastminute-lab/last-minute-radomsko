@@ -968,7 +968,7 @@
  "Klient zobaczy: {0} {1}–{2}, {3}, {4}.": "The customer will see: {0} {1}–{2}, {3}, {4}.",
  "Wpisz godzinę rozpoczęcia.": "Enter the start time.",
  "Godzina „Do” musi być późniejsza niż „Od”.": "The “To” time must be later than the “From” time.",
- "Zakres może mieć najwyżej 8 godzin.": "The range can be 8 hours at most.",
+ "Zakres może mieć najwyżej 18 godzin.": "The range can be 18 hours at most.",
  "Ten zakres już minął. Wybierz późniejsze godziny albo inny dzień.": "This range has already passed. Choose later hours or another day.",
  "Wybierz usługę.": "Choose a service.",
  "Ta godzina już minęła. Wybierz późniejszą godzinę albo inny dzień.": "This time has already passed. Choose a later time or another day.",
@@ -4637,12 +4637,12 @@
     walkBusy=false;render();var b=$("walkSw");if(b)try{b.focus({preventScroll:true})}catch(e){}
   }
   /* „Kilka dni”: wolne godziny w całych godzinach otwarcia zaznaczonych dni, z pominięciem terminów już dodanych.
-     Zwraca kawałki [od, do] w minutach (najwyżej 8 godzin każdy, tyle przyjmuje baza); null = brak godzin otwarcia. */
+     Zwraca kawałki [od, do] w minutach (najwyżej 18 godzin każdy, tyle przyjmuje baza od flm-v199); null = brak godzin otwarcia. */
   function dayGaps(s,ds){
     var h=hoursOn(s,ds);if(!h)return null;
     var a=Math.ceil(h.a/15)*15,b=Math.floor(h.b/15)*15,out=[];
     if(offsetOf(ds)===0)a=Math.max(a,Math.ceil((nowMin()+15)/15)*15);
-    function dajKaw(x,y){while(y-x>480){var k=y-x-480<60?y-x-60:480;out.push([x,x+k]);x+=k}if(y-x>=30)out.push([x,y])}
+    function dajKaw(x,y){while(y-x>1080){var k=y-x-1080<60?y-x-60:1080;out.push([x,x+k]);x+=k}if(y-x>=30)out.push([x,y])}
     ownBusy().filter(function(x){return x.date===ds}).sort(sortSlots).forEach(function(x){var p=toMin(x.time),k=p+(+x.dur||0);if(k<=a||p>=b)return;dajKaw(a,p);a=Math.max(a,k)});
     dajKaw(a,b);return out;
   }
@@ -4786,7 +4786,7 @@
     if(range){
       b=toMin(addState.to);
       if(!(b>a))return bad(tr("Godzina „Do” musi być późniejsza niż „Od”."));
-      if(b-a>480)return bad(tr("Zakres może mieć najwyżej 8 godzin."));
+      if(b-a>1080)return bad(tr("Zakres może mieć najwyżej 18 godzin."));
       if(addState.day===0&&b<=nowMin())return bad(tr("Ten zakres już minął. Wybierz późniejsze godziny albo inny dzień."));
     }else{
       sv=allSvc(s).filter(function(x){return String(x.id)===String(addState.svc)})[0];
@@ -4869,7 +4869,7 @@
     if(e.range){
       var a2=toMin(e.time),b2=toMin(e.to);
       if(!(b2>a2))return bad(tr("Godzina „Do” musi być późniejsza niż „Od”."));
-      if(b2-a2>480)return bad(tr("Zakres może mieć najwyżej 8 godzin."));
+      if(b2-a2>1080)return bad(tr("Zakres może mieć najwyżej 18 godzin."));
       if(e.day===0&&b2<=nowMin())return bad(tr("Ten zakres już minął. Wybierz późniejsze godziny albo inny dzień."));
       var date2=dateOf(e.day);
       if(closedOn(s,date2))return bad(tr("Salon jest tego dnia zamknięty. Wybierz inny dzień."));

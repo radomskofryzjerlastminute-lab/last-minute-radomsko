@@ -138,7 +138,7 @@
       if (A.closedOn(s, A.dateOf(d))) return zle.push(nz + ": salon jest zamknięty");
       (P.od ? [P.od] : P.l).forEach(function (t) {
         var a = A.toMin(t), b = P.od ? A.toMin(P.do) : a + (+v.dur || 30), kol = A.moje().filter(function (x) { return x.date === A.dateOf(d) && a < A.toMin(x.time) + x.dur && A.toMin(x.time) < b; })[0], h = A.hoursOn(s, A.dateOf(d));
-        if (!(b > a)) return zle.push("godzina „do” musi być późniejsza niż „od”"); if (P.od && b - a > 480) return zle.push("wolne godziny mogą trwać najwyżej 8 godzin");
+        if (!(b > a)) return zle.push("godzina „do” musi być późniejsza niż „od”"); if (P.od && b - a > 1080) return zle.push("wolne godziny mogą trwać najwyżej 18 godzin");
         if (d === 0 && (P.od ? b : a) <= A.nowMin()) return zle.push(nz + ", " + t + ": ta godzina już minęła"); if (kol) return zle.push(nz + ", " + t + ": nachodzi na " + opisTerminu(kol));
         L.push({ day: d, time: t, to: P.od ? P.do : "", svc: P.od ? null : v.id, promo: prom, poza: h && (a < h.a || b > h.b) });
       });
@@ -416,7 +416,7 @@
     [/kosztuj|platn\w* aplik|za darmo|darmow|prowizj|oplat|abonament|haczyk/, "Aplikacja nic nie kosztuje, ani salonu, ani klienta. Nie ma prowizji. Klient płaci za wizytę u Ciebie w salonie."],
     [/roznic\w*|wolne godziny (czy|a|co|to)|co to (sa )?wolne godziny|konkretna usluga/, "<b>Konkretna usługa</b> to jeden termin z nazwą i ceną, na przykład strzyżenie o 15. <b>Wolne godziny</b> to dłuższe okienko, na przykład 10–13: klient sam wybiera usługę z cennika i godzinę, a reszta okienka zostaje wolna.", "add", "Dodaj termin"],
     [/(jak|gdzie) (moge )?(doda|opublik|wystaw|wrzuc)\w* (wolny |nowy |wolne )?(termin|godzin|okien)/, "Najprościej powiedz mi, na przykład „opublikuj jutro o 15 strzyżenie”. Możesz też w „Dodaj termin” wybrać dzień, godzinę i usługę i dotknąć „Opublikuj termin”. Klienci widzą go od razu.", "add", "Dodaj termin"],
-    [/na ile dni|jak daleko|ile dni (do przodu|naprzod)|14 dni|ile terminow|limit termin|maksym/, "Terminy dodajesz na najbliższe 14 dni. Wolne godziny mogą trwać najwyżej 8 godzin. Naraz możesz mieć do 300 przyszłych terminów."],
+    [/na ile dni|jak daleko|ile dni (do przodu|naprzod)|14 dni|ile terminow|limit termin|maksym/, "Terminy dodajesz na najbliższe 14 dni. Wolne godziny mogą trwać cały dzień pracy. Naraz możesz mieć do 300 przyszłych terminów."],
     [/promocj|znizk|rabat|taniej|przecen/, "Dodając termin z usługą, podaj cenę promocyjną niższą od zwykłej. Klient zobaczy starą cenę przekreśloną. Gdy usługa nie ma ceny, podaj zniżkę w procentach, od 1 do 90. Możesz też powiedzieć: „opublikuj jutro o 15 strzyżenie za 40 zł”."],
     [/znika|minion|przeszl|po terminie|sam sie usun/, "Minione terminy znikają same. Termin oznaczony jako „Zajęty” od razu znika klientom."],
     [/(jak|gdzie|kiedy).*(zajet|zajac|zaznacz)/, "Powiedz „zajmij 15” albo w „Kalendarzu” wybierz dzień i dotknij „Zajęty”. Rób to od razu, gdy ktoś umówi się telefonicznie: klienci ufają aplikacji, gdy terminy są aktualne.", "mine", "Moje terminy"],
