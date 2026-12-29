@@ -1,7 +1,7 @@
 {
  "name": "Last Minute Radomsko – wolne terminy",
  "description": "Wolne terminy last minute w salonach i gabinetach z Radomska i okolic. Umawianie: telefon lub SMS do salonu, albo rezerwacja w aplikacji (gdy booking_in_app = true). Płatność na miejscu.",
- "generated_at": "2026-12-28T16:21:34.323Z",
+ "generated_at": "2026-12-29T01:00:44.786Z",
  "timezone": "Europe/Warsaw",
  "refresh": "co godzinę; najświeższe dane w aplikacji https://radomskolastminute.pl/",
  "app": "https://radomskolastminute.pl/",
@@ -145,7 +145,7 @@
     "fryzjer",
     "barber"
    ],
-   "address": "Radomsko Ul.sadowa 1",
+   "address": "Radomsko, Sadowa 1",
    "phone": "602275867",
    "page": "https://radomskolastminute.pl/salon/studio-fryzjerskie-styl-winer-katarzyna/",
    "app_url": "https://radomskolastminute.pl/#s/studio-fryzjerskie-styl-winer-katarzyna",
@@ -156,8 +156,8 @@
     "from": "09:00",
     "to": "18:00"
    },
-   "lat": null,
-   "lng": null,
+   "lat": 51.0725862,
+   "lng": 19.4358042,
    "opening_hours": [
     {
      "day": "Pn",
@@ -205,21 +205,6 @@
   }
  ],
  "slots": [
-  {
-   "salon": "fizjo-optimum",
-   "date": "2026-12-29",
-   "start": "09:30",
-   "end": "09:45",
-   "duration_min": 15,
-   "service": null,
-   "free_hours_window": true,
-   "price_mode": "ask",
-   "price_pln": null,
-   "promo_price_pln": null,
-   "promo_percent": null,
-   "call": "tel:537757170",
-   "app_url": "https://radomskolastminute.pl/#s/fizjo-optimum"
-  },
   {
    "salon": "alina-kosmala",
    "date": "2027-01-05",
