@@ -410,7 +410,7 @@
       if (s.hidden) return o("Twój salon jest ukryty: widzą go tylko osoby z Twoim linkiem albo kodem QR. Zmienisz to w profilu, w „Widoczność salonu”.", [], idz("profil", S0));
       var w = A.moje().filter(function (x) { return !A.isTaken(x); }).length; return o(w ? "Salon jest zatwierdzony i widoczny. Masz teraz wolnych terminów: " + w + ". Klienci widzą je na stronie Twojej branży, sprawdź więc „Rodzaj usług” w profilu." : "Salon jest zatwierdzony, ale nie masz teraz wolnych terminów, więc nie ma Cię na liście „Wolne terminy”. Dodaj termin albo włącz „Przyjmuję klientów od ręki”. W zakładce „Wszystkie salony” jesteś zawsze.", [], idz("profil", S0), w ? [] : ["Dodaj termin", "Włącz od ręki"]);
     }],
-    [/zaloz\w* kont|rejestr|nowe konto|zapisac salon|dolaczyc/, "Wejdź w „Salon” na górze i wybierz założenie konta. Podajesz nazwę salonu, telefon, login i hasło. Klienci zobaczą salon po zatwierdzeniu."],
+    [/zaloz\w* kont|rejestr|nowe konto|zapisac salon|dolaczyc/, "Wejdź w „Salon” na górze i wybierz założenie konta. Podajesz nazwę salonu, login i hasło, a potem krok po kroku telefon, adres i branżę. Klienci zobaczą salon po zatwierdzeniu."],
     [/zalog|wylog/, "Logujesz się loginem i hasłem z rejestracji. „Wyloguj” jest w „Więcej”."],
     [/usun\w* (moje )?kont|skasowac konto|zlikwid|rezygn/, "Napisz do administratora, a usunie konto razem z profilem i terminami. Możesz powiedzieć: „napisz do administratora: proszę usunąć moje konto”.", "kontakt", "Napisz do administratora"],
     [/kosztuj|platn\w* aplik|za darmo|darmow|prowizj|oplat|abonament|haczyk/, "Aplikacja nic nie kosztuje, ani salonu, ani klienta. Nie ma prowizji. Klient płaci za wizytę u Ciebie w salonie."],
