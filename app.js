@@ -1201,6 +1201,7 @@
 };
   /* tr(): tekst po polsku jest kluczem; po angielsku bierzemy tłumaczenie z EN. {0}, {1} to miejsca na wartości. */
   Object.assign(EN,{
+   "Usuń datę": "Remove date",
    "Wybierzesz usługę i godzinę": "You choose the service and time",
    "Wybierzesz godzinę": "You choose the time",
    "{0} {1}–{2} · wolne godziny · klient wybierze usługę i godzinę": "{0} {1}–{2} · free hours · the client picks the service and time",
@@ -2405,7 +2406,7 @@
     var names=sv.map(function(x){return x.name});if(vf.s&&names.indexOf(vf.s)<0)names.unshift(vf.s);
     el.innerHTML='<div class="bkback" data-visclose="1"></div><div class="bkbox card pad" role="dialog" aria-modal="true" aria-labelledby="vfT"><div class="bktop"><h2 id="vfT">'+(vf.id?tr("Zmień wizytę"):tr("Dodaj wizytę"))+'</h2><button class="bkx" type="button" data-visclose="1" aria-label="'+tr("Zamknij")+'">✕</button></div><form id="visForm" novalidate>'+
       '<div class="field"><label class="f" for="vfN">'+tr("Imię klienta")+'</label><input id="vfN" maxlength="40" autocomplete="off" value="'+esc(vf.n)+'"><p class="hint">'+tr("Samo imię, bez numeru telefonu. Widzisz je tylko Ty.")+'</p></div>'+
-      '<div class="mvg"><div class="field"><label class="f" for="vfD">'+tr("Dzień")+'</label><input type="date" id="vfD" min="'+dateOf(0)+'" max="'+dateOf(180)+'" value="'+esc(vf.d)+'"></div><div class="field"><label class="f" for="vfG">'+tr("Godzina")+'</label><input type="time" id="vfG" value="'+esc(vf.g)+'"></div></div>'+
+      '<div class="mvg"><div class="field"><label class="f" for="vfD">'+tr("Dzień")+'</label><input type="date" required id="vfD" min="'+dateOf(0)+'" max="'+dateOf(180)+'" value="'+esc(vf.d)+'"></div><div class="field"><label class="f" for="vfG">'+tr("Godzina")+'</label>'+timeSel('id="vfG"',vf.g)+'</div></div>'+
       '<div class="mvg"><div class="field"><label class="f" for="vfS">'+tr("Usługa")+'</label><select id="vfS"><option value="">'+tr("bez usługi")+'</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===vf.s?' selected':'')+'>'+esc(svcName(n))+'</option>'}).join("")+'</select></div><div class="field"><label class="f" for="vfM">'+tr("Czas")+'</label><select id="vfM">'+D.map(function(m){return '<option value="'+m+'"'+(m===vf.dur?' selected':'')+'>'+m+' min</option>'}).join("")+'</select></div></div>'+
       '<p class="err" id="vfErr" role="alert"'+(vf.err?'':' hidden')+'>'+esc(vf.err)+'</p><div class="btn-row"><button class="btn" type="submit" id="vfOk"'+(vf.busy?' disabled':'')+'>'+(vf.force?tr("Zapisz mimo to"):tr("Zapisz wizytę"))+'</button><button class="btn ghost" type="button" data-visclose="1">'+tr("Anuluj")+'</button></div></form></div>';
   }
@@ -2509,8 +2510,8 @@
     document.body.classList.add("bk-open");
     el.innerHTML='<div class="bkback" data-mvclose="1"></div><div class="bkbox card pad" role="dialog" aria-modal="true" aria-labelledby="mvT"><div class="bktop"><h2 id="mvT">'+tr("Zmień termin")+'</h2><button class="bkx" type="button" data-mvclose="1" aria-label="'+tr("Zamknij")+'">✕</button></div>'+
       '<div class="bksum"><b>'+esc(mv.cl?b.salon_name:b.nick)+'</b><div>'+esc(bkWhen(b))+(b.service?' · '+esc(svcName(b.service)):'')+'</div></div><form id="mvForm" novalidate><div class="mvg">'+
-      '<div class="field"><label class="f" for="mvD">'+tr("Nowy dzień")+'</label><input type="date" id="mvD" min="'+dateOf(0)+'" max="'+dateOf(60)+'" value="'+esc(mv.d)+'"></div>'+
-      '<div class="field"><label class="f" for="mvG">'+tr("Nowa godzina")+'</label><input type="time" id="mvG" value="'+esc(mv.g)+'"></div></div>'+
+      '<div class="field"><label class="f" for="mvD">'+tr("Nowy dzień")+'</label><input type="date" required id="mvD" min="'+dateOf(0)+'" max="'+dateOf(60)+'" value="'+esc(mv.d)+'"></div>'+
+      '<div class="field"><label class="f" for="mvG">'+tr("Nowa godzina")+'</label>'+timeSel('id="mvG"',mv.g)+'</div></div>'+
       '<p class="err" id="mvErr" role="alert"'+(mv.err?'':' hidden')+'>'+esc(mv.err)+'</p><p class="hint">'+(mv.cl?tr("Salon dostanie Twoją prośbę. Do jego odpowiedzi obowiązuje obecny termin."):tr("Klient od razu dostanie wiadomość z nowym terminem."))+'</p>'+
       '<div class="btn-row"><button class="btn" type="submit" id="mvOk"'+(mv.busy?' disabled':'')+'>'+(mv.cl?tr("Wyślij prośbę"):mv.force?tr("Przesuń mimo to"):tr("Zapisz nowy termin"))+'</button><button class="btn ghost" type="button" data-mvclose="1">'+tr("Anuluj")+'</button></div></form></div>';
   }
@@ -2848,7 +2849,7 @@
           '<div>'+esc(rqWhenTxt(r))+'</div>'+(r.note?'<div class="meta">'+esc(r.note)+'</div>':'')+
           (r.fits===false?'<p class="meta" style="margin:6px 0 0">'+tr("Poza Twoimi godzinami otwarcia w tym zakresie – możesz mimo to zaproponować godzinę.")+'</p>':'')+(edit?pts:'')+
           (mine&&!rqEdit[r.id]?'<div class="rqmy">'+tr("Twoja propozycja:")+' <b>'+esc(rqDayTxt(r.my_day))+' '+esc(r.my_time)+'</b>'+(r.my_note?' – '+esc(r.my_note):'')+' <button class="link" type="button" data-rqedit="'+id+'">'+tr("Zmień")+'</button></div>':'')+
-          (edit?'<div class="rqform"><select data-rqd="'+id+'" aria-label="'+tr("Dzień")+'">'+opts(r,day)+'</select><input type="time" data-rqt="'+id+'" value="'+esc(r.my_time||"")+'" aria-label="'+tr("Godzina")+'"><input data-rqn="'+id+'" maxlength="200" placeholder="'+esc(tr("np. strzyżenie 50 zł (nieobowiązkowe)"))+'" value="'+esc(r.my_note||"")+'" aria-label="'+tr("Uwagi")+'"><button class="btn sm" type="button" data-rqoffer="'+id+'">'+tr("Wyślij propozycję")+'</button></div>':'')+
+          (edit?'<div class="rqform"><select data-rqd="'+id+'" aria-label="'+tr("Dzień")+'">'+opts(r,day)+'</select>'+timeSel('data-rqt="'+id+'" aria-label="'+tr("Godzina")+'"',r.my_time)+'<input data-rqn="'+id+'" maxlength="200" placeholder="'+esc(tr("np. strzyżenie 50 zł (nieobowiązkowe)"))+'" value="'+esc(r.my_note||"")+'" aria-label="'+tr("Uwagi")+'"><button class="btn sm" type="button" data-rqoffer="'+id+'">'+tr("Wyślij propozycję")+'</button></div>':'')+
           '</div>'}).join("")+'</div>';
   }
   async function rqOffer(id){
@@ -2973,7 +2974,7 @@
       (f.to==="salons"?'<div class="anncats"><p class="meta" style="margin:0 0 6px">'+tr("Branże (nic nie zaznaczone = wszystkie salony):")+'</p>'+GROUPS.map(function(g){return '<label class="chk"><input type="checkbox" data-anncat="'+g.k+'"'+(f.cats.indexOf(g.k)>=0?' checked':'')+'> '+esc(catName(g.k))+'</label>'}).join("")+'</div>':'')+
       (f.to==="salon"?'<label class="f" for="annS">'+tr("Salon")+'</label><select id="annS"><option value="">'+tr("— wybierz salon —")+'</option>'+sl.map(function(s){return '<option value="'+esc(s.id)+'"'+(f.salon===s.id?' selected':'')+'>'+esc(s.name||"?")+(s.approved===false?' ('+tr("niezatwierdzony")+')':'')+'</option>'}).join("")+'</select>':'')+
       (f.to==="client"?'<label class="f" for="annN">'+tr("Pseudonim klienta")+'</label><input id="annN" type="text" maxlength="20" value="'+esc(f.nick)+'" autocomplete="off">':'')+
-      '<label class="f" for="annE">'+tr("Ważny do (opcjonalnie)")+'</label><input id="annE" type="date" value="'+esc(f.exp)+'" min="'+dateOf(0)+'">'+
+      '<label class="f" for="annE">'+tr("Ważny do (opcjonalnie)")+'</label><input id="annE" type="date" required value="'+esc(f.exp)+'" min="'+dateOf(0)+'"><p style="margin:-6px 0 12px"><button class="link" type="button" onclick="var e=document.getElementById(\'annE\');e.value=\'\';e.dispatchEvent(new Event(\'input\',{bubbles:true}))">'+tr("Usuń datę")+'</button></p>'+
       '<p class="hint">'+tr("Komunikat pokaże się jako ramka na górze aplikacji przy najbliższym otwarciu, a osoby z włączonymi powiadomieniami dostaną go na telefon (między 8:00 a 21:00). Wysyłaj rzadko i tylko w sprawach aplikacji – bez reklam, inaczej ludzie wyłączą powiadomienia.")+'</p>'+
       '<div class="btn-row"><button class="btn" type="button" id="annSend"'+(ann.sending?' disabled':'')+'>'+ic(IC_SEND)+tr("Wyślij komunikat")+'</button></div></div>';
     h+='<h3 style="margin:22px 0 10px">'+tr("Wysłane komunikaty")+'</h3>';
@@ -3059,7 +3060,7 @@
   }
   function drEditHtml(){
     var c=dr.cur,d=c.data,cats=String(d.category||"").split(",");
-    var hrs=d.hours.map(function(h,i){return '<div class="drh"><span>'+esc(WD[i])+'</span><input type="time" data-drh="'+i+'" data-k="from" value="'+esc(h.from)+'"'+(h.closed?' disabled':'')+'><input type="time" data-drh="'+i+'" data-k="to" value="'+esc(h.to)+'"'+(h.closed?' disabled':'')+'><label class="chk"><input type="checkbox" data-drh="'+i+'" data-k="closed"'+(h.closed?' checked':'')+'> '+tr("zamknięte")+'</label></div>'}).join("");
+    var hrs=d.hours.map(function(h,i){return '<div class="drh"><span>'+esc(WD[i])+'</span>'+timeSel('data-drh="'+i+'" data-k="from"'+(h.closed?' disabled':''),h.from)+''+timeSel('data-drh="'+i+'" data-k="to"'+(h.closed?' disabled':''),h.to)+'<label class="chk"><input type="checkbox" data-drh="'+i+'" data-k="closed"'+(h.closed?' checked':'')+'> '+tr("zamknięte")+'</label></div>'}).join("");
     var ph=(d.photos||[]).map(function(p,i){return '<div class="drph"><img src="'+esc(p.thumb||p.url)+'" alt=""><button type="button" class="drphx" data-drphdel="'+i+'" aria-label="'+tr("Usuń zdjęcie")+'">×</button></div>'}).join("");
     return '<div class="btn-row" style="margin-bottom:10px"><button class="btn ghost sm" type="button" id="drBack">← '+tr("Wróć do listy")+'</button></div><div class="card pad annform drform">'+
       '<h3 style="margin-top:0">'+(c.id?tr("Edycja szkicu"):tr("Nowy szkic salonu"))+'</h3>'+
@@ -3145,7 +3146,7 @@
   document.addEventListener("input",function(e){
     var t=e.target;if(!dr.cur||!t)return;var d=dr.cur.data;
     if(t.id==="drName")d.name=t.value;else if(t.id==="drAddr")d.address=t.value;else if(t.id==="drPhone")d.phone=t.value;else if(t.id==="drDesc")d.desc=t.value;else if(t.id==="drSvc")d.services=t.value;
-    else if(t.hasAttribute&&t.hasAttribute("data-drh")&&t.type==="time")d.hours[+t.getAttribute("data-drh")][t.getAttribute("data-k")]=t.value;
+    else if(t.hasAttribute&&t.hasAttribute("data-drh")&&t.tagName==="SELECT")d.hours[+t.getAttribute("data-drh")][t.getAttribute("data-k")]=t.value;
   });
   document.addEventListener("change",function(e){
     var t=e.target;if(!dr.cur||!t)return;var d=dr.cur.data;
@@ -4394,7 +4395,7 @@
   function wzHrs(s){return s.hours&&s.hours.length===7?s.hours:WD.map(function(_,k){return {closed:k>=6,from:"09:00",to:"17:00"}})}
   function wzD(k){var x=tr(["pon","wt","śr","czw","pt","sob","nd"][k]);return x.charAt(0).toUpperCase()+x.slice(1)}
   function wzHr(k,h){var d=WD[k];return '<div class="wzhr'+(h.closed?' wzoff':'')+'"><label for="wzo'+k+'"><input type="checkbox" id="wzo'+k+'" data-wzday="'+k+'" aria-label="'+d+'"'+(h.closed?'':' checked')+'><b>'+wzD(k)+'</b></label>'+
-    '<input type="time" id="wzf'+k+'" aria-label="'+d+' '+tr("od")+'" value="'+esc(h.from)+'"><i aria-hidden="true">–</i><input type="time" id="wzt'+k+'" aria-label="'+d+' '+tr("do")+'" value="'+esc(h.to)+'"><span>'+tr("zamknięte")+'</span></div>'}
+    ''+timeSel('id="wzf'+k+'" aria-label="'+d+' '+tr("od")+'"',h.from)+'<i aria-hidden="true">–</i>'+timeSel('id="wzt'+k+'" aria-label="'+d+' '+tr("do")+'"',h.to)+'<span>'+tr("zamknięte")+'</span></div>'}
   function wzSvcList(s){var l=s.services||[];return l.length?l.map(function(x){return '<div class="wzsv"><span>'+esc(x.name)+(noPrice(s)?'':' <b>'+priceLabel(x)+'</b>')+'</span><button class="link" type="button" data-wzdel="'+esc(x.id)+'" aria-label="'+tr("Usuń")+' '+esc(x.name)+'">'+tr("Usuń")+'</button></div>'}).join(""):''}
   function wzChips(s){var o=[];catsOf(s).forEach(function(c){(WZ_SVC[c]||[]).forEach(function(n){if(o.indexOf(n)<0&&!(s.services||[]).some(function(x){return x.name===n}))o.push(n)})});return o.slice(0,6).map(function(n){return '<button type="button" class="wzchip" data-wzsvc="'+esc(n)+'"><b aria-hidden="true">+</b> '+esc(n)+'</button>'}).join("")}
   function wzBody(k,s){
@@ -4483,7 +4484,7 @@
     else if(a==="skip")wzGo(wz.i+1);
     else if(a==="back")wzGo(wz.i-1);
     else if(a==="svc")wzNext(true);
-    else if(a==="copy"){for(var c=1;c<5;c++){$("wzo"+c).checked=$("wzo0").checked;$("wzf"+c).value=$("wzf0").value;$("wzt"+c).value=$("wzt0").value;$("wzo"+c).closest(".wzhr").classList.toggle("wzoff",!$("wzo0").checked)}$("wzErr").hidden=true;toast(tr("Skopiowano na wt.–pt."))}
+    else if(a==="copy"){for(var c=1;c<5;c++){$("wzo"+c).checked=$("wzo0").checked;timeSet($("wzf"+c),$("wzf0").value);timeSet($("wzt"+c),$("wzt0").value);$("wzo"+c).closest(".wzhr").classList.toggle("wzoff",!$("wzo0").checked)}$("wzErr").hidden=true;toast(tr("Skopiowano na wt.–pt."))}
     else if(a==="out"){salonLogout();render()}
     else if(a==="close"||a==="add"||a==="prof"){wzClose();if(a!=="close")sview=a==="add"?"add":"profil";render();window.scrollTo(0,0)}
   });
@@ -4577,6 +4578,11 @@
   }
 
   /* --- dodaj termin --- */
+  /* v200: pole godziny jako lista co 15 minut. Okno zegara Androida przy większej czcionce nie mieści przycisku „Ustaw”.
+     Zapisana wcześniej inna godzina (np. 9:10) zostaje na liście. */
+  function timeSel(at,v){v=String(v||"").slice(0,5);var l=[];for(var m=5*60;m<=23*60+45;m+=15)l.push(fromMin(m));if(v&&l.indexOf(v)<0){l.push(v);l.sort()}
+    return '<select class="tsel" '+at+'>'+(v?'':'<option value="" selected>--:--</option>')+l.map(function(t){return '<option value="'+esc(t)+'"'+(t===v?' selected':'')+'>'+esc(t)+'</option>'}).join("")+'</select>'}
+  function timeSet(el,v){if(v&&![].some.call(el.options,function(o){return o.value===v})){var o=document.createElement("option"),i=0;o.value=o.textContent=v;while(i<el.options.length&&el.options[i].value<v)i++;el.insertBefore(o,el.options[i]||null)}el.value=v}
   function timeOpts(sel){var o="";for(var m=6*60;m<=23*60+45;m+=15){var t=fromMin(m);o+='<option value="'+t+'"'+(t===sel?' selected':'')+'>'+t+'</option>'}return o}
   /* kalendarz w formularzu "Dodaj termin": wybór dnia + dni zamknięte (święta, urlop) */
   function calPg(){var k=addState.calM!=null&&addState.calD===addState.day?addState.calM:(addState.day||0)<NDAYS?0:monOf(dateOf(addState.day));return Math.max(0,Math.min(CAL_MONTHS-1,k))}
@@ -4911,8 +4917,8 @@
   function hrsCopy(from,to){
     var f=$("hf"+from).value,t=$("ht"+from).value,c=$("hc"+from).checked;
     $("hc"+to).checked=c;
-    if(f)$("hf"+to).value=f;
-    if(t)$("ht"+to).value=t;
+    if(f)timeSet($("hf"+to),f);
+    if(t)timeSet($("ht"+to),t);
     $("hf"+to).disabled=c;$("ht"+to).disabled=c;
   }
   function hrsFollow(id){
@@ -4943,7 +4949,7 @@
       '<div class="field"><label class="f" for="pd">'+tr("Opis")+'</label><textarea id="pd" rows="4" maxlength="400">'+esc(s.desc)+'</textarea></div>'+
       '<div class="field"><label class="f" for="pm">'+tr("Link do mapy")+'</label><input id="pm" maxlength="600" value="'+esc(s.mapUrl)+'" placeholder="https://maps.google.com/..."><p class="hint"><button class="link" id="mapGen" type="button">'+tr("Utwórz link z adresu")+'</button></p></div>'+
       '</div></details>'+psec("godz",tr("Godziny otwarcia"))+
-      hrs.map(function(h,i){return '<div class="hrs"><span>'+WD[i]+'</span><input type="time" id="hf'+i+'" aria-label="'+WD[i]+' '+tr("od")+'" value="'+esc(h.from)+'"'+(h.closed?' disabled':'')+'><input type="time" id="ht'+i+'" aria-label="'+WD[i]+' '+tr("do")+'" value="'+esc(h.to)+'"'+(h.closed?' disabled':'')+'>'+
+      hrs.map(function(h,i){return '<div class="hrs"><span>'+WD[i]+'</span>'+timeSel('id="hf'+i+'" aria-label="'+WD[i]+' '+tr("od")+'"'+(h.closed?' disabled':''),h.from)+''+timeSel('id="ht'+i+'" aria-label="'+WD[i]+' '+tr("do")+'"'+(h.closed?' disabled':''),h.to)+''+
         '<div class="hx"><label class="chk" for="hc'+i+'"><input type="checkbox" id="hc'+i+'" '+(h.closed?'checked':'')+'> '+tr("zamknięte")+'</label>'+(i>=5?'<button type="button" class="link" data-hcopy="'+i+'">'+tr("Jak w poniedziałek")+'</button>':'')+'</div></div>'+(i===0?'<p class="hweek"><button class="btn ghost sm" type="button" data-hweek="1">'+tr("Tak samo od poniedziałku do piątku")+'</button></p>':'')}).join("")+
       '<h3 style="margin:18px 0 6px">'+tr("Klienci bez zapisów")+'</h3><label class="chk" for="pwk"><input type="checkbox" id="pwk"'+(s.walkin?' checked':'')+'> '+tr("Przyjmuję klientów od ręki")+'</label>'+
       '<p class="hint" style="margin:4px 0 0">'+tr("Salon widoczny w dni otwarcia, nawet bez terminów.")+tipB(tr("Zaznacz, jeśli zwykle masz wolne miejsca i nie chcesz dodawać terminów. W dni otwarcia pokażemy Twój salon na liście z godzinami otwarcia i dopiskiem „Przyjmuje od ręki – zadzwoń lub napisz SMS, żeby mieć pewność”. Terminy możesz dalej dodawać."))+'</p>'+
