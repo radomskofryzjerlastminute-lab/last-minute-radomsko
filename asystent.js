@@ -680,7 +680,7 @@
     (await A.wizyty(true)).forEach(function (v) { var d = A.offsetOf(v.date); if (D.indexOf(d) >= 0) w[v.date + v.time + v.id] = { d: d, g: v.time, t: v.name + " (telefon)" + (v.service ? ", " + A.svcName(v.service) : "") }; });
     A.moje().forEach(function (x) { var d = A.offsetOf(x.date); if (A.isTaken(x) && !A.wizytaTerminu(x.id) && D.indexOf(d) >= 0 && !w[x.date + x.time]) w[x.date + x.time] = { d: d, g: x.time, t: A.isRange(x) ? "zajęte do " + A.endOf(x) : A.svcName(x.service) }; });
     var L = Object.keys(w).sort().map(function (z) { return w[z]; }), kied = D.map(opisDnia).join(", ");
-    if (!L.length) return o("<b>" + e(wielka(kied)) + ": nie widzę " + (D[0] === 0 ? "już " : "") + "żadnej wizyty.</b> Znam tylko rezerwacje z aplikacji i terminy oznaczone jako zajęte.", [], idz("rez", "Rezerwacje"), ["Moje terminy", "Dodaj termin"]);
+    if (!L.length) return o("<b>" + e(wielka(kied)) + ": nie widzę " + (D[0] === 0 ? "już " : "") + "żadnej wizyty.</b> Znam rezerwacje z aplikacji, wizyty z telefonu wpisane do kalendarza i terminy oznaczone jako zajęte.", [], idz("rez", "Rezerwacje"), ["Moje terminy", "Dodaj termin"]);
     return o("<b>" + e(wielka(kied)) + ": " + pl(L.length, "wizyta", "wizyty", "wizyt") + ", pierwsza o " + L[0].g + ".</b>", L.slice(0, 8).map(function (x) { return k(x.g, "", (D.length > 1 ? opisDnia(x.d) + ". " : "") + x.t); }), idz("rez", "Rezerwacje"), [], { mow: kied + ": " + pl(L.length, "wizyta", "wizyty", "wizyt") + ", pierwsza o " + L[0].g });
   }
   function wolneO(q) {

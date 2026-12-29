@@ -12,7 +12,10 @@ Salony wpisują wolne okienka w grafiku, a klienci widzą je od razu na telefoni
 - strony usług: Fryzjer (z barberem), Uroda (kosmetyka, paznokcie, brwi i rzęsy), Masaż, Stomatolog;
 - „Zadzwoń” i „SMS” jednym dotknięciem;
 - rezerwacja w aplikacji na pseudonim i hasło, bez telefonu i e-maila;
-- wiadomości do salonu przy rezerwacji;
+- wiadomości do salonu przy rezerwacji i prośba o zmianę terminu;
+- „Szukam terminu”: prośba do salonów z branży (pilne, konkretny dzień albo elastycznie) i propozycje godzin;
+- Minutek, asystent głosowy i tekstowy (po polsku; pomoc AI tylko po zgodzie);
+- przymierzalnia makijażu, paznokci, koloru włosów i brody (`/przymierz/`);
 - przypomnienie o potwierdzonej wizycie na telefon (wyłączone, raz albo dwa razy) i „Dodaj do kalendarza” (Kalendarz Google albo Apple / Outlook);
 - wiadomość do administratora aplikacji (po zalogowaniu);
 - powiadomienia o nowych terminach (wybrany salon albo rodzaje usług);
@@ -24,15 +27,22 @@ Salony wpisują wolne okienka w grafiku, a klienci widzą je od razu na telefoni
 **Dla salonów**
 - konto na login i hasło, zatwierdzane przez administratora (zwykle w ciągu jednego dnia);
 - profil: adres, telefon, godziny, dni wolne, cennik, logo, zdjęcia;
-- dodawanie wolnych terminów i „wolnych godzin” (klient wybiera usługę z cennika);
+- dodawanie wolnych terminów i „wolnych godzin” (klient wybiera usługę z cennika), także na kilka dni naraz;
+- „Przyjmuję od ręki”: salon widoczny w godzinach otwarcia bez dodawania terminów;
+- kalendarz wizyt z aplikacji i umówionych przez telefon;
+- „Klienci szukają”: prośby klientów i propozycje godzin;
+- szybki link do dodawania terminów bez logowania;
+- Minutek, asystent salonu;
 - przyjmowanie rezerwacji, wiadomości z klientem i blokowanie klientów;
 - dyktowanie odpowiedzi głosem (ikonka mikrofonu, rozpoznawanie mowy w przeglądarce);
 - wiadomości do administratora i jego odpowiedzi (w „Pomoc”, ostatnie pytanie „Kontakt z administratorem”);
 - własny link i kod QR do druku;
-- statystyki kliknięć „Zadzwoń” i „SMS” oraz przypomnienia o dodawaniu terminów.
+- statystyki wyświetleń oraz kliknięć „Zadzwoń” i „SMS” oraz przypomnienia o dodawaniu terminów.
 
 **Dla administratora**
 - zatwierdzanie salonów, zgłoszenia, aktywność salonów;
+- dodawanie terminów i zmiana ustawień za salon, wyłączanie SMS-ów, szkice salonów;
+- komunikaty do salonów i klientów, statystyki;
 - zakładka „Wiadomości” od salonów i klientów (z oznaczeniem, kto pisze) i odpowiadanie na nie.
 
 **Bezpieczeństwo:** zasady dostępu w bazie dla każdej tabeli, ochrona „nie jestem robotem” (Cloudflare Turnstile) przy logowaniu i zakładaniu kont, limity zakładania kont i wysyłania wiadomości.
@@ -52,6 +62,9 @@ Aplikacja nie używa reklamowych cookies ani zewnętrznej analityki.
 |---|---|
 | `index.html` | szkielet strony, informacja o prywatności i zasady korzystania |
 | `app.js` | cała logika aplikacji (klient, salon, rezerwacje, czat, wygląd, pomoc, tłumaczenia) |
+| `asystent.js`, `minutek*.webp` | asystent Minutek |
+| `licznik.js` | anonimowy licznik wejść |
+| `narzedzia/strony-terminow.mjs` | robot tworzący strony `/terminy/` i `/salon/` |
 | `style.css` | wygląd |
 | `supabase-db.js` | połączenie z bazą Supabase |
 | `config.js` | adres projektu Supabase, klucz publiczny i dane administratora |
