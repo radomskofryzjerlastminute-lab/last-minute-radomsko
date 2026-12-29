@@ -1119,5 +1119,5 @@
       gadaj(this, s, s.querySelector("p").textContent);
     }
   });
-  window.KOTEK = { zapytaj: zapytaj, odp: zapytaj0, test: { poza: pozaTematem, cyfry: cyfry, dni: dni, plan0: plan0, bez: bez } };
+  window.KOTEK = { otworz: otworz, zapytaj: zapytaj, odp: zapytaj0, test: { poza: pozaTematem, cyfry: cyfry, dni: dni, plan0: plan0, bez: bez } };
 })();
