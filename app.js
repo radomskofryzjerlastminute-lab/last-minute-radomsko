@@ -669,6 +669,7 @@
  "Etykieta z kodem QR do druku": "Printable QR code label",
  "Zobacz też inne salony": "See other salons too",
  "Zobacz, jak to działa": "See how it works",
+ "Napisz, czego szukasz, a salony zaproponują godzinę": "Write what you need and salons will suggest a time",
  "Odtwórz film o aplikacji dla salonów": "Play the video about the app for salons",
  "Odwołana wizyta? Wpisz wolny termin w 30 sekund – klienci z okolicy od razu go zobaczą. Za darmo, bez prowizji.": "Cancelled appointment? Add a free slot in 30 seconds – local clients see it straight away. Free, no commission.",
  "Sprawdzam zabezpieczenie…": "Security check…",
@@ -1677,7 +1678,9 @@
     catch(e){locState="denied"}
   }
   var toastTimer;
-  function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("on")},3800)}
+  /* czas zależy od długości tekstu (6–12 s); dotknięcie zamyka komunikat wcześniej */
+  function toast(t){var el=$("toast");t=String(t==null?"":t);el.textContent=t;el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("on")},Math.max(6000,Math.min(12000,2500+t.length*85)))}
+  if($("toast"))$("toast").addEventListener("click",function(){clearTimeout(toastTimer);this.classList.remove("on")});
   function errMsg(e){
     var c=e&&e.code;
     if(c==="name_taken")return tr("Salon o takiej nazwie już istnieje.");
@@ -2281,19 +2284,20 @@
   /* --- salon: zakładka "Rezerwacje" --- */
   /* zakładka „Kalendarz”: liczba wizyt przy dniu, pod spodem wizyty wybranego dnia (z aplikacji i z telefonu) */
   var rcal={d:"",m:0};
+  /* v197: kalendarze pokazują zawsze jeden pełny miesiąc; k = o ile miesięcy od bieżącego */
+  function monPage(k){var n=new Date(),a=new Date(n.getFullYear(),n.getMonth()+k,1),t=a.toLocaleDateString(lc(),{month:"long",year:"numeric"});return {y:a.getFullYear(),m:a.getMonth(),pre:(a.getDay()+6)%7,len:new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),ti:t.charAt(0).toUpperCase()+t.slice(1)}}
+  function monOf(ds){var p=String(ds).split("-"),n=new Date();return (+p[0]-n.getFullYear())*12+(+p[1]-1-n.getMonth())}
   function rcalHtml(conf,card){
     var by={},fr={},t0=dateOf(0);
     conf.forEach(function(b){(by[b.date]=by[b.date]||[]).push(b)});
     ownSlots().forEach(function(x){if(!isPast(x)&&!(isTaken(x)&&(visOf(x.id)||slotBooking(x.id))))(fr[x.date]=fr[x.date]||[]).push(x)});
     if(!rcal.d)rcal.d=t0;
-    var n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)+rcal.m*35),en=new Date(st);en.setDate(en.getDate()+34);
+    var pg=monPage(rcal.m);
     function wn(ds){return (fr[ds]||[]).filter(function(x){return !isTaken(x)}).length}
-    function rcMon(d){return d.toLocaleDateString(lc(),{month:"long"})}
-    var ti=(st.getMonth()===en.getMonth()?rcMon(st):rcMon(st)+" – "+rcMon(en))+" "+en.getFullYear();ti=ti.charAt(0).toUpperCase()+ti.slice(1);
-    var h='<div class="card pad"><div class="cal rcal"><div class="calhead"><button type="button" class="calnav" id="rcalP" data-rcalnav="-1" aria-label="'+tr("Wcześniejsze tygodnie")+'"'+(rcal.m<=-1?' disabled':'')+'>‹</button><b>'+esc(ti)+'</b><button type="button" class="calnav" id="rcalN" data-rcalnav="1" aria-label="'+tr("Następne tygodnie")+'"'+(rcal.m>=5?' disabled':'')+'>›</button></div><div class="calgrid">';
+    var h='<div class="card pad"><div class="cal rcal"><div class="calhead"><button type="button" class="calnav" id="rcalP" data-rcalnav="-1" aria-label="'+tr("Poprzedni miesiąc")+'"'+(rcal.m<=-1?' disabled':'')+'>‹</button><b>'+esc(pg.ti)+'</b><button type="button" class="calnav" id="rcalN" data-rcalnav="1" aria-label="'+tr("Następny miesiąc")+'"'+(rcal.m>=5?' disabled':'')+'>›</button></div><div class="calgrid">';
     for(var w=0;w<7;w++){var wd=new Date(2024,0,1+w).toLocaleDateString(lc(),{weekday:"short"}).replace(".","");h+='<span class="cwd'+(w>=5?' we':'')+'">'+esc(wd.charAt(0).toUpperCase()+wd.slice(1,3))+'</span>'}
-    for(var i=0;i<35;i++){var dd=new Date(st);dd.setDate(st.getDate()+i);var ds=ymd(dd),c=(by[ds]||[]).length,past=ds<t0;
-      h+='<button type="button" id="rc'+ds+'" class="cd win'+(past&&!c?' past':'')+(ds===t0?' today':'')+(ds===rcal.d?' sel':'')+(i%7>=5?' we':'')+(c?' hasv':'')+'" data-rcal="'+ds+'"'+(past&&!c?' disabled':'')+' aria-pressed="'+(ds===rcal.d)+'" aria-label="'+esc(dayDate(offsetOf(ds)))+(c?", "+esc(tr("wizyty: {0}",[c])):"")+(wn(ds)?", "+esc(tr("wolne terminy: {0}",[wn(ds)])):"")+'"><span class="dn">'+(dd.getDate()===1?"1."+pad(dd.getMonth()+1):dd.getDate())+'</span>'+(c?'<span class="dc">'+c+'</span>':wn(ds)?'<span class="dw"></span>':'')+'</button>'}
+    for(var i=0;i<pg.pre+pg.len;i++){if(i<pg.pre){h+='<span aria-hidden="true"></span>';continue}var dd=new Date(pg.y,pg.m,i-pg.pre+1),ds=ymd(dd),c=(by[ds]||[]).length,past=ds<t0;
+      h+='<button type="button" id="rc'+ds+'" class="cd win'+(past&&!c?' past':'')+(ds===t0?' today':'')+(ds===rcal.d?' sel':'')+(i%7>=5?' we':'')+(c?' hasv':'')+'" data-rcal="'+ds+'"'+(past&&!c?' disabled':'')+' aria-pressed="'+(ds===rcal.d)+'" aria-label="'+esc(dayDate(offsetOf(ds)))+(c?", "+esc(tr("wizyty: {0}",[c])):"")+(wn(ds)?", "+esc(tr("wolne terminy: {0}",[wn(ds)])):"")+'"><span class="dn">'+dd.getDate()+'</span>'+(c?'<span class="dc">'+c+'</span>':wn(ds)?'<span class="dw"></span>':'')+'</button>'}
     var fl=(fr[rcal.d]||[]).slice().sort(sortSlots),l=(by[rcal.d]||[]).slice().sort(function(a,b){return slotStartMs(a)-slotStartMs(b)});
     return h+'</div></div></div><div class="selday" style="margin:16px 2px 8px"><b>'+esc(dayDate(offsetOf(rcal.d)))+'</b></div>'+(l.length?'<div class="list">'+l.map(card).join("")+'</div>':'<p class="empty kpust">'+tr("Tego dnia nie masz wizyt.")+'</p>')+
       [[tr("Wolne terminy"),false],[tr("Oznaczone jako zajęte"),true]].map(function(g){var a=fl.filter(function(x){return isTaken(x)===g[1]});return a.length?'<h3 style="margin:18px 2px 8px">'+g[0]+'</h3><div class="card pad" style="padding-top:4px;padding-bottom:4px">'+a.map(slotRow).join("")+'</div>':''}).join("");
@@ -2316,7 +2320,7 @@
     return h+rcalHtml(l,function(b){return b.name!=null&&b.status==null?visCard(b):p.indexOf(b)>=0?bkRow(b,""):bkConf(b)})+
       '<div class="card mrows kl"><button class="mrow" type="button" data-snav="mine">'+ic(IC2_CLK)+'<span>'+tr("Lista wszystkich terminów")+'</span><i aria-hidden="true">›</i></button><button class="mrow" type="button" data-snav="rez">'+ic(IC2_CAL)+'<span>'+tr("Rezerwacje i historia")+(un>0?' <span class="badge">'+un+'</span>':'')+'</span><i aria-hidden="true">›</i></button></div>';
   }
-  function rcalGo(d){var a=new Date(),w=new Date(a.getFullYear(),a.getMonth(),a.getDate()-((a.getDay()+6)%7)),p=String(d).split("-");rcal.d=d;rcal.m=Math.max(-1,Math.min(5,Math.floor(Math.round((new Date(+p[0],+p[1]-1,+p[2])-w)/864e5)/35)))}
+  function rcalGo(d){rcal.d=d;rcal.m=Math.max(-1,Math.min(5,monOf(d)))}
   /* okno „Dodaj wizytę” / „Zmień wizytę” dla klienta, który umówił się przez telefon */
   var vf={open:false};
   function visOpen(v){
@@ -2632,18 +2636,16 @@
   function rqUrgPill(r){return r.mode==="urgent"?'<span class="bst no rqurg">'+tr("PILNE")+'</span>':''}
   function reqCtaHtml(compact){
     if(mySlug||rqOff||mode!=="client")return "";
-    if(compact)return '<p class="hint rqline"><button class="btn ghost sm" type="button" data-rqopen="1">'+ic(IC2_SRCH)+tr("Szukam terminu")+'</button>'+tipB(tr("Żaden termin nie pasuje? Napisz, czego szukasz – salony z tej branży dostaną powiadomienie i zaproponują godzinę."))+' '+rqFilmBtn()+'</p>';
+    if(compact)return '<p class="hint rqline"><button class="btn ghost sm" type="button" data-rqopen="1">'+ic(IC2_SRCH)+tr("Szukam terminu")+'</button>'+tipB(tr("Żaden termin nie pasuje? Napisz, czego szukasz – salony z tej branży dostaną powiadomienie i zaproponują godzinę."))+'</p>'+rqFilmBtn();
     return '<div class="rqcard"><b>'+tr("Nie ma terminu dla Ciebie?")+'</b><p>'+tr("Napisz, czego szukasz, np. „strzyżenie męskie, dziś po 16”. Salony z tej branży dostaną powiadomienie i zaproponują godzinę.")+'</p><button class="btn" type="button" data-rqopen="1">'+tr("Szukam terminu")+'</button>'+rqFilmBtn()+'</div>';
   }
   /* krótki film „Szukam terminu” (30 s): odtwarza się dopiero po dotknięciu */
-  function rqFilmBtn(){if(!FILMS)return "";return '<button class="link rqfilmbtn" type="button" data-rqfilm="1"><span aria-hidden="true">▶</span> '+tr("Zobacz, jak to działa")+' <span class="meta">(30 s)</span></button>'}
+  /* v197: kafelek jak przy filmie „Kasia znalazła termin” (wcześniej link) */
+  function rqFilmBtn(){if(!FILMS)return "";return '<div class="adtile rqtile"><button type="button" class="adbtn" data-rqfilm="1"><img src="film-szukam-terminu.jpg?v=2" alt="" width="72" height="128" loading="lazy"><span class="adt"><b>'+esc(tr("Zobacz, jak to działa"))+'</b><small>'+esc(tr("Napisz, czego szukasz, a salony zaproponują godzinę"))+' · 30 s</small></span><span class="adplay" aria-hidden="true">▶</span></button></div>'}
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-rqfilm]");if(!b)return;
-    var host=b.closest(".rqcard,.rqline")||b.parentNode;
-    var w=document.createElement("div");w.className="rqfilm";
     var v=document.createElement("video");v.src="film-szukam-terminu.mp4?v=2";v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="film-szukam-terminu.jpg?v=2";v.className="promovid";v.setAttribute("aria-label",tr("Film: jak działa „Szukam terminu”"));
-    w.appendChild(v);var ph=document.createComment("rqfilm");b.replaceWith(ph);host.insertAdjacentElement(host.classList.contains("rqline")?"afterend":"beforeend",w);
-    v.addEventListener("ended",function(){w.remove();if(ph.parentNode)ph.replaceWith(b)});
+    b.replaceWith(v);v.addEventListener("ended",function(){if(v.isConnected)v.replaceWith(b)});
     var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   });
   function rqOpen(){
@@ -4508,24 +4510,22 @@
   /* --- dodaj termin --- */
   function timeOpts(sel){var o="";for(var m=6*60;m<=23*60+45;m+=15){var t=fromMin(m);o+='<option value="'+t+'"'+(t===sel?' selected':'')+'>'+t+'</option>'}return o}
   /* kalendarz w formularzu "Dodaj termin": wybór dnia + dni zamknięte (święta, urlop) */
+  function calPg(){var k=addState.calM!=null&&addState.calD===addState.day?addState.calM:monOf(dateOf(addState.day||0));return Math.max(0,Math.min(CAL_MONTHS-1,k))}
   function calHtml(s){
-    /* najpierw dwa tygodnie, reszta po „Pokaż więcej dni” (mniej przewijania do godzin) */
-    var now=new Date(),pg=addState.calM||0,start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)+pg*35),mine={};
-    var end=new Date(start);var ile=addState.multi||addState.calFull||pg>0?35:14;if(ile===14){end.setDate(end.getDate()+13);if(end<new Date(now.getFullYear(),now.getMonth(),now.getDate()+(addState.day||0)))ile=35}end=new Date(start);end.setDate(end.getDate()+ile-1);
+    /* jeden miesiąc; w bieżącym bez tygodni, które już minęły. Bez użycia strzałek otwiera się miesiąc wybranego dnia */
+    var pg=calPg(),mp=monPage(pg),now=new Date(),mine={},od=pg===0?Math.max(0,Math.floor((mp.pre+now.getDate()-1)/7)*7):0;
     ownSlots().forEach(function(x){if(!isTaken(x)&&!isPast(x))mine[x.date]=(mine[x.date]||0)+1});
-    function mon(d,y){var t=d.toLocaleDateString(lc(),y?{month:"long",year:"numeric"}:{month:"long"});return t}
-    var title=start.getMonth()===end.getMonth()?mon(start,true):(mon(start,start.getFullYear()!==end.getFullYear())+" – "+mon(end,true));
-    title=title.charAt(0).toUpperCase()+title.slice(1);
-    var h='<div class="cal"><div class="calhead"><button type="button" class="calnav" data-calnav="-1" aria-label="'+tr("Wcześniejsze tygodnie")+'"'+(pg<=0?' disabled':'')+'>‹</button><b>'+esc(title)+'</b><button type="button" class="calnav" data-calnav="1" aria-label="'+tr("Następne tygodnie")+'"'+(pg>=CAL_MONTHS-1?' disabled':'')+'>›</button></div><div class="calgrid">';
+    var h='<div class="cal"><div class="calhead"><button type="button" class="calnav" data-calnav="-1" aria-label="'+tr("Poprzedni miesiąc")+'"'+(pg<=0?' disabled':'')+'>‹</button><b>'+esc(mp.ti)+'</b><button type="button" class="calnav" data-calnav="1" aria-label="'+tr("Następny miesiąc")+'"'+(pg>=CAL_MONTHS-1?' disabled':'')+'>›</button></div><div class="calgrid">';
     for(var w=0;w<7;w++){var wd=new Date(2024,0,1+w).toLocaleDateString(lc(),{weekday:"short"}).replace(".","");h+='<span class="cwd'+(w>=5?' we':'')+'">'+esc(wd.charAt(0).toUpperCase()+wd.slice(1,3))+'</span>'}
-    for(var i=0;i<ile;i++){
-      var dd=new Date(start);dd.setDate(start.getDate()+i);
-      var ds=ymd(dd),off=offsetOf(ds),hol=holidayName(ds),cl=closedOn(s,ds),cls="cd",num=dd.getDate()===1?"1."+pad(dd.getMonth()+1):String(dd.getDate());
+    for(var i=od;i<mp.pre+mp.len;i++){
+      if(i<mp.pre){h+='<span aria-hidden="true"></span>';continue}
+      var dd=new Date(mp.y,mp.m,i-mp.pre+1);
+      var ds=ymd(dd),off=offsetOf(ds),hol=holidayName(ds),cl=closedOn(s,ds),cls="cd",num=String(dd.getDate());
       if(off<0)cls+=" past";if(off===0)cls+=" today";var on=addState.multi?!!(addState.days||{})[ds]:off===addState.day;if(on)cls+=" sel";if(off>=0&&off<NDAYS)cls+=" win";if(cl)cls+=" closed";else if(hol)cls+=" hol";if(i%7>=5)cls+=" we";
       h+='<button type="button" class="'+cls+'" data-cal="'+ds+'"'+(off<0?' disabled':'')+(hol?' title="'+esc(hol)+'"':'')+' aria-label="'+esc(dayDate(off)+(hol?", "+hol:""))+'" aria-pressed="'+on+'"><span class="dn">'+num+'</span>'+
         (cl?'<span class="dt">'+tr("zamkn.")+'</span>':hol?'<span class="dt">'+tr("święto")+'</span>':mine[ds]?'<span class="dc">'+mine[ds]+'</span>':'')+'</button>';
     }
-    return h+'</div>'+(ile<35?'<button class="link calwiecej" type="button" data-calfull="1">'+tr("Pokaż więcej dni")+'</button>':'')+'</div>';
+    return h+'</div></div>';
   }
   /* godziny otwarcia salonu danego dnia w minutach (null = brak godzin w profilu) */
   function hoursOn(s,ds){
@@ -5405,8 +5405,7 @@
     if(t.closest("[data-daysundo]")){undoDays();return}
     if((b=t.closest("[data-akind]"))){addState.kind=b.dataset.akind;renderSalon();return}
     if((b=t.closest("[data-cal]"))){if(b.disabled)return;if(addState.multi&&!qmode()){var cd0=b.dataset.cal;dayTap(cd0);var cb=document.querySelector('[data-cal="'+cd0+'"]');if(cb)try{cb.focus({preventScroll:true})}catch(e){}return}addState.day=offsetOf(b.dataset.cal);addState.picked=true;if(!addState.touched){addState.time="";addState.to=""}renderSalon();return}
-    if(t.closest("[data-calfull]")){addState.calFull=true;renderSalon();return}
-    if((b=t.closest("[data-calnav]"))){addState.calM=Math.max(0,Math.min(CAL_MONTHS-1,(addState.calM||0)+parseInt(b.dataset.calnav,10)));renderSalon();return}
+    if((b=t.closest("[data-calnav]"))){addState.calM=Math.max(0,Math.min(CAL_MONTHS-1,calPg()+parseInt(b.dataset.calnav,10)));addState.calD=addState.day;renderSalon();return}
     if(t.closest("[data-closeday]")){toggleClosed(dateOf(addState.day));return}
     if(t.closest("#logoDel")){removeLogo();return}
     if((b=t.closest("[data-ph]"))){openLb(b.dataset.ph,parseInt(b.dataset.phi,10)||0);return}

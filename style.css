@@ -550,7 +550,6 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:va
 .lookp{border-radius:16px;box-shadow:var(--shadow)}
 input,textarea,select{border-radius:10px}
 input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-#toast{border-radius:999px}
 /* nagłówek na komputerze: logo | przełącznik | język i wygląd */
 @media (min-width:860px){
   .wrap{max-width:1000px}
@@ -1029,9 +1028,6 @@ nav.tabs.admtabs button{overflow-wrap:normal;hyphens:manual}
 .sl-stats b{display:block;font-size:26px;line-height:1.1;color:var(--accent)}
 .sl-stats span{font-size:13px;color:var(--muted)}
 .sl-base .sl-grps{color:inherit}
-.rqfilmbtn{display:block;margin:10px auto 0;font-size:15px}
-.rqline .rqfilmbtn{display:inline;margin:0}
-.rqfilm{margin:12px auto 0;max-width:260px}
 .adtile{margin:0 0 14px}
 .adbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);text-align:left;cursor:pointer;font:inherit}
 .adbtn img{flex:none;width:54px;height:96px;object-fit:cover;border-radius:10px;background:#000}
@@ -1246,3 +1242,8 @@ nav.tabs.admtabs button[aria-selected="true"]{color:var(--accent-fg)}
 .wzcats .wzic{width:clamp(50px,7.6vh,66px);height:clamp(50px,7.6vh,66px)}.wzcats .wzic svg{width:62%;height:62%}.wzcats .wzok{top:5px;right:5px;width:26px;height:26px}
 .wzfoot{flex-wrap:nowrap;gap:8px}.wzfoot .btn{padding:8px 10px}.wzfoot .wzback{flex:0 0 auto;padding:8px 16px}.wzsheet.kb .wzback{display:none}
 @media (max-height:700px){.wzbox{padding-top:10px}.wzbar{margin-bottom:10px}.wzbox .sub{margin-bottom:8px;font-size:14.5px;line-height:1.3}.wzhr{min-height:45px}.wzcats .wzok{top:3px;right:3px;width:22px;height:22px}.wzcats .wzic{width:44px;height:44px;margin-right:0}}
+/* v197: film „Szukam terminu” jako kafelek */
+.rqtile{margin:12px 0}.rqcard .rqtile{margin:14px 0 0}.adtile .promovid{display:block;margin:0 auto}
+/* v197: komunikaty – prostokąt z lekkim zaokrągleniem, szerszy, nad otwartymi oknami; w oknie u góry, żeby nie zasłaniał przycisków */
+#toast{box-sizing:border-box;width:max-content;max-width:min(460px,calc(100% - 32px));padding:14px 18px;border-radius:14px;font-size:16px;line-height:1.4;text-align:center;overflow-wrap:anywhere;box-shadow:0 6px 24px rgba(0,0,0,.28);z-index:950}
+#toast.on{pointer-events:auto;cursor:pointer}body.bk-open #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
