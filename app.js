@@ -933,6 +933,10 @@
  "Możesz już dodać pierwszy wolny termin. Pokaże się po zatwierdzeniu salonu.": "You can already add your first free slot. It will show once the salon is approved.",
  "Dodaj wolny termin": "Add a free slot",
  "Zobacz profil salonu": "View salon profile",
+ "Każdy dzień może mieć inne godziny. Odznacz dni, gdy salon jest zamknięty.": "Each day can have different hours. Untick the days when the salon is closed.",
+ "Skopiuj poniedziałek na wt.–pt.": "Copy Monday to Tue–Fri",
+ "Skopiowano na wt.–pt.": "Copied to Tue–Fri.",
+ "godzina zamknięcia musi być późniejsza niż otwarcia.": "closing time must be later than opening time.",
  "Krok {0} z {1}": "Step {0} of {1}",
  "Zrobię później": "I’ll do it later",
  "Wstecz": "Back",
@@ -1811,6 +1815,7 @@
     renderBanner();
     var kh=$("kotSalon");if(kh)kh.hidden=!(mode==="salon"&&LANG==="pl"&&!kotUkryty()&&!isAdmin&&!qmode()&&!dbMissing);
     var ka=$("kotAdmin");if(ka)ka.hidden=!(mode==="salon"&&LANG==="pl"&&!kotUkryty()&&isAdmin&&!acting()&&!dbMissing);
+    slAccSet("");
     if(dbMissing){$("app").innerHTML="";return}
     if(mode==="client")renderClient();else renderSalon();
     try{if(seenIO)seenIO.disconnect();if(mode==="client")setTimeout(seenObserve,0)}catch(e){}
@@ -3143,7 +3148,7 @@
     if(isStandalone()||!isMobile()||appInstalled)return "";
     return '<div class="topinst" style="margin:0 0 12px"><button class="btn ghost sm" type="button" id="addHomeTop">'+ic('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>')+tr("Dodaj do ekranu głównego")+'</button>'+(topInst?installCardHtml():'')+'</div>';
   }
-  function salonLogout(){wzClose();actFor=null;ql={id:null,info:undefined,tok:"",busy:false,err:false};admQl={id:null,tok:""};me={st:"none",nick:""};salBk=null;salVis=[];salBkT=0;rcal={d:"",m:0};psOpen={};micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";return window.FLM_AUTH?remUnlink(oldId).then(function(){return window.FLM_AUTH.signOut()}):Promise.resolve()}
+  function salonLogout(){wzClose();slOpen=false;actFor=null;ql={id:null,info:undefined,tok:"",busy:false,err:false};admQl={id:null,tok:""};me={st:"none",nick:""};salBk=null;salVis=[];salBkT=0;rcal={d:"",m:0};psOpen={};micStop();ct.msgs=null;ct.unread=0;ct.draft="";ct.err="";adm={list:null,lT:0,busy:false,sel:null,msgs:null,draft:"",err:"",sending:false};var oldId=isAdmin?null:curId;remState="unknown";remFor=null;remSynced="";curId=null;editState=null;geoTried=false;isAdmin=false;adminChecked=null;adminReports={};adminReq=[];adminRepT=0;restoreId=null;loginMode="login";loginInfo="";return window.FLM_AUTH?remUnlink(oldId).then(function(){return window.FLM_AUTH.signOut()}):Promise.resolve()}
   /* w jednej przeglądarce działa jedno konto: salon wylogowujemy dopiero po dotknięciu przycisku */
   async function salonOutThenClient(b){
     if(b)b.disabled=true;var sl=bk.slot;try{await salonLogout()}catch(e){}
@@ -3166,7 +3171,7 @@
     return "";
   }
   function clientTabs(){
-    return '<nav class="tabs ctabs" role="tablist" aria-label="'+tr("Widok klienta")+'">'+
+    return '<nav class="tabs ctabs '+(me.st==="client"?"c4":"c3")+'" role="tablist" aria-label="'+tr("Widok klienta")+'">'+
       [["find",tr("Wolne terminy")],["all",tr("Wszystkie salony")]].concat(me.st==="client"?[["moje",tr("Moje rezerwacje")+(unreadSum(myBk)?'<span class="badge">'+unreadSum(myBk)+'</span>':myActive().length?'<span class="badge">'+myActive().length+'</span>':'')]]:[]).concat([["help",tr("Pomoc")+(ct.unread?'<span class="badge">'+ct.unread+'</span>':'')]]).map(function(x){return '<button role="tab" type="button" data-cview="'+x[0]+'" aria-selected="'+(cview===x[0])+'">'+x[1]+'</button>'}).join("")+'</nav>';
   }
   function visibleSlots(s){
@@ -4246,9 +4251,8 @@
     var h='<section class="sl-hero"><p class="sl-kick">'+slT("Dla salonów z Radomska i okolic","For salons in Radomsko and the area")+'</p>'+
       '<h2>'+slT("Pusty fotel? Zapełnij go w 30 sekund","Empty chair? Fill it in 30 seconds")+'</h2>'+
       '<p class="sl-sub">'+slT("Wpisz wolny termin – klienci z okolicy od razu dostaną powiadomienie.","Add a free slot – nearby clients get a notification right away.")+'</p>'+
-      slDemandHtml()+'<div class="sl-btns"><button class="btn sl-main" type="button" data-slgo="register">'+slT("Załóż konto za darmo","Create a free account")+'</button><button class="btn ghost sl-sec" type="button" data-slgo="film">'+slT("Zobacz, jak to działa","See how it works")+'</button></div>'+
-      '<ul class="sl-checks"><li>'+slT("0 zł prowizji","0 commission")+'</li><li>'+slT("bez umowy","no contract")+'</li><li>'+slT("bez reklam","no ads")+'</li><li>'+slT("klient płaci w salonie","client pays in the salon")+'</li></ul>'+
-      '<p class="sl-have">'+slT("Masz już konto?","Already have an account?")+' <button class="link" type="button" data-slgo="login">'+slT("Zaloguj się","Sign in")+'</button></p></section>';
+      slDemandHtml()+'<div class="sl-btns"><button class="btn ghost sl-sec" type="button" data-slgo="film">'+slT("Zobacz, jak to działa","See how it works")+'</button></div>'+
+      '<ul class="sl-checks"><li>'+slT("0 zł prowizji","0 commission")+'</li><li>'+slT("bez umowy","no contract")+'</li><li>'+slT("bez reklam","no ads")+'</li><li>'+slT("klient płaci w salonie","client pays in the salon")+'</li></ul></section>';
     h+='<section class="sl-sec-b"><h3 class="sl-h">'+slT("Co zyskuje Twój salon","What your salon gets")+'</h3>'+slBaseHtml()+'<div class="sl-ben">'+ben.map(function(b){
       return '<article class="sl-card card">'+(b[3]?'<div class="sl-shot"><img src="'+b[3]+'" alt="'+esc(b[4])+'" loading="lazy" width="600" height="450"></div>':'<div class="sl-shot sl-noimg">'+slIc(b[0])+'</div>')+
         '<div class="sl-txt"><h4>'+(b[3]?slIc(b[0]):'')+esc(b[1])+'</h4><p>'+esc(b[2])+'</p></div></article>'}).join("")+'</div>'+slCta()+'</section>';
@@ -4263,8 +4267,15 @@
   function slGo(k){
     if(k==="film"){var f=$("slFilm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});return}
     var want=k==="register"?"register":"login";
-    if(loginMode!==want){loginMode=want;renderLogin()}
-    var el=$("slForm");if(el){el.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){var i=$(want==="register"?"ln":"le");if(i)try{i.focus({preventScroll:true})}catch(e){}},450)}
+    if(loginMode!==want||!slOpen){loginMode=want;slOpen=true;renderLogin()}
+    var el=$("slTop");if(el){el.scrollIntoView({behavior:"smooth",block:"start"});var i=$(want==="register"?"ln":"le");if(i)try{i.focus({preventScroll:true})}catch(e){}}
+  }
+  /* v196: dwa przyciski zaraz nad asystentem; formularz otwiera się pod nimi (osobny pojemnik przed #kotSalon) */
+  function slAccSet(h){var el=$("slAcc"),k=$("kotSalon")||$("app");if(!el){if(!h)return;el=document.createElement("div");el.id="slAcc";k.parentNode.insertBefore(el,k)}el.innerHTML=h;el.hidden=!h}
+  var slOpen=false,slHash=false;
+  function slTopHtml(){
+    function b(k,t){var on=slOpen&&loginMode===k;return '<button class="btn'+((slOpen?on:k==="register")?'':' ghost')+'" type="button" data-slgo="'+k+'" aria-expanded="'+on+'" aria-controls="slForm">'+t+'</button>'}
+    return '<div class="sl-top" id="slTop">'+b("register",tr("Załóż konto"))+b("login",tr("Zaloguj się"))+'</div>';
   }
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-slgo]");if(b)slGo(b.dataset.slgo)});
   function promoHtml(){
@@ -4310,21 +4321,22 @@
   document.addEventListener("focusin",function(e){if(wz.open&&e.target.closest&&e.target.closest("#wzForm")){wzFit();setTimeout(wzFit,350)}});
   function wzClose(){if(!wz.open)return;wz.open=false;var el=$("wzSheet");if(el)el.remove();if(!document.querySelector(".bksheet"))document.body.classList.remove("bk-open")}
   function wzHrs(s){return s.hours&&s.hours.length===7?s.hours:WD.map(function(_,k){return {closed:k>=6,from:"09:00",to:"17:00"}})}
-  function wzHr(k,lab,h,chk){return '<div class="wzhr"><b>'+lab+'</b>'+(chk?'<label class="chk" for="wzo'+k+'"><input type="checkbox" id="wzo'+k+'" data-wzday="'+k+'"'+(h.closed?'':' checked')+'> '+tr("otwarte")+'</label>':'<span></span>')+
-    '<input type="time" id="wzf'+k+'" aria-label="'+lab+' '+tr("od")+'" value="'+esc(h.from)+'"'+(h.closed?' disabled':'')+'><input type="time" id="wzt'+k+'" aria-label="'+lab+' '+tr("do")+'" value="'+esc(h.to)+'"'+(h.closed?' disabled':'')+'></div>'}
+  function wzD(k){var x=tr(["pon","wt","śr","czw","pt","sob","nd"][k]);return x.charAt(0).toUpperCase()+x.slice(1)}
+  function wzHr(k,h){var d=WD[k];return '<div class="wzhr'+(h.closed?' wzoff':'')+'"><label for="wzo'+k+'"><input type="checkbox" id="wzo'+k+'" data-wzday="'+k+'" aria-label="'+d+'"'+(h.closed?'':' checked')+'><b>'+wzD(k)+'</b></label>'+
+    '<input type="time" id="wzf'+k+'" aria-label="'+d+' '+tr("od")+'" value="'+esc(h.from)+'"><i aria-hidden="true">–</i><input type="time" id="wzt'+k+'" aria-label="'+d+' '+tr("do")+'" value="'+esc(h.to)+'"><span>'+tr("zamknięte")+'</span></div>'}
   function wzSvcList(s){var l=s.services||[];return l.length?l.map(function(x){return '<div class="wzsv"><span>'+esc(x.name)+(noPrice(s)?'':' <b>'+priceLabel(x)+'</b>')+'</span><button class="link" type="button" data-wzdel="'+esc(x.id)+'" aria-label="'+tr("Usuń")+' '+esc(x.name)+'">'+tr("Usuń")+'</button></div>'}).join(""):''}
   function wzChips(s){var o=[];catsOf(s).forEach(function(c){(WZ_SVC[c]||[]).forEach(function(n){if(o.indexOf(n)<0&&!(s.services||[]).some(function(x){return x.name===n}))o.push(n)})});return o.slice(0,6).map(function(n){return '<button type="button" class="wzchip" data-wzsvc="'+esc(n)+'"><b aria-hidden="true">+</b> '+esc(n)+'</button>'}).join("")}
   function wzBody(k,s){
     if(k==="tel")return [tr("Numer telefonu salonu"),tr("Zadzwonimy na niego, żeby potwierdzić salon. Klienci też będą na niego dzwonić."),
-      '<label class="f" for="wzTel">'+tr("Telefon")+'</label><input id="wzTel" class="wzin" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="500 100 200" value="'+esc(s.phone||"")+'">'];
+      '<label class="f" for="wzTel">'+tr("Telefon")+'</label><input id="wzTel" class="wzin" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" value="'+esc(s.phone||"")+'">'];
     if(k==="adr"){var a=(s.address||"").trim(),j=a.lastIndexOf(","),t=j>0?a.slice(j+1).trim():wzTown();if(j>0)a=a.slice(0,j).trim();
       return [tr("Adres salonu"),tr("Dzięki niemu klient trafi do Ciebie z mapą."),
-      '<label class="f" for="wzUl">'+tr("Ulica i numer")+'</label><input id="wzUl" class="wzin" autocomplete="street-address" maxlength="150" placeholder="Główna 5" value="'+esc(a)+'"><label class="f" for="wzMi" style="margin-top:14px">'+tr("Miejscowość")+'</label><input id="wzMi" class="wzin" autocomplete="address-level2" maxlength="45" value="'+esc(t)+'">']}
+      '<label class="f" for="wzUl">'+tr("Ulica i numer")+'</label><input id="wzUl" class="wzin" autocomplete="street-address" maxlength="150" value="'+esc(a)+'"><label class="f" for="wzMi" style="margin-top:14px">'+tr("Miejscowość")+'</label><input id="wzMi" class="wzin" autocomplete="address-level2" maxlength="45" value="'+esc(t)+'">']}
     if(k==="bran"){var c=wz.cat?catsOf(s):[];return [tr("Czym się zajmujecie?"),tr("Zaznacz wszystko, co oferuje salon."),
       '<div class="wzcats" role="group" aria-label="'+tr("Rodzaj usług")+'">'+CATS.map(function(x){return '<label for="wzc_'+x.k+'"><input type="checkbox" id="wzc_'+x.k+'"'+(c.indexOf(x.k)>=0?' checked':'')+'><i class="wzic">'+ic(catIc(x.k))+'</i><span>'+esc(catName(x.k))+'</span><i class="wzok" aria-hidden="true">'+ic(IC2_OK)+'</i></label>'}).join("")+'</div>']}
-    if(k==="godz"){var h=wzHrs(s);return [tr("Godziny otwarcia"),tr("Pojedyncze dni zmienisz później w profilu."),wzHr(0,tr("Pon.–pt."),h[0],false)+wzHr(5,tr("Sobota"),h[5],true)+wzHr(6,tr("Niedziela"),h[6],true)]}
+    if(k==="godz"){return [tr("Godziny otwarcia"),tr("Każdy dzień może mieć inne godziny. Odznacz dni, gdy salon jest zamknięty."),'<div class="wzdays">'+wzHrs(s).map(function(h,x){return wzHr(x,h)}).join("")+'</div><p style="margin:10px 0 0"><button class="btn ghost sm" type="button" data-wz="copy">'+tr("Skopiuj poniedziałek na wt.–pt.")+'</button></p>']}
     if(k==="usl")return [noPrice(s)?tr("Usługi"):tr("Usługi i ceny"),tr("Dodaj kilka najważniejszych. Dotknij podpowiedzi albo wpisz własną."),
-      '<div class="wzchips">'+wzChips(s)+'</div><div class="wzadd'+(noPrice(s)?' np':'')+'"><div><label class="f" for="wzSn">'+tr("Nazwa usługi")+'</label><input id="wzSn" class="wzin" maxlength="80"></div>'+(noPrice(s)?'':'<div><label class="f" for="wzSp">'+tr("Cena (zł)")+'</label><input id="wzSp" class="wzin" inputmode="decimal" placeholder="90"></div>')+'</div>'+
+      '<div class="wzchips">'+wzChips(s)+'</div><div class="wzadd'+(noPrice(s)?' np':'')+'"><div><label class="f" for="wzSn">'+tr("Nazwa usługi")+'</label><input id="wzSn" class="wzin" maxlength="80"></div>'+(noPrice(s)?'':'<div><label class="f" for="wzSp">'+tr("Cena (zł)")+'</label><input id="wzSp" class="wzin" inputmode="decimal"></div>')+'</div>'+
       (noPrice(s)?'':'<p class="hint" style="margin:6px 0 0">'+tr("Bez ceny pokażemy „cena w salonie”.")+'</p>')+'<p style="margin:10px 0 0"><button class="btn ghost sm" type="button" data-wz="svc">+ '+tr("Dodaj usługę")+'</button></p><div class="wzlist">'+wzSvcList(s)+'</div>'];
     if(k==="zdj")return [tr("Logo i zdjęcia"),tr("Salon ze zdjęciami łatwiej zauważyć."),logoBoxHtml(s)+photoBoxHtml(s)];
     return ["","",""];
@@ -4340,7 +4352,7 @@
       '<div class="wztop"><span>'+tr("Krok {0} z {1}",[wz.i+1,n])+'</span><button class="link" type="button" data-wz="'+(wz.i>=2&&!wz.fresh||opt?'close':'out')+'">'+(wz.i>=2&&!wz.fresh||opt?tr("Zamknij"):tr("Wyloguj"))+'</button></div>'+
       '<div class="wzbar" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+(wz.i+1)+'"><i style="width:'+Math.round((wz.i+1)/n*100)+'%"></i></div>'+
       '<form id="wzForm" novalidate><h2 id="wzT" tabindex="-1">'+b[0]+'</h2><p class="sub">'+b[1]+'</p>'+b[2]+'<p class="err" id="wzErr" role="alert" hidden></p>'+
-      '<div class="wzbtns wzfoot"><button class="btn" type="submit" id="wzNext">'+tr("Dalej")+'</button>'+(opt?'<button class="btn ghost" type="button" data-wz="skip">'+tr("Zrobię później")+'</button>':'')+(wz.i?'<button class="link" type="button" data-wz="back">← '+tr("Wstecz")+'</button>':'')+'</div></form>')+'</div>';
+      '<div class="wzbtns wzfoot"><button class="btn" type="submit" id="wzNext">'+tr("Dalej")+'</button>'+(opt?'<button class="btn ghost" type="button" data-wz="skip">'+tr("Zrobię później")+'</button>':'')+(wz.i?'<button class="btn ghost wzback" type="button" data-wz="back" aria-label="'+tr("Wstecz")+'">←'+(opt?'':' '+tr("Wstecz"))+'</button>':'')+'</div></form>')+'</div>';
     var f=$(k==="tel"?"wzTel":k==="adr"?"wzUl":"wzT")||$("wzT");el.querySelector(".wzbox").scrollTop=0;if(f)try{f.focus({preventScroll:true})}catch(e){}wzFit();
   }
   function wzGo(i){wz.i=Math.max(0,i);wz.busy=false;if(wz.i>=WZ.length){keepFocus(render)}wzPaint()}
@@ -4371,11 +4383,10 @@
     }
     else if(k==="bran"){var c=readCats("wzc_");if(!c.length)return bad(tr("Wybierz co najmniej jeden rodzaj usług."));if(c.join(",")!==s.category)upd={category:c.join(",")}}
     else if(k==="godz"){
-      var h=wzHrs(s).map(function(x){return Object.assign({},x)}),ok=true,rd=function(d){return {closed:d?!$("wzo"+d).checked:false,from:$("wzf"+d).value||"09:00",to:$("wzt"+d).value||"17:00"}};
-      var pn=rd(0),so=rd(5),nd=rd(6);[pn,so,nd].forEach(function(x){if(!x.closed&&toMin(x.to)<=toMin(x.from))ok=false});
-      if(!ok)return bad(tr("Godzina zamknięcia musi być późniejsza niż otwarcia."));
-      if(pn.from!==h[0].from||pn.to!==h[0].to||h[0].closed)for(i=0;i<5;i++)h[i]=Object.assign({},pn);
-      h[5]=so;h[6]=nd;upd={hours:h};
+      var h=wzHrs(s).map(function(_,d){return {closed:!$("wzo"+d).checked,from:$("wzf"+d).value||"09:00",to:$("wzt"+d).value||"17:00"}}),zl=-1;
+      h.forEach(function(x,d){if(zl<0&&!x.closed&&toMin(x.to)<=toMin(x.from))zl=d});
+      if(zl>=0)return bad(WD[zl]+": "+tr("godzina zamknięcia musi być późniejsza niż otwarcia."),"wzt"+zl);
+      upd={hours:h};
     }
     else if(k==="usl"){var r=wzSvcRead(s);if(r&&r.err)return bad(r.err,"wzSn");if(!r&&only)return bad(tr("Wpisz nazwę usługi."),"wzSn");if(r)upd={services:(s.services||[]).concat([r.x])}}
     else if(k==="zdj"&&(photoBusy||logoBusy))return bad(tr("Poczekaj, zdjęcie jeszcze się wgrywa."));
@@ -4390,7 +4401,7 @@
     }catch(e){wz.busy=false;if($("wzNext")){$("wzNext").disabled=false;$("wzNext").textContent=tr("Dalej")}if(e&&$("wzErr")){er=$("wzErr");bad(errMsg(e))}}
   }
   document.addEventListener("submit",function(e){if(e.target.id==="wzForm"){e.preventDefault();wzNext(WZ[wz.i]==="usl"&&document.activeElement&&/^wzS[np]$/.test(document.activeElement.id)&&!!$("wzSn").value.trim())}});
-  document.addEventListener("change",function(e){if(e.target.closest&&e.target.closest("#wzForm")&&$("wzErr"))$("wzErr").hidden=true;var d=e.target.getAttribute&&e.target.getAttribute("data-wzday");if(d){$("wzf"+d).disabled=$("wzt"+d).disabled=!e.target.checked}});
+  document.addEventListener("change",function(e){if(e.target.closest&&e.target.closest("#wzForm")&&$("wzErr"))$("wzErr").hidden=true;var d=e.target.getAttribute&&e.target.getAttribute("data-wzday");if(d)e.target.closest(".wzhr").classList.toggle("wzoff",!e.target.checked)});
   document.addEventListener("click",function(e){
     var t=e.target.closest&&e.target.closest("[data-wz],[data-wzsvc],[data-wzdel]");if(!t)return;
     if(t.hasAttribute("data-wzsvc")){$("wzSn").value=t.getAttribute("data-wzsvc");var f=$("wzSp")||$("wzSn");f.focus();return}
@@ -4401,12 +4412,15 @@
     else if(a==="skip")wzGo(wz.i+1);
     else if(a==="back")wzGo(wz.i-1);
     else if(a==="svc")wzNext(true);
+    else if(a==="copy"){for(var c=1;c<5;c++){$("wzo"+c).checked=$("wzo0").checked;$("wzf"+c).value=$("wzf0").value;$("wzt"+c).value=$("wzt0").value;$("wzo"+c).closest(".wzhr").classList.toggle("wzoff",!$("wzo0").checked)}$("wzErr").hidden=true;toast(tr("Skopiowano na wt.–pt."))}
     else if(a==="out"){salonLogout();render()}
     else if(a==="close"||a==="add"||a==="prof"){wzClose();if(a!=="close")sview=a==="add"?"add":"profil";render();window.scrollTo(0,0)}
   });
   function renderLogin(){
+    /* wejście z linku „Załóż konto salonu” (#add) albo z powiadomienia od razu otwiera właściwy formularz */
+    if(!slHash&&pendingS&&pendingS!=="kontakt"){slHash=true;slOpen=true;loginMode=pendingS==="add"?"register":"login"}
     var reg=loginMode==="register";
-    $("app").innerHTML='<div class="sland">'+slLandHtml()+'<div class="loginwrap" id="slForm"><div class="login card pad"><h2>'+(reg?tr("Załóż konto salonu"):tr("Zaloguj się"))+'</h2>'+
+    slAccSet(slTopHtml()+'<div class="loginwrap" id="slForm"'+(slOpen?'':' hidden')+'><div class="login card pad"><h2>'+(reg?tr("Załóż konto salonu"):tr("Zaloguj się"))+'</h2>'+
       '<p class="sub">'+(reg?tr("Aplikacja jest bezpłatna. Podaj nazwę salonu, login i hasło. Resztę uzupełnisz krok po kroku."):tr("Zaloguj się loginem i hasłem."))+'</p>'+
       '<form id="loginForm" novalidate>'+
       (reg?'<div class="field"><label class="f" for="ln">'+tr("Nazwa salonu")+'</label><input id="ln" autocomplete="organization"></div>':'')+
@@ -4416,7 +4430,8 @@
       '<p class="err" id="lerr" hidden></p>'+
       (loginInfo?'<p class="note">'+esc(loginInfo)+'</p>':'')+
       '<div class="btn-row"><button class="btn" type="submit" id="lsub">'+(reg?tr("Załóż konto"):tr("Zaloguj"))+'</button><button class="link" type="button" id="switchMode">'+(reg?tr("Mam już konto"):tr("Załóż konto"))+'</button>'+'</div></form>'+
-      (reg?'':forgotHtml("salon"))+(reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Zapisz je – gdy je zapomnisz, nowe nada administrator po telefonie.")+'</p>':'')+addHomeHtml()+'</div></div></div>';
+      (reg?'':forgotHtml("salon"))+(reg?'<p class="hint">'+tr("Login: 3–30 znaków, małe litery bez polskich znaków, cyfry lub . _ - (np. salon-uroda). Hasło: min. 6 znaków. Zapisz je – gdy je zapomnisz, nowe nada administrator po telefonie.")+'</p>':'')+'</div></div>');
+    $("app").innerHTML='<div class="sland">'+slLandHtml()+'<div class="sl-home">'+addHomeHtml()+'</div></div>';
   }
   function authMsg(e){
     var m=String(e&&e.message||"").toLowerCase(),c=e&&e.code;
@@ -4468,7 +4483,7 @@
           render();return;
         }
         await ensureSalon(r.user,n);
-        curId=r.user.id;sview="kal";psOpen={};loginMode="login";me={st:"salon",nick:""};salBk=null;salVis=[];
+        curId=r.user.id;sview="kal";psOpen={};loginMode="login";slOpen=false;me={st:"salon",nick:""};salBk=null;salVis=[];
         
       }else{
         var ltk=await capToken();bz.step(tr("Loguję…"));
