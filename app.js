@@ -5588,7 +5588,7 @@
   }
   async function kotSalon(upd){try{await db.doc("salons/"+curId).update(upd);salons[curId]=Object.assign({},salons[curId],upd);render();return {ok:true}}catch(e){return {err:errMsg(e)}}}
   window.FLM_KOT={
-    prosbaZmiany:mvReq,wstecz:backSync,
+    prosbaZmiany:mvReq,wstecz:backSync,ostatni:uOst,
     ukryj:function(v){try{if(v)localStorage.setItem("flm_kot_ukryj","1");else localStorage.removeItem("flm_kot_ukryj")}catch(e){}keepFocus(render);if(window.FLM_PAINT_THEME)window.FLM_PAINT_THEME()},ukryty:kotUkryty,
     lang:function(){return LANG},rola:function(){return mode==="salon"?(curId?(isAdmin?"admin":"salon"):"login"):"klient"},gotowe:function(){return !!(ready.s&&ready.t)},
     salon:function(){return curId?salons[curId]:null},pomoc:{s:HELP_S,k:HELP_C},ndays:NDAYS,foto:PHOTO_MAX,
