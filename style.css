@@ -1300,3 +1300,5 @@ body.dol .weekp .weekhead{display:none}body.dol .weekp{padding-left:10px}
 #dolMenu button{font-size:13px}body.dol .mrow small{display:block}body.dol #sview>h2{margin-bottom:12px}
 /* przycisk „Opublikuj” pod polami: przyklejony zasłaniał godziny i podgląd */
 body.dol #addForm .btn-row.spread{position:static;margin:0;padding:0;border:0;background:none}
+/* v203: zwinięte statystyki */
+#ustat>summary{justify-content:flex-start;gap:12px}#ustat>summary span{flex:1}#ustat>summary svg{flex:none;color:var(--accent)}.ustb{padding:12px 16px;border-top:1px solid var(--line)}
