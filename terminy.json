@@ -1,7 +1,7 @@
 {
  "name": "Last Minute Radomsko – wolne terminy",
  "description": "Wolne terminy last minute w salonach i gabinetach z Radomska i okolic. Umawianie: telefon lub SMS do salonu, albo rezerwacja w aplikacji (gdy booking_in_app = true). Płatność na miejscu.",
- "generated_at": "2027-01-01T03:44:20.636Z",
+ "generated_at": "2027-01-01T21:40:13.281Z",
  "timezone": "Europe/Warsaw",
  "refresh": "co godzinę; najświeższe dane w aplikacji https://radomskolastminute.pl/",
  "app": "https://radomskolastminute.pl/",
@@ -215,10 +215,7 @@
    "booking_in_app": false,
    "walk_in": true,
    "sms": false,
-   "walk_in_today": {
-    "from": "09:00",
-    "to": "18:00"
-   },
+   "walk_in_today": null,
    "lat": 51.0725862,
    "lng": 19.4358042,
    "opening_hours": [
